@@ -1,0 +1,12 @@
+{
+  "client_alerts": [
+    "Unsupported format: choose a PNG or JPEG image.",
+    "Cannot decode image: empty or corrupted file.",
+    "Image exceeds the 10 MiB upload limit.",
+    "Image exceeds the 16 megapixel limit."
+  ],
+  "refresh_recovery": "pass",
+  "refreshed_status": "CUDA \u2022 1 primary + 2 references",
+  "gallery_count": 12,
+  "stale_results_visible": false
+}

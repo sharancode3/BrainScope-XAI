@@ -1,0 +1,9 @@
+image_path,category,actual,reference_predicted,selected_predicted,reference_panel_predicted,selected_panel_predicted
+Dataset/Mild_Demented/mild_102.jpg,both correct,Mild Demented,Mild Demented,Mild Demented,Mild Demented,Mild Demented
+Dataset/Mild_Demented/mild_118.jpg,both correct,Mild Demented,Mild Demented,Mild Demented,Mild Demented,Mild Demented
+Dataset/Mild_Demented/mild_185.jpg,selected correct / reference wrong,Mild Demented,Non Demented,Mild Demented,Non Demented,Mild Demented
+Dataset/Mild_Demented/mild_188.jpg,selected correct / reference wrong,Mild Demented,Non Demented,Mild Demented,Non Demented,Mild Demented
+Dataset/Mild_Demented/mild_191.jpg,selected wrong / reference correct,Mild Demented,Mild Demented,Very Mild Demented,Mild Demented,Very Mild Demented
+Dataset/Mild_Demented/mild_194.jpg,selected wrong / reference correct,Mild Demented,Mild Demented,Very Mild Demented,Mild Demented,Very Mild Demented
+Dataset/Non_Demented/non_3049.jpg,both wrong,Non Demented,Mild Demented,Mild Demented,Mild Demented,Mild Demented
+Dataset/Non_Demented/non_712.jpg,both wrong,Non Demented,Very Mild Demented,Very Mild Demented,Very Mild Demented,Very Mild Demented

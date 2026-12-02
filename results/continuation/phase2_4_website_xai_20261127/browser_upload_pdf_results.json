@@ -1,0 +1,42 @@
+{
+  "uploads": [
+    {
+      "format": "JPEG",
+      "filename": "mild_471.jpg",
+      "run_id": "run_1795776512_d60de428b84d",
+      "selected_card_matches": true,
+      "references_present": true
+    },
+    {
+      "format": "PNG",
+      "filename": "validation_upload.png",
+      "run_id": "run_1795776513_7f0791685a71",
+      "selected_card_matches": true,
+      "references_present": true
+    }
+  ],
+  "report": {
+    "status": "pass",
+    "run_id": "run_1795776513_7f0791685a71",
+    "pages": 2,
+    "bytes": 236741,
+    "selected_model_only": true,
+    "downloaded_bytes_match_server_pdf": true,
+    "rendered_pages": [
+      "report_page_1.png",
+      "report_page_2.png"
+    ]
+  },
+  "history": {
+    "status": "pass",
+    "count": 15
+  },
+  "screenshots": [
+    "desktop_gradcam.png",
+    "mobile_gradcam_selected.png",
+    "mobile_he_reference.png",
+    "mobile_clahe_reference.png"
+  ],
+  "console_errors": [],
+  "failed_requests": []
+}

@@ -1,4 +1,5 @@
 import os
+from xml.sax.saxutils import escape
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -24,33 +25,24 @@ def create_probability_chart(models_data, class_names, output_chart_path):
     fig, ax = plt.subplots(figsize=(7, 3), dpi=200)
     
     x = np.arange(len(class_names))
-    width = 0.25
+    model = models_data["selected"]
+    bars = ax.bar(x, [model["probabilities"][c] for c in class_names], 0.55,
+                  label=model["name"], color="#2563eb")
 
-    base_probs = [models_data["baseline"]["probabilities"][c] for c in class_names]
-    he_probs = [models_data["he"]["probabilities"][c] for c in class_names]
-    clahe_probs = [models_data["clahe"]["probabilities"][c] for c in class_names]
-
-    r1 = ax.bar(x - width, base_probs, width, label="Baseline (Original)", color="#2563eb")
-    r2 = ax.bar(x, he_probs, width, label="HE ResNet18", color="#dc2626")
-    r3 = ax.bar(x + width, clahe_probs, width, label="CLAHE ResNet18", color="#16a34a")
-
-    ax.set_ylabel("Softmax Probability", fontsize=9)
-    ax.set_title("Probability Distribution Across Classes", fontsize=10, fontweight="bold")
+    ax.set_ylabel("Uncalibrated softmax score", fontsize=9)
+    ax.set_title("Selected Model Scores Across Classes", fontsize=10, fontweight="bold")
     ax.set_xticks(x)
     ax.set_xticklabels(class_names, fontsize=8)
-    ax.set_ylim(0, 1.05)
+    ax.set_ylim(0, 1.15)
     ax.legend(loc="upper right", fontsize=8)
     ax.grid(axis="y", linestyle="--", alpha=0.4)
 
     # Format percentage annotations
-    for rects in [r1, r2, r3]:
-        for rect in rects:
-            h = rect.get_height()
-            if h > 0.05:
-                ax.annotate(f"{h:.1%}",
-                            xy=(rect.get_x() + rect.get_width() / 2, h),
-                            xytext=(0, 2), textcoords="offset points",
-                            ha="center", va="bottom", fontsize=6.5)
+    for rect in bars:
+        h = rect.get_height()
+        if h > 0.05:
+            ax.annotate(f"{h:.1%}", xy=(rect.get_x() + rect.get_width() / 2, h),
+                        xytext=(0, 2), textcoords="offset points", ha="center", va="bottom", fontsize=6.5)
 
     plt.tight_layout()
     plt.savefig(output_chart_path, dpi=200, bbox_inches="tight")
@@ -123,9 +115,9 @@ def generate_pdf_report(analysis_data: dict, output_pdf_path: str):
     story = []
 
     # 1. Header & Title
-    story.append(Paragraph("BrainX: Multi-Model Brain MRI Analysis Report", title_style))
+    story.append(Paragraph("BrainX: Selected Model MRI Image Report", title_style))
     story.append(Paragraph(
-        "Deep Learning Decision Support & Explainability Audit Across Preprocessing Modalities",
+        "Research image classification and exploratory Grad-CAM attribution",
         subtitle_style
     ))
     story.append(HRFlowable(width="100%", thickness=1.5, color=colors.HexColor("#cbd5e1"), spaceAfter=10))
@@ -139,7 +131,7 @@ def generate_pdf_report(analysis_data: dict, output_pdf_path: str):
             Paragraph(f"<b>Device:</b> {analysis_data.get('device')}", body_style)
         ],
         [
-            Paragraph(f"<b>File:</b> {analysis_data.get('filename')}", body_style),
+            Paragraph(f"<b>File:</b> {escape(analysis_data['filename'])}", body_style),
             Paragraph(f"<b>Dimensions:</b> {analysis_data.get('image_dimensions')}", body_style),
             Paragraph("<b>Backbone:</b> ResNet18 (ImageNet)", body_style)
         ]
@@ -157,13 +149,13 @@ def generate_pdf_report(analysis_data: dict, output_pdf_path: str):
     story.append(meta_table)
     story.append(Spacer(1, 10))
 
-    # 3. Model Agreement Banner
+    # 3. Selected-model result banner
     agreement = analysis_data.get("agreement", {})
-    agreement_color = "#16a34a" if agreement.get("unanimous") else ("#d97706" if agreement.get("level") == "medium" else "#dc2626")
+    agreement_color = "#2563eb"
     
     agreement_content = [
         [
-            Paragraph(f"<b>MODEL CONSENSUS:</b> {agreement.get('status', 'Unknown')}", ParagraphStyle(
+            Paragraph(f"<b>MODEL RESULT:</b> {agreement.get('status', 'Unknown')}", ParagraphStyle(
                 "AgreeStatus", parent=body_style, fontName="Helvetica-Bold", fontSize=11, textColor=colors.HexColor(agreement_color)
             )),
         ],
@@ -184,16 +176,15 @@ def generate_pdf_report(analysis_data: dict, output_pdf_path: str):
     story.append(Spacer(1, 10))
 
     # 4. Predictions Table
-    story.append(Paragraph("1. Model Predictions & Probability Breakdown", section_heading))
+    story.append(Paragraph("1. Selected Model Prediction & Uncalibrated Softmax Scores", section_heading))
     
     models = analysis_data["models"]
     class_names = analysis_data["class_names"]
 
     pred_table_data = [
-        ["Model Architecture", "Preprocessing", "Predicted Class", "Confidence", "Benchmark Acc", "Benchmark Macro F1"]
+        ["Model", "Input", "Predicted Class", "Uncalibrated Softmax", "Val Accuracy", "Val Macro F1"]
     ]
-    for key in ["baseline", "he", "clahe"]:
-        m = models[key]
+    for m in models.values():
         pred_table_data.append([
             m["name"],
             m["preprocessing"],
@@ -224,44 +215,17 @@ def generate_pdf_report(analysis_data: dict, output_pdf_path: str):
         story.append(RLImage(chart_path, width=540, height=210))
     story.append(Spacer(1, 12))
 
-    # 6. Preprocessing Comparison Section
-    story.append(Paragraph("2. MRI Preprocessing Comparison (Raw vs HE vs CLAHE)", section_heading))
+    # 6. Input image
+    story.append(Paragraph("2. Raw Grayscale Input", section_heading))
     raw_img = os.path.join(run_dir, "original_raw.png")
-    he_img = os.path.join(run_dir, "prep_he.png")
-    clahe_img = os.path.join(run_dir, "prep_clahe.png")
-
-    if os.path.exists(raw_img) and os.path.exists(he_img) and os.path.exists(clahe_img):
-        prep_table_data = [
-            [
-                Paragraph("<b>Original MRI</b>", body_style),
-                Paragraph("<b>Histogram Equalization</b>", body_style),
-                Paragraph("<b>CLAHE</b>", body_style)
-            ],
-            [
-                RLImage(raw_img, width=150, height=150),
-                RLImage(he_img, width=150, height=150),
-                RLImage(clahe_img, width=150, height=150)
-            ],
-            [
-                Paragraph("Unenhanced grayscale axial MRI", disclaimer_style),
-                Paragraph("Global intensity stretching", disclaimer_style),
-                Paragraph("Adaptive local contrast (8x8 tiles)", disclaimer_style)
-            ]
-        ]
-        prep_table = Table(prep_table_data, colWidths=[180, 180, 180])
-        prep_table.setStyle(TableStyle([
-            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("TOPPADDING", (0, 0), (-1, -1), 2),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
-        ]))
-        story.append(prep_table)
+    if os.path.exists(raw_img):
+        story.append(RLImage(raw_img, width=150, height=150))
     story.append(Spacer(1, 12))
 
     # 7. Grad-CAM Visualizations Section
     story.append(Paragraph("3. Explainability: Dynamic Grad-CAM Visualizations", section_heading))
     story.append(Paragraph(
-        "Attribution heatmaps are extracted from ResNet18 Layer 4. Red/warm regions indicate brain structures positively driving the model's classification score.",
+        "Layer-4 Grad-CAM shows exploratory attribution for the predicted class. Color intensity does not verify anatomical relevance or clinical validity.",
         body_style
     ))
     story.append(Spacer(1, 6))
@@ -269,9 +233,8 @@ def generate_pdf_report(analysis_data: dict, output_pdf_path: str):
     gradcam_table_data = [
         ["Model", "Preprocessed Image", "Grad-CAM Heatmap", "Heatmap Overlay", "Predicted Outcome"]
     ]
-    for key in ["baseline", "he", "clahe"]:
-        m = models[key]
-        prep_f = os.path.join(run_dir, f"prep_{key}.png") if key != "baseline" else raw_img
+    for key, m in models.items():
+        prep_f = os.path.join(run_dir, f"prep_{key}.png")
         heat_f = os.path.join(run_dir, f"heatmap_{key}.png")
         over_f = os.path.join(run_dir, f"overlay_{key}.png")
         
@@ -280,7 +243,7 @@ def generate_pdf_report(analysis_data: dict, output_pdf_path: str):
             RLImage(prep_f, width=90, height=90) if os.path.exists(prep_f) else "N/A",
             RLImage(heat_f, width=90, height=90) if os.path.exists(heat_f) else "N/A",
             RLImage(over_f, width=90, height=90) if os.path.exists(over_f) else "N/A",
-            Paragraph(f"<b>{m['predicted_class']}</b><br/>Confidence: {m['confidence_pct']}%", body_style)
+            Paragraph(f"<b>{m['predicted_class']}</b><br/>Uncalibrated softmax: {m['confidence_pct']}%", body_style)
         ])
 
     gradcam_table = Table(gradcam_table_data, colWidths=[110, 100, 100, 100, 130])
@@ -300,11 +263,9 @@ def generate_pdf_report(analysis_data: dict, output_pdf_path: str):
     # 8. Technical Discussion & Saliency Observations
     story.append(Paragraph("4. Technical Discussion & Saliency Interpretation", section_heading))
     discussion_text = (
-        "<b>Neuroanatomical Correlation:</b> In Baseline and CLAHE ResNet18 models, high saliency gradients typically center "
-        "on the lateral ventricles, third ventricle, and medial temporal lobe structures. Ventricular enlargement and hippocampal "
-        "atrophy represent principal imaging hallmarks of neurodegeneration. Conversely, the global Histogram Equalization (HE) "
-        "model frequently displays diffused attention toward outer skull contours and peripheral noise due to non-linear intensity "
-        "over-saturation, directly explaining its lower test benchmark generalization (78.23% vs 95.10%)."
+        "<b>Interpretation:</b> This Grad-CAM overlay indicates image regions associated with one model score. "
+        "It has not been validated as evidence that the model uses clinically meaningful anatomy. "
+        "Subject overlap is unknown because the dataset has no subject IDs; the internal test set was previously consulted."
     )
     story.append(Paragraph(discussion_text, body_style))
     story.append(Spacer(1, 12))
@@ -317,8 +278,8 @@ def generate_pdf_report(analysis_data: dict, output_pdf_path: str):
                 "<b>RESEARCH SAFETY & REGULATORY DISCLAIMER:</b><br/>"
                 "This analysis report is automatically generated by an experimental research platform (BrainX) for academic, "
                 "scientific, and benchmarking purposes. It is <b>NOT</b> a medical device and does <b>NOT</b> provide a clinically "
-                "certified diagnosis of Alzheimer's Disease or Mild Cognitive Impairment. Softmax probability percentages indicate "
-                "internal algorithmic alignment to training feature distributions and must not be used as clinical diagnostic certainty. "
+                "certified diagnosis of Alzheimer's Disease or Mild Cognitive Impairment. Softmax percentages are uncalibrated "
+                "model scores and must not be interpreted as reliable probabilities of diagnosis. "
                 "All patient care decisions require comprehensive neuropsychological testing, biomarker assessment, and expert radiological review.",
                 disclaimer_style
             )

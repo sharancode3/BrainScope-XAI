@@ -1,0 +1,9 @@
+raw_rot5_wd1e-4_seed2026 epoch=1/8 train_loss=0.9141 val_loss=0.4998 val_acc=0.7635 val_macro_f1=0.7654 moderate=10/10
+raw_rot5_wd1e-4_seed2026 epoch=2/8 train_loss=0.4563 val_loss=0.3600 val_acc=0.8542 val_macro_f1=0.8164 moderate=10/10
+raw_rot5_wd1e-4_seed2026 epoch=3/8 train_loss=0.2588 val_loss=0.1868 val_acc=0.9240 val_macro_f1=0.9378 moderate=10/10
+raw_rot5_wd1e-4_seed2026 epoch=4/8 train_loss=0.1593 val_loss=0.1964 val_acc=0.9073 val_macro_f1=0.9171 moderate=10/10
+raw_rot5_wd1e-4_seed2026 epoch=5/8 train_loss=0.1246 val_loss=0.0979 val_acc=0.9521 val_macro_f1=0.9650 moderate=10/10
+raw_rot5_wd1e-4_seed2026 epoch=6/8 train_loss=0.1239 val_loss=0.1675 val_acc=0.9208 val_macro_f1=0.8536 moderate=9/10
+raw_rot5_wd1e-4_seed2026 epoch=7/8 train_loss=0.0775 val_loss=0.2112 val_acc=0.9167 val_macro_f1=0.8945 moderate=8/10
+raw_rot5_wd1e-4_seed2026 epoch=8/8 train_loss=0.0665 val_loss=0.0710 val_acc=0.9688 val_macro_f1=0.9729 moderate=10/10
+COMPLETED raw_rot5_wd1e-4_seed2026 best_epoch=8 acc=0.9688 macro_f1=0.9729 checkpoint_sha256=03b41513305d947bf761873c79cec69cb6bcd9aebd3eefe78af5d1be3eb19faa

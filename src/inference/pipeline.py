@@ -1,78 +1,45 @@
+"""Validation-selected image classifier and its per-analysis artifacts."""
+
+import base64
+import json
+import logging
 import os
-import io
+import shutil
+import threading
 import time
 import uuid
-import base64
+from pathlib import Path
+
 import cv2
-import torch
 import numpy as np
-from PIL import Image
-from torchvision import transforms
+import torch
 
-from src.models.resnet import create_model
 from src.explainability.gradcam import GradCAM
+from src.inference.input_pipeline import CLASS_NAMES, decode_grayscale, raw_image_to_tensor
+from src.models.resnet import create_model
 
-# Official class labels
-CLASS_NAMES = [
-    "Mild Demented",
-    "Moderate Demented",
-    "Non Demented",
-    "Very Mild Demented"
-]
+ROOT = Path(__file__).resolve().parents[2]
+RUNS_DIR = Path(os.getenv('BRAINX_RUNS_DIR', ROOT / 'results/app_runs')).resolve()
+selection = json.loads((ROOT / 'results/continuation/raw_rot5_imbalance/selection.json').read_text())
+manifest = json.loads((ROOT / 'results/experiments/raw_rot5_seed17/run_manifest.json').read_text())
+CHECKPOINT_CONFIGS = {'selected': {
+    'name': 'Raw + ±5° ResNet-18 (seed 17)', 'checkpoint': selection['selected_checkpoint'],
+    'preprocessing': 'Raw grayscale', 'imbalance_strategy': selection['selected_strategy'],
+    'validation_accuracy': manifest['best_val_accuracy'], 'validation_macro_f1': manifest['best_val_macro_f1'],
+    'validation_balanced_accuracy': manifest['best_val_balanced_accuracy'],
+}}
+REFERENCE_NAMES = {'he': 'Global HE ResNet-18', 'clahe': 'CLAHE ResNet-18'}
 
-CHECKPOINT_CONFIGS = {
-    "baseline": {
-        "id": "baseline",
-        "name": "Baseline ResNet18",
-        "description": "Standard ResNet18 trained on original unenhanced MRI scans",
-        "path": r"checkpoints\resnet18_baseline.pth",
-        "preprocessing": "original",
-        "benchmark_acc": "94.38%",
-        "benchmark_macro_f1": "95.30%"
-    },
-    "he": {
-        "id": "he",
-        "name": "Histogram Equalization (HE) ResNet18",
-        "description": "ResNet18 trained on global histogram-equalized MRI scans",
-        "path": r"checkpoints\resnet18_he.pth",
-        "preprocessing": "HE",
-        "benchmark_acc": "78.23%",
-        "benchmark_macro_f1": "79.76%"
-    },
-    "clahe": {
-        "id": "clahe",
-        "name": "CLAHE ResNet18",
-        "description": "ResNet18 trained on Contrast Limited Adaptive Histogram Equalization",
-        "path": r"checkpoints\resnet18_clahe.pth",
-        "preprocessing": "CLAHE",
-        "benchmark_acc": "95.10%",
-        "benchmark_macro_f1": "94.61%"
-    }
-}
 
-RUNS_DIR = os.path.abspath(os.path.join("results", "app_runs"))
-os.makedirs(RUNS_DIR, exist_ok=True)
+def encode_image(image):
+    success, buffer = cv2.imencode('.jpg', image, [cv2.IMWRITE_JPEG_QUALITY, 92])
+    if not success:
+        raise OSError('Could not encode analysis image')
+    return 'data:image/jpeg;base64,' + base64.b64encode(buffer).decode('ascii')
 
 
 class MRIAnalysisEngine:
     _instance = None
-
-    def __init__(self):
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        print(f"[MRIAnalysisEngine] Initializing on device: {self.device}")
-
-        # Standard ImageNet normalization matching dataset.py
-        self.transform_norm = transforms.Compose([
-            transforms.ToTensor(),
-            transforms.Normalize(
-                mean=[0.485, 0.456, 0.406],
-                std=[0.229, 0.224, 0.225]
-            )
-        ])
-
-        self.models = {}
-        self.gradcams = {}
-        self._load_models()
 
     @classmethod
     def get_instance(cls):
@@ -80,217 +47,87 @@ class MRIAnalysisEngine:
             cls._instance = cls()
         return cls._instance
 
-    def _load_models(self):
-        """Loads all three trained models once and registers Grad-CAM hooks."""
-        for key, cfg in CHECKPOINT_CONFIGS.items():
-            ckpt_path = cfg["path"]
-            if not os.path.exists(ckpt_path):
-                raise FileNotFoundError(f"Checkpoint not found at: {ckpt_path}")
+    def __init__(self):
+        self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+        model = create_model(num_classes=4, pretrained=False)
+        model.load_state_dict(torch.load(ROOT / selection['selected_checkpoint'], map_location='cpu', weights_only=True))
+        self.models = {'selected': model.to(self.device).eval()}
+        backbone = getattr(model, 'model', model)
+        self.gradcams = {'selected': GradCAM(model, backbone.layer4[-1])}
+        self.reference_cams = {}
+        self.reference_errors = {}
+        for key in REFERENCE_NAMES:
+            try:
+                reference = create_model(num_classes=4, pretrained=False)
+                reference.load_state_dict(torch.load(ROOT / f'checkpoints/resnet18_{key}.pth', map_location='cpu', weights_only=True))
+                self.reference_cams[key] = GradCAM(reference.eval(), reference.layer4[-1])
+            except Exception as exc:
+                logging.exception('Could not load %s reference', key)
+                self.reference_errors[key] = f'{key.upper()} checkpoint could not be loaded ({type(exc).__name__}).'
+        self.lock = threading.Lock()
 
-            model = create_model(num_classes=4)
-            state_dict = torch.load(
-                ckpt_path,
-                map_location=self.device,
-                weights_only=True
-            )
-            model.load_state_dict(state_dict)
-            model = model.to(self.device)
-            model.eval()
+    def _reference_results(self, gray):
+        results = {}
+        for key in REFERENCE_NAMES:
+            results[key] = {'name': REFERENCE_NAMES[key], 'checkpoint': f'checkpoints/resnet18_{key}.pth',
+                            'preprocessing': 'Global histogram equalization' if key == 'he' else 'CLAHE: clip 2.0, 8x8 tiles'}
+            if key in self.reference_errors:
+                results[key]['error'] = self.reference_errors[key]
+                continue
+            try:
+                filtered = cv2.equalizeHist(gray) if key == 'he' else cv2.createCLAHE(2.0, (8, 8)).apply(gray)
+                tensor, rgb = raw_image_to_tensor(filtered)
+                cam, logits = self.reference_cams[key].generate(tensor.unsqueeze(0))
+                scores = logits.softmax(1)[0].tolist()
+                index = int(np.argmax(scores))
+                heat = cv2.applyColorMap(np.uint8(255 * cam), cv2.COLORMAP_JET)
+                results[key].update({'predicted_class': CLASS_NAMES[index], 'confidence_pct': round(scores[index] * 100, 2),
+                            'score_type': 'uncalibrated_softmax', 'probabilities': dict(zip(CLASS_NAMES, scores)),
+                            'visualizations': {'preprocessed_b64': encode_image(rgb),
+                                               'heatmap_b64': encode_image(heat),
+                                               'overlay_b64': encode_image(cv2.addWeighted(rgb, 0.6, heat, 0.4, 0))}})
+            except Exception as exc:
+                logging.exception('%s attribution failed', key)
+                results[key]['error'] = f'{key.upper()} attribution failed ({type(exc).__name__}).'
+        return results
 
-            # Target the final convolutional block of ResNet18
-            target_layer = model.layer4[-1]
-            gradcam = GradCAM(model, target_layer)
-
-            self.models[key] = model
-            self.gradcams[key] = gradcam
-            print(f"[MRIAnalysisEngine] Successfully loaded {cfg['name']} from {ckpt_path}")
-
-    @staticmethod
-    def apply_preprocessing(raw_gray_224, mode: str):
-        """Applies exact preprocessing matching dataset.py."""
-        if mode == "HE":
-            prep_gray = cv2.equalizeHist(raw_gray_224)
-        elif mode == "CLAHE":
-            clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
-            prep_gray = clahe.apply(raw_gray_224)
-        else:
-            prep_gray = raw_gray_224.copy()
-
-        # Convert grayscale to RGB for ResNet18
-        prep_rgb = cv2.cvtColor(prep_gray, cv2.COLOR_GRAY2RGB)
-        return prep_gray, prep_rgb
-
-    @staticmethod
-    def encode_image_base64(image_np, is_bgr=False):
-        """Encodes an RGB or grayscale numpy image into a base64 JPEG data URL."""
-        if is_bgr:
-            to_encode = image_np
-        elif len(image_np.shape) == 2:
-            to_encode = image_np
-        else:
-            to_encode = cv2.cvtColor(image_np, cv2.COLOR_RGB2BGR)
-
-        success, buffer = cv2.imencode(".jpg", to_encode, [cv2.IMWRITE_JPEG_QUALITY, 92])
-        if not success:
-            return None
-        b64_str = base64.b64encode(buffer).decode("utf-8")
-        return f"data:image/jpeg;base64,{b64_str}"
-
-    def analyze(self, image_bytes: bytes, filename: str = "uploaded_mri.jpg"):
-        """Executes full three-model inference, Grad-CAM generation, and agreement analysis."""
-        # 1. Decode raw image
-        np_arr = np.frombuffer(image_bytes, np.uint8)
-        raw_gray = cv2.imdecode(np_arr, cv2.IMREAD_GRAYSCALE)
-
-        if raw_gray is None:
-            raise ValueError("The provided file could not be decoded as a valid MRI image.")
-
-        orig_h, orig_w = raw_gray.shape
-        run_id = f"run_{int(time.time())}_{uuid.uuid4().hex[:6]}"
-        run_dir = os.path.join(RUNS_DIR, run_id)
-        os.makedirs(run_dir, exist_ok=True)
-
-        # Resize to 224x224 as required by the ResNet18 pipeline
-        raw_224 = cv2.resize(raw_gray, (224, 224), interpolation=cv2.INTER_LINEAR)
-        cv2.imwrite(os.path.join(run_dir, "original_raw.png"), raw_224)
-
-        # 2. Preprocess into 3 modalities
-        prep_images = {}
-        prep_tensors = {}
-        for key, cfg in CHECKPOINT_CONFIGS.items():
-            prep_gray, prep_rgb = self.apply_preprocessing(raw_224, cfg["preprocessing"])
-            prep_images[key] = {
-                "gray": prep_gray,
-                "rgb": prep_rgb,
-                "b64": self.encode_image_base64(prep_gray)
-            }
-            cv2.imwrite(os.path.join(run_dir, f"prep_{key}.png"), prep_gray)
-
-            pil_img = Image.fromarray(prep_rgb)
-            tensor = self.transform_norm(pil_img).unsqueeze(0).to(self.device)
-            prep_tensors[key] = tensor
-
-        # 3. Model Inference & Grad-CAM for each model
-        model_results = {}
-        predicted_classes = {}
-
-        for key, cfg in CHECKPOINT_CONFIGS.items():
-            tensor = prep_tensors[key]
-            prep_rgb = prep_images[key]["rgb"]
-            gradcam = self.gradcams[key]
-
-            # Generate Grad-CAM (and forward pass)
-            heatmap, output = gradcam.generate(tensor)
-
-            probs = torch.softmax(output, dim=1)[0].cpu().numpy().tolist()
-            pred_idx = int(np.argmax(probs))
-            pred_class = CLASS_NAMES[pred_idx]
-            conf = float(probs[pred_idx])
-            predicted_classes[key] = pred_class
-
-            # Create colored heatmap & overlay
-            heatmap_uint8 = np.uint8(255 * heatmap)
-            colored_heatmap = cv2.applyColorMap(heatmap_uint8, cv2.COLORMAP_JET)
-            colored_heatmap_rgb = cv2.cvtColor(colored_heatmap, cv2.COLOR_BGR2RGB)
-
-            # Overlay: 60% MRI + 40% Grad-CAM heatmap
-            overlay_rgb = cv2.addWeighted(prep_rgb, 0.6, colored_heatmap_rgb, 0.4, 0)
-
-            # Save visualization assets
-            heatmap_path = os.path.join(run_dir, f"heatmap_{key}.png")
-            overlay_path = os.path.join(run_dir, f"overlay_{key}.png")
-            cv2.imwrite(heatmap_path, colored_heatmap)
-            cv2.imwrite(overlay_path, cv2.cvtColor(overlay_rgb, cv2.COLOR_RGB2BGR))
-
-            # Probability mapping
-            prob_dict = {CLASS_NAMES[i]: round(float(probs[i]), 4) for i in range(4)}
-
-            model_results[key] = {
-                "id": key,
-                "name": cfg["name"],
-                "preprocessing": cfg["preprocessing"],
-                "predicted_class": pred_class,
-                "predicted_index": pred_idx,
-                "confidence": round(conf, 4),
-                "confidence_pct": round(conf * 100, 2),
-                "probabilities": prob_dict,
-                "benchmark_acc": cfg["benchmark_acc"],
-                "benchmark_macro_f1": cfg["benchmark_macro_f1"],
-                "visualizations": {
-                    "original_b64": self.encode_image_base64(raw_224),
-                    "preprocessed_b64": prep_images[key]["b64"],
-                    "heatmap_b64": self.encode_image_base64(colored_heatmap_rgb),
-                    "overlay_b64": self.encode_image_base64(overlay_rgb),
-                    "heatmap_file": os.path.relpath(heatmap_path, os.getcwd()),
-                    "overlay_file": os.path.relpath(overlay_path, os.getcwd())
-                }
-            }
-
-        # 4. Model Agreement & Consensus Analysis
-        preds = list(predicted_classes.values())
-        unique_preds = set(preds)
-        
-        if len(unique_preds) == 1:
-            agreement_status = "Full Consensus (3/3 Models Agree)"
-            agreement_level = "high"
-            consensus_class = preds[0]
-            agreement_summary = (
-                f"All three independent models unanimously classified this MRI as {consensus_class}. "
-                "Both standard baseline and contrast-enhanced networks arrived at identical diagnostic categorizations."
-            )
-        elif len(unique_preds) == 2:
-            agreement_status = "Majority Agreement (2/3 Models Agree)"
-            agreement_level = "medium"
-            # Find majority class
-            consensus_class = max(set(preds), key=preds.count)
-            dissenting_models = [k for k, v in predicted_classes.items() if v != consensus_class]
-            agreeing_models = [k for k, v in predicted_classes.items() if v == consensus_class]
-            
-            dissenter_str = ", ".join([CHECKPOINT_CONFIGS[m]["name"] for m in dissenting_models])
-            agreeing_str = " and ".join([CHECKPOINT_CONFIGS[m]["name"] for m in agreeing_models])
-            dissenting_pred = predicted_classes[dissenting_models[0]]
-
-            agreement_summary = (
-                f"Majority consensus ({consensus_class}) reached by {agreeing_str}. "
-                f"The dissenting model ({dissenter_str}) predicted {dissenting_pred}. "
-                "This divergence frequently indicates subtle borderline morphology (e.g. between Very Mild and Mild impairment)."
-            )
-        else:
-            agreement_status = "Divergent Predictions (3-Way Split)"
-            agreement_level = "low"
-            consensus_class = "None (Disagreement)"
-            agreement_summary = (
-                "Each of the three models produced a differing classification. "
-                "This indicates high diagnostic ambiguity in tissue contrast or anatomical boundary presentation."
-            )
-
-        agreement_details = {
-            "status": agreement_status,
-            "level": agreement_level,
-            "consensus_class": consensus_class,
-            "summary": agreement_summary,
-            "predictions_by_model": predicted_classes,
-            "unanimous": (len(unique_preds) == 1)
-        }
-
-        # 5. Preprocessing Comparison Pack
-        preprocessing_comparison = {
-            "original": self.encode_image_base64(raw_224),
-            "he": prep_images["he"]["b64"],
-            "clahe": prep_images["clahe"]["b64"]
-        }
-
-        response_payload = {
-            "run_id": run_id,
-            "timestamp": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
-            "filename": filename,
-            "image_dimensions": f"{orig_w}x{orig_h}",
-            "device": str(self.device),
-            "class_names": CLASS_NAMES,
-            "models": model_results,
-            "agreement": agreement_details,
-            "preprocessing": preprocessing_comparison,
-            "run_dir": run_dir
-        }
-
-        return response_payload
+    def analyze(self, image_bytes, filename='uploaded_mri.jpg'):
+        gray = decode_grayscale(image_bytes)
+        tensor, raw = raw_image_to_tensor(gray)
+        with self.lock:
+            cam, logits = self.gradcams['selected'].generate(tensor.unsqueeze(0).to(self.device))
+            references = self._reference_results(gray)
+        scores = logits.softmax(1)[0].tolist()
+        index = int(np.argmax(scores))
+        prediction = CLASS_NAMES[index]
+        heat = cv2.applyColorMap(np.uint8(255 * cam), cv2.COLORMAP_JET)
+        overlay = cv2.addWeighted(raw, 0.6, heat, 0.4, 0)
+        run_id = f'run_{int(time.time())}_{uuid.uuid4().hex[:12]}'
+        directory = RUNS_DIR / run_id
+        original = encode_image(raw)
+        config = CHECKPOINT_CONFIGS['selected']
+        model = {**config, 'id': 'selected', 'predicted_index': index, 'predicted_class': prediction,
+                 'confidence': scores[index], 'confidence_pct': round(scores[index] * 100, 2),
+                 'score_type': 'uncalibrated_softmax', 'probabilities': dict(zip(CLASS_NAMES, scores)),
+                 'benchmark_acc': f"{config['validation_accuracy']:.2%}",
+                 'benchmark_macro_f1': f"{config['validation_macro_f1']:.2%}",
+                 'visualizations': {'original_b64': original, 'preprocessed_b64': original,
+                                    'heatmap_b64': encode_image(heat), 'overlay_b64': encode_image(overlay),
+                                    'heatmap_file': str(directory / 'heatmap_selected.png'),
+                                    'overlay_file': str(directory / 'overlay_selected.png')}}
+        result = {'run_id': run_id, 'run_dir': str(directory), 'filename': Path(filename).name,
+                  'timestamp': time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime()), 'device': str(self.device),
+                  'class_names': CLASS_NAMES, 'image_dimensions': f'{gray.shape[1]}x{gray.shape[0]}',
+                  'models': {'selected': model}, 'reference_models': references, 'preprocessing': {'original': original},
+                  'agreement': {'status': 'Selected model prediction', 'level': 'single', 'consensus_class': prediction,
+                                'summary': 'One validation-selected model. Its uncalibrated softmax score is not a diagnosis.'}}
+        directory.mkdir(parents=True)
+        try:
+            for name, image in [('original_raw', raw), ('prep_selected', raw), ('heatmap_selected', heat), ('overlay_selected', overlay)]:
+                if not cv2.imwrite(str(directory / f'{name}.png'), image):
+                    raise OSError(f'Could not save {name}')
+            (directory / 'analysis.json').write_text(json.dumps(result), encoding='utf-8')
+        except Exception:
+            shutil.rmtree(directory)
+            raise
+        return result

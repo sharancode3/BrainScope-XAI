@@ -1,0 +1,5 @@
+# Initial state
+
+Checkout `E:\Sarthak\MiniProject\BrainX`, `main`, two commits ahead of `origin/main`. No AGENTS.md or copilot-instructions.md was found in this checkout. Both continuation records were read before launch. The original status already included changes to `.gitignore`, README, the three frontend files, audit report/runner, final accuracy report, six experiment reports, API, Grad-CAM, pipeline, PDF generator, ResNet, stage 4/5 training and test_system. Continuation results/phase record, seven evaluation scripts, the inference input helper and two continuation training scripts were untracked. No Dataset or checkpoint changes were listed.
+
+CSV SHA-256: `d11d3a62e955e4631bffd409285f6ce966059c39ecaf1f1f4bbd6d4ed0b133ab`; 4480 train, 960 validation, 960 test. No test image is needed for inference in this audit.

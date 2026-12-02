@@ -1,0 +1,27 @@
+INFO:     Started server process [28088]
+INFO:     Waiting for application startup.
+ERROR:    Traceback (most recent call last):
+  File "C:\Users\admin\AppData\Roaming\Python\Python311\site-packages\starlette\routing.py", line 694, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "C:\Users\admin\AppData\Roaming\Python\Python311\site-packages\starlette\routing.py", line 571, in __aenter__
+    await self._router.startup()
+  File "C:\Users\admin\AppData\Roaming\Python\Python311\site-packages\starlette\routing.py", line 673, in startup
+    handler()
+  File "E:\Sarthak\MiniProject\BrainX\src\api\app.py", line 45, in startup_event
+    engine = MRIAnalysisEngine.get_instance()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\Sarthak\MiniProject\BrainX\src\inference\pipeline.py", line 85, in get_instance
+    cls._instance = cls()
+                    ^^^^^
+  File "E:\Sarthak\MiniProject\BrainX\src\inference\pipeline.py", line 108, in __init__
+    self.gradcams = {mid: GradCAM(m, target_layer="layer4") for mid, m in self.models.items()}
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\Sarthak\MiniProject\BrainX\src\inference\pipeline.py", line 108, in <dictcomp>
+    self.gradcams = {mid: GradCAM(m, target_layer="layer4") for mid, m in self.models.items()}
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\Sarthak\MiniProject\BrainX\src\explainability\gradcam.py", line 64, in __init__
+    self.target_layer.register_forward_hook(
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'str' object has no attribute 'register_forward_hook'
+
+ERROR:    Application startup failed. Exiting.

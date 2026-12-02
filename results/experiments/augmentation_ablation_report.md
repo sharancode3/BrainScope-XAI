@@ -1,9 +1,11 @@
 # Stage 4 Augmentation Ablation Report
 
+> **Current provenance correction (2026-11-25):** This stage used validation for selection. The project's internal test set was later consulted, so it is no longer an untouched final test. Subject overlap is unknown without subject IDs.
+
 **Execution Date:** 2026-11-22  
 **Platform / Hardware:** NVIDIA GeForce RTX 3050 Laptop GPU (CUDA 12.4, PyTorch 2.6.0+cu124)  
 **Objective:** Measure whether plausible training-only transforms improve generalization on the fixed validation set, holding model architecture, optimizer, split, and class weighting constant.  
-**Constraint Adherence:** Transformations applied **ONLINE to training data only**. Validation set ($N=960$) remained completely deterministic and unaugmented. Test split ($N=960$) was **strictly kept blinded**.  
+**Constraint Adherence:** Transformations applied **ONLINE to training data only**. Validation set ($N=960$) remained completely deterministic and unaugmented. This stage did not evaluate the test split ($N=960$).
 
 ---
 
@@ -105,6 +107,6 @@ Visual Inspection Observations:
 - [x] Full $8 \times 3 = 24$ augmentation evaluation grid completed.
 - [x] Empirical winner selected on validation: **RandomRotation($\pm 5^\circ$)**.
 - [x] Over-augmentation penalty rigorously quantified on validation data.
-- [x] Test split strictly unread and blinded.
+- [x] No test evaluation was performed in this stage; later project work consulted it.
 
 *Stage 4 complete. Ready and waiting for the user's Stage 5 prompt.*

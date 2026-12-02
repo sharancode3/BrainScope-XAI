@@ -1,0 +1,35 @@
+# Phase 2 study charter: From images to patients
+
+Proposed protocol, 27 November 2026. **No enrollment, experiment, calibration or deployment is authorized by this document.** [Frozen starting point](current_state.md) | [Phase 1 errata](claim_ledger.md)
+
+## Intended use and population
+
+Researchers and participating imaging specialists would use the prototype to study classification and review of structural brain MRI. The proposed population is adults undergoing structural MRI in a defined cognitive-assessment setting, including the comparison group specified by the partner protocol. Do not equate JPEG folder names with clinical diagnoses. The recruitment setting, eligibility, exclusions, reference categories, diagnostic criteria, assessor qualifications and allowable delay between diagnosis and scan are **unresolved**. Agree these with partners before defining a cohort. This study would not authorize diagnosis, autonomous sign-off or triage.
+
+Phase 1 measures images. Phase 2 should measure **one prediction per patient at a prespecified index examination**. Specify exam selection independent of labels/model output (proposed: earliest eligible exam); lock slice selection and exam aggregation using development patients only. Retain all visits, reconstructions and slices of a patient in one partition. Record pseudonymous patient and exam identifiers, site, scanner, field strength, acquisition protocol, timestamps, reference source, missingness and exclusions. Verify cross-site linkage or document why disjointness can be established. Approvals, consent or applicable waiver, data-use agreements, de-identification and controlled access must precede data transfer. Any volumetric arm requires genuine ordered, spatially calibrated volumes linked to those exams; stacking unrelated JPEGs is not a substitute.
+
+## Questions and comparisons
+
+| Question | Comparison and evidence required |
+|---|---|
+| Does performance generalize to unseen patients and sites? | Locked raw 2D baseline on a genuinely independent external cohort; report case mix, shifts, missing classes and site-specific results. Distinguish unchanged Phase 1 weights from a baseline refitted on Phase 2 development patients. |
+| Does 2D attention help? | Same backbone, inputs, initialization policy and budget with versus without the prespecified attention module. Compare paired patient predictions, not attention pictures. |
+| Does volumetric context help? | Compare matched 2D and 3D arms on the same eligible patients/exams and reference standard. Lock slice/volume preprocessing and report compute and exclusions for both. |
+| Are scores calibrated? | Compare locked uncalibrated scores with a prespecified calibration method fitted only on separate development calibration patients. Evaluate on new patients without refitting. |
+| Do explanations help reviewers? | Partner-led, randomized, counterbalanced reader study of the same prediction display with versus without the map. Separate sessions or use a washout; blind readers to the reference. Measure reader accuracy, harmful changes and time, accounting for both reader and patient. Require independent expert annotations for localization claims. |
+
+## Outcomes and selection
+
+Primary endpoint: patient-level macro-F1 across agreed reference classes for the locked classifier. Primary external comparison, if eligible: paired difference for 2D attention versus the matched 2D baseline. Specify estimand, sample size based on precision and rare-class support, exclusions, missing-label policy and clinically material harm margins with partners **before** outcome access. Secondary: balanced accuracy, accuracy, per-class precision/recall/F1 with numerators and denominators, and confusion matrix. Report Moderate-class misses separately if that category can be clinically mapped. Flag absent classes as not estimable, not perfect; insufficient support blocks a confirmatory claim. For scores: multiclass NLL and Brier score, reliability diagrams and ECE with prespecified binning; inspect per-class and site differences. For any proposed deferral policy report coverage, errors among retained and deferred cases, and review burden, not coverage alone.
+
+Use paired 95% intervals by resampling patients together across arms, preserving site structure; report sites separately and between-site uncertainty where the number of sites permits. Seeds quantify training variability, not extra patients. Prespecify primary versus secondary contrasts and multiplicity handling; treat unregistered comparisons as exploratory. Use identical patient partitions, permitted data, label definitions, tuning/compute budget, seeds (17/42/2026 where applicable) and assessment code. Record deviations, including unmatched compute, before interpretation.
+
+**Proposed development rule:** exclude candidates failing the prespecified class-recall safety margins or lacking evaluable support. Among eligible candidates rank mean patient-level validation macro-F1 across seeds, then mean balanced accuracy, then lower inference cost; retain the simpler baseline for a remaining tie. Use a prespecified deployment seed (17), not the best external seed. Lock model, preprocessing, aggregation, calibration, comparators and analysis before external access. Numerical safety margins and minimum support are **unresolved** and must be fixed before model comparison. No promised accuracy, sensitivity or time saving.
+
+## Access boundaries and decision gates
+
+1. **Governance and identity:** no patient study until legal access, linkage, reference provenance and adequate patient/class/site counts are demonstrated. Reserve distinct training, tuning/selection and calibration patients; appoint an independent external data custodian. Check overlap before lock. Phase 1's previously consulted test images can never become an untouched external cohort.
+2. **External evaluation:** use an independent site or independently recruited cohort unavailable for development. Register analysis and lock artifacts; custodian evaluates once and logs access. No debugging, threshold choice or model changes against final outcomes. A revision requires a new untouched cohort for confirmation.
+3. **Modality:** no 3D arm without linked native volumes, geometry, QC, IDs and a matched 2D comparator. DICOM/PACS, segmentation and morphometry are separate engineering and validation projects, not implied by 3D input.
+4. **Interpretation:** Grad-CAM alone never validates anatomy. No localization claim without blinded expert references and a prespecified localization endpoint. No workflow benefit claim without independent readers and measured accuracy, time and harms.
+5. **Clinical boundary:** no automatic triage without independently evaluated calibration, risk/coverage and class-specific harms, clinical oversight and appropriate prospective workflow and regulatory review. Passing a retrospective metric is not sufficient. Partner sites, staffing, resources, prospective oversight and reader-study power remain **unresolved**. Stop at protocol definition here.

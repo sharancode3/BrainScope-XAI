@@ -1,0 +1,107 @@
+{
+  "contract_version": "1.0",
+  "status": "frozen_phase1_weights_for_future_phase2_development_only_not_executed",
+  "comparator_identity": "unchanged_phase1_frozen_weights",
+  "source_checkout": {
+    "git_head": "ee21ca5",
+    "working_tree_was_dirty": true,
+    "identity_note": "Relevant source file bytes are pinned individually below; this is not a clean release build."
+  },
+  "checkpoint": {
+    "path": "checkpoints/resnet18_frozen_winner.pth",
+    "sha256": "6396b6c190afaaa775f16808f98e7cc65c62bac4c6827e0c5c2d8fd4ea305c5f",
+    "phase2_refit": false
+  },
+  "architecture": {
+    "implementation": "torchvision.models.resnet18",
+    "initialization_during_phase1_training": "ResNet18_Weights.DEFAULT (ImageNet)",
+    "inference_head_outputs": 4,
+    "index_to_dataset_label": [
+      "Mild Demented",
+      "Moderate Demented",
+      "Non Demented",
+      "Very Mild Demented"
+    ]
+  },
+  "phase1_training_provenance": {
+    "run_id": "raw_rot5_seed17",
+    "seed": 17,
+    "selected_strategy": "inverse_train_frequency_weighted_cross_entropy",
+    "class_weights_by_output_index": [
+      1.7862838915470494,
+      24.88888888888889,
+      0.5,
+      0.7142857142857143
+    ],
+    "optimizer": "Adam",
+    "learning_rate": 0.0001,
+    "batch_size": 16,
+    "epochs_max": 8,
+    "selected_epoch": 7,
+    "training_only_augmentation": {
+      "method": "torchvision.transforms.RandomRotation",
+      "degrees": 5,
+      "applied_at_inference": false
+    },
+    "comparison_seeds": [17, 42, 2026],
+    "selection_data": "Phase 1 validation only",
+    "phase1_split_file_sha256": "d11d3a62e955e4631bffd409285f6ce966059c39ecaf1f1f4bbd6d4ed0b133ab"
+  },
+  "input": {
+    "api_accepted_extensions": [".jpg", ".jpeg", ".png"],
+    "api_verified_content_formats": ["JPEG", "PNG"],
+    "api_max_bytes": 10485760,
+    "api_max_pixels": 16000000,
+    "decode": "OpenCV imdecode with IMREAD_GRAYSCALE",
+    "gray_to_rgb": "cv2.COLOR_GRAY2RGB channel replication",
+    "resize": {
+      "implementation": "torchvision.transforms.Resize((224, 224)) on PIL RGB image",
+      "interpolation": "BILINEAR",
+      "antialias": true
+    },
+    "tensor": "torchvision.transforms.ToTensor; float32 channel-first with integer intensities scaled to [0,1]",
+    "normalize": {
+      "mean_rgb": [0.485, 0.456, 0.406],
+      "std_rgb": [0.229, 0.224, 0.225]
+    },
+    "evaluation_random_augmentation": false
+  },
+  "inference": {
+    "device_policy": "CUDA when torch.cuda.is_available(), otherwise CPU",
+    "model_mode": "eval",
+    "autocast_or_mixed_precision": false,
+    "explicit_deterministic_algorithms": false,
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": false,
+    "cross_hardware_bitwise_reproducibility_guaranteed": false,
+    "output": "4-way softmax over model logits in index_to_dataset_label order",
+    "calibration": "none; scores are uncalibrated softmax, not validated probabilities",
+    "gradcam": "optional exploratory class attribution at layer4[-1]; not a diagnosis or anatomical validation"
+  },
+  "observed_environment_at_contract_creation": {
+    "python": "3.11.9",
+    "platform": "Windows 10 build 26200 x86_64",
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "opencv": "4.8.0",
+    "numpy": "1.26.4",
+    "pillow": "11.3.0",
+    "cuda_available": true,
+    "cuda_device": "Quadro T2000"
+  },
+  "source_sha256": {
+    "src/models/resnet.py": "78d4fd4808801ca3956e7a9cac8b65244a357c74b0711344ec2e843ff5f3711a",
+    "src/inference/input_pipeline.py": "84f96bfd5477422d3a38824f164f082822101ae4f9dba31f955c0420cc1d9dfd",
+    "src/inference/pipeline.py": "7f2a99c3301891c58540fe9b6c334ffbe8543345ee316589d9ad9deebdaeab49",
+    "src/api/app.py": "6cbaf8fd22a7e4551bc175ee72be7e8b75104f23fdf89cdd9737295858bdd465",
+    "src/explainability/gradcam.py": "d476adbd4f77e44808501f240fafca8ef535837173ff99bd8afcd86dece299fc",
+    "src/training/stage4_augmentation.py": "f31de81e06c25682c1cd0f7b663dc738394c369d6379aec00637af77490f6b7d",
+    "src/training/stage5_imbalance.py": "a2d70a2b8c1b7e1193b0b3acd15426e10bb656ff6add0886ec9ca1a17ae59bba",
+    "results/experiments/raw_rot5_seed17/run_manifest.json": "5b692c3765caf5a0a825deb987a021b1af1061e567382f98e5c121c7cba75d8e",
+    "results/continuation/raw_rot5_imbalance/selection.json": "bb1fad258c2cac626d302918783c8f123cf00f41d1de9aacf9a28f1f1d2d1178"
+  },
+  "phase2_execution": {
+    "performed": false,
+    "reason": "patient_level_data_and_authorization_gates_closed"
+  }
+}

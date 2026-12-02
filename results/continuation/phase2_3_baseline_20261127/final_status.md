@@ -1,0 +1,9 @@
+# Phase 2.3 status | 27 November 2026
+
+**Prepared; empirical baseline not executed.** The current environment still lacks authorization, a permitted patient-level development cohort, verified patient/exam/series linkage, an approved four-output reference mapping, eligible patient-disjoint partitions and an external custodian. No Phase 1 test content was used. No external cohort was opened.
+
+**Completed:** rechecked Phase 2.2 gates; matched the frozen checkpoint digest; recorded an exact, machine-readable [baseline contract](frozen_baseline_contract.json); documented a patient-level prediction and aggregation protocol; added the small Phase 2 2D [manifest validator](../../../src/evaluation/phase2_manifest_validator.py) with eight passing synthetic-only tests; documented the later fair-comparison specification. Full records: [gate reassessment](gate_reassessment.md), [frozen model contract](frozen_baseline_contract.md), [prediction protocol](patient_prediction_protocol.md), [validation infrastructure](validation_infrastructure.md), [execution decision](baseline_execution.md), [later comparison](later_comparison_spec.md).
+
+**Next responsible actions:** institutional PI/data steward verifies authority, applicable ethics/consent determination and approved storage; an authorized custodian provides eligible de-identified development records and stable linkage; clinical lead approves reference categories, assessment timing and any mapping; statistician/clinical lead review class/site support and partition feasibility. Until then, do not run inference, train/refit, calibrate or inspect a locked cohort. If the mapping, data rights, identities or input conversion cannot be supported, keep the baseline blocked.
+
+**Phase boundary:** no empirical Phase 2 baseline, model training, calibration, external evaluation, Phase 2.5 comparison, 3D processing, clinical workflow work or Phase 2.4/2.5 model experiment was performed.

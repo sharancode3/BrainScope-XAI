@@ -178,11 +178,13 @@ def run_augmentation_experiment(
     lr: float = 1e-4,
     epochs: int = 8,
     patience: int = 5,
-    device: torch.device = None
+    device: torch.device = None,
+    output_root: Path = EXPERIMENTS_DIR,
+    run_prefix: str = ""
 ):
-    run_id = f"{condition_name}_seed{seed}"
-    run_dir = EXPERIMENTS_DIR / run_id
-    run_dir.mkdir(parents=True, exist_ok=True)
+    run_id = f"{run_prefix}{condition_name}_seed{seed}"
+    run_dir = output_root / run_id
+    run_dir.mkdir(parents=True, exist_ok=False)
     ckpt_dir = run_dir / "checkpoints"
     ckpt_dir.mkdir(parents=True, exist_ok=True)
 

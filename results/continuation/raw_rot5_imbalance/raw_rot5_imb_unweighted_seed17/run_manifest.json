@@ -1,0 +1,67 @@
+{
+  "run_id": "raw_rot5_imb_unweighted_seed17",
+  "strategy_name": "imb_unweighted",
+  "seed": 17,
+  "device": "cuda",
+  "gpu_name": "Quadro T2000",
+  "splits_manifest_sha256": "d11d3a62e955e4631bffd409285f6ce966059c39ecaf1f1f4bbd6d4ed0b133ab",
+  "model": "ResNet18",
+  "weights": "ResNet18_Weights.DEFAULT (ImageNet)",
+  "preprocessing": "original",
+  "augmentation": "RandomRotation(5)",
+  "imbalance_handling": "imb_unweighted",
+  "class_weights": "none (unweighted)",
+  "optimizer": "Adam",
+  "learning_rate": 0.0001,
+  "batch_size": 16,
+  "best_epoch": 7,
+  "best_val_macro_f1": 0.9480211505155521,
+  "best_val_accuracy": 0.9479166666666666,
+  "best_val_balanced_accuracy": 0.9396577380952381,
+  "best_val_weighted_f1": 0.9471925626757639,
+  "best_per_class_recall": {
+    "Mild_Demented": 1.0,
+    "Moderate_Demented": 0.9,
+    "Non_Demented": 0.9895833333333334,
+    "Very_Mild_Demented": 0.8690476190476191
+  },
+  "best_per_class_precision": {
+    "Mild_Demented": 0.9241379310344827,
+    "Moderate_Demented": 1.0,
+    "Non_Demented": 0.9295499021526419,
+    "Very_Mild_Demented": 0.9898305084745763
+  },
+  "best_per_class_f1": {
+    "Mild_Demented": 0.9605734767025089,
+    "Moderate_Demented": 0.9473684210526315,
+    "Non_Demented": 0.958627648839556,
+    "Very_Mild_Demented": 0.9255150554675119
+  },
+  "best_confusion_matrix": [
+    [
+      134,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      9,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      475,
+      3
+    ],
+    [
+      8,
+      0,
+      36,
+      292
+    ]
+  ],
+  "best_checkpoint_path": "results\\continuation\\raw_rot5_imbalance\\raw_rot5_imb_unweighted_seed17\\checkpoints\\best_model.pth"
+}

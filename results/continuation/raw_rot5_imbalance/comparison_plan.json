@@ -1,0 +1,17 @@
+{
+  "created_utc": "2026-11-25T13:59:27.641050+00:00",
+  "split_sha256": "d11d3a62e955e4631bffd409285f6ce966059c39ecaf1f1f4bbd6d4ed0b133ab",
+  "preprocessing": "original",
+  "train_augmentation": "RandomRotation(5)",
+  "validation_augmentation": "none",
+  "seeds": [
+    17,
+    42,
+    2026
+  ],
+  "strategies": [
+    "imb_unweighted",
+    "imb_balanced_sampler"
+  ],
+  "class_weighted_reference": "results/experiments/raw_rot5_seed{seed}"
+}

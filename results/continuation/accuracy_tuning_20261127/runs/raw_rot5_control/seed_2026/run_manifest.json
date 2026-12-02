@@ -1,0 +1,119 @@
+{
+  "run_id": "raw_rot5_control_seed2026",
+  "status": "completed",
+  "config": {
+    "name": "raw_rot5_control",
+    "lr": 0.0001,
+    "weight_decay": 0.0,
+    "max_epochs": 8
+  },
+  "seed": 2026,
+  "selection_metric": "validation macro-F1; strict improvement; patience 5",
+  "selection_guardrail": "An alternative must improve macro-F1 for every seed, avoid accuracy/balanced-accuracy decreases, and avoid >2-point class recall/F1 losses or any Moderate recall loss.",
+  "split_sha256": "d11d3a62e955e4631bffd409285f6ce966059c39ecaf1f1f4bbd6d4ed0b133ab",
+  "frozen_reference_checkpoint_sha256": "6396b6c190afaaa775f16808f98e7cc65c62bac4c6827e0c5c2d8fd4ea305c5f",
+  "architecture": "torchvision ResNet-18 with four-output head",
+  "initialization": "torchvision ResNet18_Weights.DEFAULT (ImageNet)",
+  "class_order": [
+    "Mild Demented",
+    "Moderate Demented",
+    "Non Demented",
+    "Very Mild Demented"
+  ],
+  "class_weights": [
+    1.7862838915470494,
+    24.88888888888889,
+    0.5,
+    0.7142857142857143
+  ],
+  "preprocessing": "OpenCV grayscale -> RGB channel replication -> PIL Resize(224,224) -> ToTensor -> ImageNet normalization",
+  "training_transform": "Resize(224,224), torchvision RandomRotation(5), ToTensor, ImageNet normalization",
+  "validation_transform": "Resize(224,224), ToTensor, ImageNet normalization; no stochastic augmentation",
+  "batch_size": 16,
+  "optimizer": "Adam",
+  "loss": "weighted CrossEntropyLoss",
+  "patience": 5,
+  "device": "cuda",
+  "environment": {
+    "python": "3.11.9",
+    "platform": "win32",
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "opencv": "4.8.0",
+    "numpy": "1.26.4",
+    "pillow": "11.3.0",
+    "device": "cuda",
+    "gpu": "Quadro T2000",
+    "gpu_vram_bytes": 4294639616
+  },
+  "test_partition_loaded": false,
+  "epochs_completed": 8,
+  "best_epoch": 4,
+  "best_validation_accuracy": 0.9583333333333334,
+  "best_validation_balanced_accuracy": 0.9711031894100924,
+  "best_validation_macro_f1": 0.968828920445119,
+  "per_class_precision": [
+    0.9626865671641791,
+    1.0,
+    0.9847161572052402,
+    0.9217877094972067
+  ],
+  "per_class_recall": [
+    0.9626865671641791,
+    1.0,
+    0.9395833333333333,
+    0.9821428571428571
+  ],
+  "per_class_f1": [
+    0.9626865671641791,
+    1.0,
+    0.9616204690831557,
+    0.9510086455331412
+  ],
+  "per_class_support": [
+    134,
+    10,
+    480,
+    336
+  ],
+  "confusion_matrix": [
+    [
+      129,
+      0,
+      3,
+      2
+    ],
+    [
+      0,
+      10,
+      0,
+      0
+    ],
+    [
+      3,
+      0,
+      451,
+      26
+    ],
+    [
+      2,
+      0,
+      4,
+      330
+    ]
+  ],
+  "train_support": [
+    627,
+    45,
+    2240,
+    1568
+  ],
+  "validation_support": [
+    134,
+    10,
+    480,
+    336
+  ],
+  "checkpoint_sha256": "e5e137b3e45e10bb2eca95472eeb47afdc2bf4231f5bc547664b475072f9463c",
+  "peak_cuda_allocated_bytes": 697014784
+}

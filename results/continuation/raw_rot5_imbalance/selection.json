@@ -1,0 +1,8 @@
+{
+  "selection_data": "validation only",
+  "selected_strategy": "imb_class_weighted",
+  "selected_seed": 17,
+  "selected_checkpoint": "checkpoints/resnet18_frozen_winner.pth",
+  "calibration_status": "descriptive validation assessment only; no calibrated probability model fitted",
+  "selection_rule": "An alternative must improve macro-F1 for every seed, avoid accuracy/balanced-accuracy decreases, and avoid >2-point class recall/F1 losses or any Moderate recall loss."
+}

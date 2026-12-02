@@ -1047,10 +1047,15 @@ button, input, select {
 /* Tri-Model Performance & Probability Grid */
 .models-tri-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
   gap: 1.25rem;
-  margin-bottom: 1.25rem;
+  margin: 0 auto 1.25rem;
 }
+.comparison-note { margin: 1rem 0; line-height: 1.5; }
+.model-previews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: .75rem; }
+.model-previews button { background: transparent; border: 0; color: inherit; font: inherit; font-size: .76rem; cursor: zoom-in; }
+.model-previews img { display: block; width: 100%; aspect-ratio: 1; margin-bottom: .25rem; }
+.model-stat-card .m-header, .model-stat-card .m-footer-stat, .model-stat-card .m-pred-highlight { flex-wrap: wrap; gap: .4rem; }
 
 .model-stat-card {
   background-color: var(--bg-surface);
@@ -1274,10 +1279,23 @@ button, input, select {
 /* Tri-View Layout */
 .gradcam-studio-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 1.25rem;
-  margin-bottom: 1.5rem;
+  align-items: start;
+  margin: 0 auto 1.5rem;
 }
+#cam-references { display: grid; gap: .75rem; }
+.cam-method { padding: .6rem .85rem; font-size: .84rem; overflow-wrap: anywhere; }
+.cam-primary-pair, .cam-ref-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem; padding: .65rem; }
+.cam-primary-pair figure { margin: 0; }
+.cam-primary-pair figcaption, .cam-ref-image { font-size: .8rem; font-weight: 600; }
+.cam-primary-pair img, .cam-ref-image img { display: block; width: 100%; aspect-ratio: 1; }
+.cam-ref-image { cursor: zoom-in; border: 0; background: transparent; color: inherit; }
+.cam-ref-image img { margin-bottom: .25rem; }
+#cam-references h4 { font-size: .94rem; }
+#gradcam-studio-grid .xai-diagnosis-line { flex-wrap: wrap; gap: .4rem; }
+#cam-references .diag-conf { font-size: .8rem; }
+.cam-ref-path { display: block; overflow-wrap: anywhere; font-size: .75rem; color: var(--text-secondary); }
 
 .gradcam-card {
   background-color: var(--bg-surface);
@@ -2049,6 +2067,17 @@ button, input, select {
 }
 
 @media (max-width: 768px) {
+  .page-intro-strip, .top-bar, .card-header { flex-wrap: wrap; height: auto; gap: .5rem; }
+  .intro-left, .intro-right, .top-bar-left, .top-bar-right, .card, .workspace-area { min-width: 0; max-width: 100%; }
+  .intro-right, .view-mode-toggle, .top-bar-right { flex-wrap: wrap; }
+  .analysis-grid, .metrics-dual-grid, .biomarker-grid, .roadmap-grid { grid-template-columns: minmax(0, 1fr); }
+  .cm-table-container, .contingency-mini-table { overflow-x: auto; }
+  .workspace-content { padding: .8rem; }
+  .breadcrumb-root, .breadcrumb-separator { display: none; }
+  .consensus-banner, .consensus-actions { flex-wrap: wrap; }
+  .consensus-content { min-width: 0; }
+  .consensus-actions { width: 100%; }
+  .sidebar:not(.open) { display: none; }
   .sidebar {
     position: fixed;
     transform: translateX(-100%);
@@ -2063,3 +2092,6 @@ button, input, select {
     grid-template-columns: 1fr;
   }
 }
+
+dialog.modal-backdrop { width: 100%; height: 100%; max-width: 100%; max-height: 100%; border: 0; }
+.modal-dialog { max-height: 95dvh; overflow-y: auto; }

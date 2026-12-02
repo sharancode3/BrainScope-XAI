@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BrainScope-XAI — Clinical Neuroimaging & Visual Explainability Dashboard</title>
+  <title>BrainScope-XAI | Research Image Classification</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231d4ed8'/%3E%3Ctext x='7' y='24' font-size='23' fill='white'%3EB%3C/text%3E%3C/svg%3E">
 
   <!-- Typography: Outfit & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,14 +29,14 @@
           <i data-lucide="brain-circuit" class="brand-icon"></i>
           <div>
             <div class="brand-title">BRAINSCOPE-XAI</div>
-            <div class="brand-subtitle">Clinical Decision Support</div>
+            <div class="brand-subtitle">Research Image Classification</div>
           </div>
         </div>
       </div>
 
       <!-- Navigation Links -->
       <nav class="sidebar-nav">
-        <div class="nav-group-label">CLINICAL SUITE</div>
+        <div class="nav-group-label">RESEARCH TOOLS</div>
         <button class="nav-item active" data-tab="tab-analysis" id="nav-btn-analysis">
           <i data-lucide="activity"></i>
           <span>Live MRI Analysis</span>
@@ -44,7 +45,7 @@
 
         <button class="nav-item" data-tab="tab-gradcam" id="nav-btn-gradcam">
           <i data-lucide="layers"></i>
-          <span>Grad-CAM Tri-View</span>
+          <span>Grad-CAM Comparison</span>
           <span class="nav-badge">XAI</span>
         </button>
 
@@ -66,21 +67,21 @@
         <div class="telemetry-box">
           <div class="telemetry-row">
             <span class="telemetry-label">Engine:</span>
-            <span class="telemetry-val" id="sb-engine-status">ResNet-18 (x3)</span>
+            <span class="telemetry-val" id="sb-engine-status">Checking...</span>
           </div>
           <div class="telemetry-row">
             <span class="telemetry-label">Hardware:</span>
-            <span class="telemetry-val" id="sb-device-status">CUDA Active</span>
+            <span class="telemetry-val" id="sb-device-status">Checking...</span>
           </div>
           <div class="telemetry-row">
-            <span class="telemetry-label">Protocol:</span>
-            <span class="telemetry-val">CLAIM 2024</span>
+            <span class="telemetry-label">Selection:</span>
+            <span class="telemetry-val">Validation</span>
           </div>
         </div>
 
         <a href="/api/download-phase1-report" download="BrainX-XAI_Phase1_Academic_Report.pdf" class="btn btn-sidebar-download" id="btn-sidebar-download">
           <i data-lucide="file-text"></i>
-          <span>Download Master PDF</span>
+          <span>Historical Phase 1 PDF</span>
         </a>
       </div>
     </aside>
@@ -97,18 +98,18 @@
           <div class="breadcrumb">
             <span class="breadcrumb-root">BrainScope-XAI</span>
             <span class="breadcrumb-separator">/</span>
-            <span class="breadcrumb-active" id="breadcrumb-title">Live MRI Analysis & Consensus</span>
+            <span class="breadcrumb-active" id="breadcrumb-title">Live MRI Analysis</span>
           </div>
         </div>
 
         <div class="top-bar-right">
           <div class="status-pill status-pill-success">
             <span class="pulse-dot"></span>
-            <span id="top-status-text">3 Models Frozen • Operational</span>
+            <span id="top-status-text">Loading selected model...</span>
           </div>
-          <a href="/api/download-phase1-report" class="btn btn-secondary btn-sm" title="Download Official Phase 1 Academic Report">
+          <a href="/api/download-phase1-report" class="btn btn-secondary btn-sm" title="Historical report; see the Phase 2.1 errata in the project README">
             <i data-lucide="download"></i>
-            <span>Phase 1 Report (PDF)</span>
+            <span>Historical Phase 1 PDF</span>
           </a>
         </div>
       </header>
@@ -117,19 +118,19 @@
       <main class="workspace-content">
 
         <!-- ======================================================== -->
-        <!-- TAB 1: LIVE MRI ANALYSIS & MULTI-MODEL CONSENSUS         -->
+        <!-- TAB 1: LIVE MRI ANALYSIS                                  -->
         <!-- ======================================================== -->
         <section class="tab-pane active" id="tab-analysis">
 
           <!-- Page Intro Strip -->
           <div class="page-intro-strip">
             <div class="intro-left">
-              <h2>Multi-Model MRI Diagnostic Ingestion</h2>
-              <p>Execute real-time multi-modality classification across Baseline, Global HE, and CLAHE ResNet-18 networks with Layer-4 visual explainability.</p>
+              <h2>Selected Model MRI Image Analysis</h2>
+              <p>Compare the selected raw grayscale ResNet-18 with global histogram equalization (HE) and contrast-limited adaptive histogram equalization (CLAHE) on the same image.</p>
             </div>
             <div class="intro-right">
-              <span class="standard-tag"><i data-lucide="shield-check"></i> 100% Moderate Sensitivity</span>
-              <span class="standard-tag"><i data-lucide="check-check"></i> Multi-Seed Audited</span>
+              <span class="standard-tag"><i data-lucide="shield-check"></i> Research Use Only</span>
+              <span class="standard-tag"><i data-lucide="check-check"></i> Validation Selected</span>
             </div>
           </div>
 
@@ -154,8 +155,8 @@
                   <div class="upload-icon-box">
                     <i data-lucide="file-up"></i>
                   </div>
-                  <h4>Drag & Drop Patient MRI Slice</h4>
-                  <p class="drop-hint">Supports axial brain MRI DICOM exports in PNG or JPEG format</p>
+                  <h4>Upload a 2D MRI image</h4>
+                  <p class="drop-hint">PNG or JPEG, up to 10 MiB and 16 megapixels</p>
                   <button class="btn btn-secondary btn-sm" onclick="document.getElementById('file-input').click()">
                     <i data-lucide="folder-search"></i> Browse Local Scans
                   </button>
@@ -182,7 +183,7 @@
               <div class="sample-picker-block">
                 <div class="sample-picker-label">
                   <i data-lucide="sparkles"></i>
-                  <span>Standard Test Cohort Samples (Quick Load):</span>
+                  <span>Validation Samples (Quick Load):</span>
                 </div>
                 <div class="sample-chips-row" id="sample-chips-container">
                   <div class="sample-chip-loading">Loading cohort samples...</div>
@@ -193,7 +194,7 @@
               <div class="action-dock">
                 <button class="btn btn-primary btn-block btn-lg" id="btn-analyze" disabled>
                   <i data-lucide="play-circle"></i>
-                  <span>Execute 3-Model Clinical Analysis</span>
+                  <span>Analyze Image</span>
                 </button>
               </div>
             </div>
@@ -205,7 +206,7 @@
                   <i data-lucide="cpu"></i>
                   <h3>Inference Pipeline Telemetry</h3>
                 </div>
-                <span class="badge badge-blue">Deterministic</span>
+                <span class="badge badge-blue">Eval mode</span>
               </div>
 
               <div class="pipeline-steps-list">
@@ -213,23 +214,23 @@
                   <div class="step-num">01</div>
                   <div class="step-body">
                     <div class="step-title">Axial Ingestion & ImageNet Normalization</div>
-                    <div class="step-desc">128x128 input upsampled to 224x224x3, z-score standardized (μ=[0.485, 0.456, 0.406], σ=[0.229, 0.224, 0.225]).</div>
+                    <div class="step-desc">Grayscale input resized to 224x224x3 and normalized with ImageNet channel means and standard deviations.</div>
                   </div>
                 </div>
 
                 <div class="step-card" id="step-card-2">
                   <div class="step-num">02</div>
                   <div class="step-body">
-                    <div class="step-title">Parallel Filter Synthesis (Raw vs HE vs CLAHE)</div>
-                    <div class="step-desc">Applies identity unenhanced slice, global equalized histogram, and 8x8 tiled CLAHE (clip=2.0).</div>
+                    <div class="step-title">Raw Grayscale Input</div>
+                    <div class="step-desc">Replicates the grayscale image into RGB channels and applies the same PIL resize used during validation.</div>
                   </div>
                 </div>
 
                 <div class="step-card" id="step-card-3">
                   <div class="step-num">03</div>
                   <div class="step-body">
-                    <div class="step-title">ResNet-18 Tri-Model Forward Pass</div>
-                    <div class="step-desc">Extracts 512-dimensional bottleneck embeddings and generates 4-class calibrated softmax distributions.</div>
+                    <div class="step-title">Selected ResNet-18 Forward Pass</div>
+                    <div class="step-desc">Produces four class scores. Softmax scores have not been calibrated as reliable probabilities.</div>
                   </div>
                 </div>
 
@@ -237,14 +238,14 @@
                   <div class="step-num">04</div>
                   <div class="step-body">
                     <div class="step-title">Layer-4 Grad-CAM Activation Synthesis</div>
-                    <div class="step-desc">Computes gradients ∂Yᶜ/∂Aᵏ on final convolutional block, synthesizing 60/40 anatomical overlays.</div>
+                    <div class="step-desc">Uses class-score gradients in the final convolutional block to create an exploratory overlay.</div>
                   </div>
                 </div>
               </div>
 
               <div class="clinical-disclaimer-box">
                 <i data-lucide="alert-circle"></i>
-                <span>Investigational decision-support tool adhering to RSNA CLAIM 2024. For research exploration only.</span>
+                <span>Research image classifier. The result and heatmap are not clinical diagnoses or validated anatomical explanations.</span>
               </div>
             </div>
 
@@ -256,41 +257,42 @@
               <div class="flat-spinner"></div>
             </div>
             <div class="processing-text">
-              <h4>Processing Axial MRI Across 3 Deep Neural Networks...</h4>
-              <p id="processing-status-detail">Synthesizing Layer-4 Grad-CAM activation tensors & consensus metrics...</p>
+              <h4>Analyzing image with the selected ResNet-18...</h4>
+              <p id="processing-status-detail">Running selected checkpoint and Layer-4 Grad-CAM...</p>
             </div>
           </div>
 
           <!-- Dynamic Analysis Results Container -->
           <div class="results-container" id="results-container" style="display: none;">
 
-            <!-- Consensus Decision Banner -->
+            <!-- Selected-model result banner -->
             <div class="consensus-banner" id="consensus-banner">
               <div class="consensus-icon-circle" id="consensus-icon-circle">
                 <i data-lucide="check-circle-2" id="consensus-icon"></i>
               </div>
               <div class="consensus-content">
                 <div class="consensus-status-line">
-                  <span class="consensus-tag" id="consensus-badge">CONSENSUS VERIFIED</span>
+                  <span class="consensus-tag" id="consensus-badge">SINGLE SELECTED MODEL</span>
                 </div>
-                <h3 id="consensus-title">Full Consensus: 3/3 Independent Models Agree</h3>
+                <h3 id="consensus-title">Selected model prediction</h3>
                 <p id="consensus-summary" class="consensus-desc">
-                  All three independent ResNet-18 architectures unanimously diagnosed this scan.
+                  Softmax scores are uncalibrated model outputs.
                 </p>
               </div>
               <div class="consensus-actions">
                 <button class="btn btn-secondary btn-sm" id="btn-download-run-report">
                   <i data-lucide="file-down"></i>
-                  <span>Patient PDF Report</span>
+                  <span>Primary Model PDF</span>
                 </button>
                 <button class="btn btn-primary btn-sm" id="btn-jump-gradcam">
                   <i data-lucide="eye"></i>
-                  <span>View Grad-CAM Tri-View</span>
+                  <span>View Grad-CAM</span>
                 </button>
               </div>
             </div>
 
             <!-- Model Predictions & Probability Meters (3 Columns) -->
+            <p class="comparison-note"><strong>Why raw grayscale?</strong> With training-only ±5° rotation, raw had the highest mean validation macro-F1 (97.66% across three seeds). HE and CLAHE run separately for comparison; their scores do not vote on the primary result. Grad-CAM is exploratory attribution.</p>
             <div class="models-tri-grid" id="models-tri-grid">
               <!-- Populated dynamically via app.js -->
             </div>
@@ -300,9 +302,9 @@
               <div class="card-header">
                 <div class="card-title">
                   <i data-lucide="table-2"></i>
-                  <h3>Multi-Model Diagnostic Probability Matrix</h3>
+                  <h3>Live Model Score Comparison</h3>
                 </div>
-                <span class="badge badge-outline">Softmax Normalized</span>
+                <span class="badge badge-outline">Uncalibrated Softmax</span>
               </div>
               <div class="table-container">
                 <table class="clinical-table" id="matrix-table">
@@ -310,8 +312,8 @@
                     <tr>
                       <th>Model Architecture</th>
                       <th>Filter Preprocessing</th>
-                      <th>Primary Diagnosis</th>
-                      <th>Confidence</th>
+                      <th>Predicted Class</th>
+                      <th>Top Softmax Score</th>
                       <th>Mild Demented</th>
                       <th>Moderate Demented</th>
                       <th>Non Demented</th>
@@ -337,23 +339,20 @@
 
           <div class="page-intro-strip">
             <div class="intro-left">
-              <h2>Grad-CAM Explainability Tri-View Studio</h2>
-              <p>Comparative visual explainability contrasting <strong>Raw Baseline</strong>, <strong>Global Histogram Equalization</strong>, and <strong>Adaptive CLAHE</strong> saliency localization on identical brain slices.</p>
+              <h2>Grad-CAM comparison</h2>
+              <p>HE and CLAHE are archived references, not the validation-selected model or an ensemble. Their preprocessing and training differ. Agreement does not establish correctness.</p>
             </div>
             <div class="intro-right">
-              <!-- View Mode Toggle -->
+              <span>Primary image:</span>
               <div class="view-mode-toggle" id="gradcam-view-toggle">
                 <button class="toggle-btn active" data-mode="overlay">
-                  <i data-lucide="layers"></i> 60/40 Overlay
+                  <i data-lucide="layers"></i> Overlay
                 </button>
                 <button class="toggle-btn" data-mode="heatmap">
                   <i data-lucide="flame"></i> Heatmap Only
                 </button>
                 <button class="toggle-btn" data-mode="preprocessed">
                   <i data-lucide="sliders"></i> Preprocessed
-                </button>
-                <button class="toggle-btn" data-mode="quad">
-                  <i data-lucide="grid"></i> Full Pipeline
                 </button>
               </div>
             </div>
@@ -363,7 +362,7 @@
           <div class="empty-state-card" id="gradcam-empty-state">
             <i data-lucide="image-off" class="empty-icon"></i>
             <h3>No Live MRI Scan Analyzed Yet</h3>
-            <p>Upload a scan or choose one from the Quick Test Gallery in the Live Analysis tab to generate live 3-model Grad-CAM heatmaps.</p>
+            <p>Upload an image or choose a validation sample in Live Analysis to generate a Grad-CAM map.</p>
             <button class="btn btn-primary btn-sm" onclick="switchTab('tab-analysis')">
               <i data-lucide="arrow-left"></i> Go to Live Analysis Tab
             </button>
@@ -373,92 +372,37 @@
           <div class="gradcam-studio-grid" id="gradcam-studio-grid" style="display: none;">
 
             <!-- Column 1: Raw Grayscale Baseline -->
-            <div class="gradcam-card" id="xai-card-baseline">
+            <div class="gradcam-card winner-card" id="xai-card-baseline">
               <div class="gradcam-card-header">
                 <div class="model-badge-header">
-                  <span class="model-code">A</span>
-                  <h4>Baseline ResNet-18</h4>
+                  <h4>Selected raw ResNet-18</h4>
                 </div>
-                <span class="badge badge-subtle">Raw Grayscale</span>
+                <span class="badge badge-success">Primary</span>
               </div>
-
+              <div class="cam-method">Raw grayscale · training-only ±5° rotation · class-weighted loss · seed 17</div>
+              <div class="cam-primary-pair"><figure><figcaption>Model input</figcaption><img id="cam-primary-input" alt="Raw grayscale input to the selected model"></figure><figure><figcaption>Selected view</figcaption>
               <div class="gradcam-image-frame">
-                <img id="xai-img-baseline" src="" alt="Raw Baseline Grad-CAM">
+                <img id="xai-img-baseline" src="" alt="Selected model Grad-CAM">
                 <div class="image-overlay-tag" id="xai-tag-baseline">Overlay (60/40)</div>
-                <button class="btn-inspect-zoom" onclick="openZoomModal('baseline')" title="Expand View">
+                <button class="btn-inspect-zoom" onclick="openZoomModal('selected')" title="Expand View">
                   <i data-lucide="maximize-2"></i>
                 </button>
               </div>
 
+              </figure></div>
+              <label class="cam-method">Primary heatmap opacity <input type="range" id="cam-opacity" min="0" max="100" value="40"> <output id="opacity-value">40%</output></label>
               <div class="xai-diagnosis-line">
                 <div class="diag-class" id="xai-class-baseline">--</div>
                 <div class="diag-conf" id="xai-conf-baseline">--%</div>
               </div>
 
               <div class="xai-anatomy-box">
-                <div class="anatomy-title"><i data-lucide="crosshair"></i> Saliency Characteristics:</div>
-                <p>Standard raw grayscale inputs guide attention toward coarse ventricular dilation and gross brain contours, but lack localized contrast around the hippocampus.</p>
+                <div class="anatomy-title"><i data-lucide="crosshair"></i> Exploratory attribution</div>
+                <p>A bright region does not prove clinically meaningful anatomy. The analysis PDF includes only the primary model.</p>
               </div>
             </div>
 
-            <!-- Column 2: Global Histogram Equalization (HE) -->
-            <div class="gradcam-card" id="xai-card-he">
-              <div class="gradcam-card-header">
-                <div class="model-badge-header">
-                  <span class="model-code">B</span>
-                  <h4>Global HE ResNet-18</h4>
-                </div>
-                <span class="badge badge-warning">Global HE (Noise)</span>
-              </div>
-
-              <div class="gradcam-image-frame">
-                <img id="xai-img-he" src="" alt="Global HE Grad-CAM">
-                <div class="image-overlay-tag" id="xai-tag-he">Overlay (60/40)</div>
-                <button class="btn-inspect-zoom" onclick="openZoomModal('he')" title="Expand View">
-                  <i data-lucide="maximize-2"></i>
-                </button>
-              </div>
-
-              <div class="xai-diagnosis-line">
-                <div class="diag-class" id="xai-class-he">--</div>
-                <div class="diag-conf" id="xai-conf-he">--%</div>
-              </div>
-
-              <div class="xai-anatomy-box xai-anatomy-alert">
-                <div class="anatomy-title"><i data-lucide="alert-triangle"></i> Background Noise Blowout:</div>
-                <p>Global equalization aggressively stretches high-frequency background noise. Grad-CAM saliency scatters diffusely over non-brain air and skull margins.</p>
-              </div>
-            </div>
-
-            <!-- Column 3: CLAHE ResNet-18 (Phase 1 Winner) -->
-            <div class="gradcam-card winner-card" id="xai-card-clahe">
-              <div class="gradcam-card-header">
-                <div class="model-badge-header">
-                  <span class="model-code">C</span>
-                  <h4>CLAHE ResNet-18</h4>
-                </div>
-                <span class="badge badge-success">Winner (CLAHE 2.0)</span>
-              </div>
-
-              <div class="gradcam-image-frame">
-                <img id="xai-img-clahe" src="" alt="CLAHE Grad-CAM">
-                <div class="image-overlay-tag" id="xai-tag-clahe">Overlay (60/40)</div>
-                <button class="btn-inspect-zoom" onclick="openZoomModal('clahe')" title="Expand View">
-                  <i data-lucide="maximize-2"></i>
-                </button>
-              </div>
-
-              <div class="xai-diagnosis-line">
-                <div class="diag-class" id="xai-class-clahe">--</div>
-                <div class="diag-conf" id="xai-conf-clahe">--%</div>
-              </div>
-
-              <div class="xai-anatomy-box xai-anatomy-success">
-                <div class="anatomy-title"><i data-lucide="check-circle-2"></i> Sharp Anatomical Focus:</div>
-                <p>Tile-based contrast limiting (8x8 tiles, clip=2.0) eliminates noise blowout while sharply focusing activation tensors onto temporal horns and periventricular atrophy.</p>
-              </div>
-            </div>
-
+            <div id="cam-references"></div>
           </div>
 
           <!-- Anatomical Biomarker Interpretation Card -->
@@ -466,41 +410,41 @@
             <div class="card-header">
               <div class="card-title">
                 <i data-lucide="scan-line"></i>
-                <h3>Clinical Neuroanatomical Correlates & Diagnostic Signatures</h3>
+                <h3>What the attribution map cannot establish</h3>
               </div>
-              <span class="badge badge-outline">Radiological Correlation</span>
+              <span class="badge badge-outline">Research only</span>
             </div>
 
             <div class="biomarker-grid">
               <div class="biomarker-item">
                 <div class="biomarker-indicator bi-ventricle"></div>
                 <div>
-                  <h4>Lateral Ventricular Enlargement</h4>
-                  <p>Expansion of anterior and posterior horns of the lateral ventricles due to compensatory ex-vacuo hydrocephalus following periventricular brain parenchymal loss.</p>
+                  <h4>Ventricular size</h4>
+                  <p>The map does not measure ventricular volume or detect enlargement.</p>
                 </div>
               </div>
 
               <div class="biomarker-item">
                 <div class="biomarker-indicator bi-hippo"></div>
                 <div>
-                  <h4>Hippocampal Complex & Temporal Atrophy</h4>
-                  <p>Volume loss in the medial temporal lobe, entorhinal cortex, and hippocampus; primary anatomical hallmark differentiating healthy aging from early MCI.</p>
+                  <h4>Hippocampal volume</h4>
+                  <p>No hippocampal segmentation or atrophy measurement is performed.</p>
                 </div>
               </div>
 
               <div class="biomarker-item">
                 <div class="biomarker-indicator bi-sulci"></div>
                 <div>
-                  <h4>Cortical Sulcal Prominence & Sylvian Fissure</h4>
-                  <p>Widening of cerebral sulci and Sylvian fissures reflecting progressive cortical mantle thinning across frontotemporal regions.</p>
+                  <h4>Cortical changes</h4>
+                  <p>Neither brighter nor darker regions establish cortical thinning.</p>
                 </div>
               </div>
 
               <div class="biomarker-item">
                 <div class="biomarker-indicator bi-wm"></div>
                 <div>
-                  <h4>White-Matter / Gray-Matter Demarcation</h4>
-                  <p>Preservation of structural boundaries and attenuation of subcortical hyperintensities, critical for avoiding false positives.</p>
+                  <h4>Localization</h4>
+                  <p>No independent expert annotation was used to verify these maps.</p>
                 </div>
               </div>
             </div>
@@ -516,12 +460,12 @@
 
           <div class="page-intro-strip">
             <div class="intro-left">
-              <h2>Phase 1 Quantitative Benchmarks & Statistical Audits</h2>
-              <p>Rigorous holdout test evaluation (N=960 scans, 15% stratified split) across 48 multi-seed training runs. Pre-registered hypotheses evaluated with paired McNemar testing and Wilson 95% confidence intervals.</p>
+              <h2>Historical Internal Benchmarks</h2>
+              <p>On the same 960 previously consulted internal test images, raw + ±5° accuracy was 97.50% at best and 96.56% averaged across three seeds. Intervals and paired tests assume independent images; patient overlap is unknown. See the Phase 2.1 claim ledger linked in the project README for corrections to the historical PDF.</p>
             </div>
             <div class="intro-right">
               <a href="/api/download-phase1-report" class="btn btn-secondary btn-sm">
-                <i data-lucide="file-text"></i> Download Full Academic PDF (9 Pages)
+                <i data-lucide="file-text"></i> Download Historical Phase 1 PDF
               </a>
             </div>
           </div>
@@ -543,9 +487,9 @@
             </div>
 
             <div class="kpi-card">
-              <div class="kpi-label">Moderate Dementia Recall</div>
+              <div class="kpi-label">Moderate-class image recall</div>
               <div class="kpi-value text-amber">100.0%</div>
-              <div class="kpi-subtext">0 False Negatives (Severe Stage)</div>
+              <div class="kpi-subtext">9 of 9 internal Moderate images (seed 17)</div>
               <div class="kpi-badge badge-amber">Class-Weighted CE Loss</div>
             </div>
 
@@ -562,9 +506,9 @@
             <div class="card-header">
               <div class="card-title">
                 <i data-lucide="trophy"></i>
-                <h3>Multi-Seed Test Evaluation Leaderboard (N = 960 Holdout Scans)</h3>
+                <h3>Historical Internal Test Results (N = 960 Images)</h3>
               </div>
-              <span class="badge badge-outline">Audited Across Seeds 17, 42, 2026</span>
+              <span class="badge badge-outline">Rows 1–4: three seeds; legacy rows: single runs</span>
             </div>
 
             <div class="table-container">
@@ -629,25 +573,18 @@
                   </tr>
                   <tr>
                     <td><span class="rank-badge">5</span></td>
-                    <td><strong>clahe20_rot5</strong></td>
-                    <td>CLAHE (clip=2.0, 8x8)</td>
-                    <td>RandomRotation(±5°)</td>
-                    <td>95.10% ± 0.81%</td>
-                    <td>94.61% ± 1.10%</td>
-                    <td>94.20% ± 1.34%</td>
-                    <td>94.12% ± 5.88%</td>
-                    <td><span class="badge badge-outline">Candidate</span></td>
+                    <td><strong>Legacy CLAHE</strong></td>
+                    <td>CLAHE</td><td>Legacy experiment</td>
+                    <td>95.10%</td><td>94.61%</td><td>92.81%</td><td>88.89%</td>
+                    <td><span class="badge badge-outline">Single run</span></td>
                   </tr>
                   <tr>
                     <td><span class="rank-badge">6</span></td>
-                    <td><strong>he_no_aug</strong></td>
+                    <td><strong>Legacy HE</strong></td>
                     <td>Global EqualizeHist</td>
-                    <td>None</td>
-                    <td>78.23% ± 2.15%</td>
-                    <td>79.76% ± 2.30%</td>
-                    <td>82.49% ± 3.12%</td>
-                    <td>88.89% ± 8.00%</td>
-                    <td><span class="badge badge-danger">Noise Degraded</span></td>
+                    <td>Legacy experiment</td>
+                    <td>78.23%</td><td>79.76%</td><td>82.49%</td><td>88.89%</td>
+                    <td><span class="badge badge-outline">Single run</span></td>
                   </tr>
                 </tbody>
               </table>
@@ -672,7 +609,7 @@
                   <thead>
                     <tr>
                       <th rowspan="2" class="cm-corner">True Pathology</th>
-                      <th colspan="4" class="cm-superhdr">Predicted Diagnosis (ResNet-18)</th>
+                      <th colspan="4" class="cm-superhdr">Predicted Class (ResNet-18)</th>
                       <th rowspan="2" class="cm-totalhdr">Class Recall</th>
                     </tr>
                     <tr>
@@ -732,11 +669,11 @@
               <div class="cm-insights-box">
                 <div class="insight-bullet">
                   <i data-lucide="check-check"></i>
-                  <span><strong>Zero Severe False Negatives:</strong> 100.0% sensitivity on Moderate Dementia (0 severe cases misdiagnosed as normal controls).</span>
+                  <span><strong>Internal sample result:</strong> The reported seed 17 run classified all 9 Moderate-class images correctly; performance on new people is unknown.</span>
                 </div>
                 <div class="insight-bullet">
                   <i data-lucide="info"></i>
-                  <span><strong>Borderline Error Concentration:</strong> 19 of the 24 errors (79.2%) clustered strictly between Non-Demented and Very Mild Demented, which mirrors the documented clinical grey-zone between normal aging and Mild Cognitive Impairment (MCI).</span>
+                  <span><strong>Recorded errors:</strong> 19 of 24 were between Non Demented and Very Mild Demented. Their cause has not been established.</span>
                 </div>
               </div>
             </div>
@@ -814,7 +751,7 @@
                   </div>
                   <div class="ci-bar-row">
                     <span class="ci-name">Seed 2026 (95.21%):</span>
-                    <span class="ci-range">[93.68% — 96.42%]</span>
+                    <span class="ci-range">[93.67% — 96.39%]</span>
                   </div>
                 </div>
 
@@ -836,28 +773,28 @@
             <div class="figures-gallery-grid">
               <div class="figure-card">
                 <div class="figure-frame">
-                  <img src="/results/comparison/model_metrics_comparison_bar.png" alt="Comparative Model Metrics Bar" class="panel-img" onclick="openImageModal(this.src, 'Stage 6 & 7 Comparative Model Metrics Bar Chart')">
+                  <img src="/results/comparison/model_metrics_comparison_bar.png" alt="Historical baseline, HE and CLAHE metrics" class="panel-img" onclick="openImageModal(this.src, 'Archived baseline, HE and CLAHE checkpoints')">
                 </div>
                 <div class="figure-caption">
-                  <strong>Figure 1:</strong> Multi-Model Comparative Performance Metrics (Accuracy, Macro-F1, Precision, Recall).
+                  <strong>Figure 1:</strong> Historical internal baseline, HE and CLAHE comparison: accuracy, macro-F1 and weighted F1. The selected raw checkpoint is not shown.
                 </div>
               </div>
 
               <div class="figure-card">
                 <div class="figure-frame">
-                  <img src="/results/comparison/all_confusion_matrices.png" alt="Comparative Confusion Matrices" class="panel-img" onclick="openImageModal(this.src, 'Comparative Test Cohort Confusion Matrices Across All Models')">
+                  <img src="/results/comparison/all_confusion_matrices.png" alt="Historical internal baseline, HE and CLAHE confusion matrices" class="panel-img" onclick="openImageModal(this.src, 'Historical internal baseline, HE and CLAHE confusion matrices')">
                 </div>
                 <div class="figure-caption">
-                  <strong>Figure 2:</strong> Comparative Confusion Matrices Across Baseline, HE, and CLAHE Pipeline Arms.
+                  <strong>Figure 2:</strong> Previously consulted internal-test confusion matrices for the archived baseline, HE and CLAHE reference pipelines.
                 </div>
               </div>
 
               <div class="figure-card">
                 <div class="figure-frame">
-                  <img src="/results/evaluation/final_test_evaluation_panel.png" alt="Final Test Evaluation Panel" class="panel-img" onclick="openImageModal(this.src, 'Stage 7 Final Test Evaluation 4-Panel Research Figure')">
+                  <img src="/results/evaluation/final_test_evaluation_panel.png" alt="Historical Phase 1 internal test evaluation panel" class="panel-img" onclick="openImageModal(this.src, 'Historical Phase 1 internal test evaluation panel')">
                 </div>
                 <div class="figure-caption">
-                  <strong>Figure 3:</strong> Stage 7 Comprehensive 4-Panel Test Cohort Evaluation Dashboard.
+                  <strong>Figure 3:</strong> Historical Phase 1 image-level evaluation on the previously consulted 960-image internal split; not a new-patient validation.
                 </div>
               </div>
             </div>
@@ -873,12 +810,12 @@
 
           <div class="page-intro-strip">
             <div class="intro-left">
-              <h2>Systematic Literature Review (20 Papers) & Phase 2 Vision</h2>
-              <p>Critical forensic audit of 20 recent peer-reviewed neuroimaging publications (2020–2024), uncovering systematic methodology pitfalls and establishing our Phase 2 research blueprint.</p>
+              <h2>Phase 2 research questions</h2>
+              <p>The historical PDF proposed a roadmap. Its survey counts and clinical targets are not verified findings. The project README links the Phase 2.1 claim ledger and study charter.</p>
             </div>
             <div class="intro-right">
               <a href="/api/download-phase1-report" class="btn btn-secondary btn-sm">
-                <i data-lucide="book-marked"></i> Read Literature Audit in Phase 1 PDF
+                <i data-lucide="book-marked"></i> Historical Phase 1 PDF
               </a>
             </div>
           </div>
@@ -890,14 +827,14 @@
               <div class="card-header">
                 <div class="card-title">
                   <i data-lucide="alert-octagon" class="text-crimson"></i>
-                  <h3>Common Pitfall 1: 2D Slice-Level Data Leakage</h3>
+                  <h3>Patient overlap is unknown</h3>
                 </div>
-                <span class="badge badge-danger">High Severity in 14/20 Papers</span>
+                <span class="badge badge-danger">No subject IDs</span>
               </div>
               <div class="card-body">
-                <p>Over 70% of reviewed literature performed random train/test splits across 2D slices without grouping by patient subject ID. As proven by <em>Yagis et al. (Nature Sci Rep 2021)</em>, adjacent 2D slices from the same 3D MRI volume share <strong>543 perceptual near-duplicate clusters</strong>, inflating reported accuracies by 15%–25%.</p>
+                <p>This dataset copy has no subject IDs, so cross-split subject overlap is unknown. The audit found <strong>543 groups with matching coarse dHash values</strong>, but did not verify image duplication or shared subjects. An independent subject-identified dataset is needed to assess performance on new people.</p>
                 <div class="solution-box">
-                  <strong>BrainScope-XAI Defense:</strong> Stage 1 perceptual hashing audit, explicitly documenting split leakage boundaries and pre-registering internal holdout limits under RSNA CLAIM 2024 guidelines.
+                  <strong>Current limitation:</strong> The coarse hash audit cannot establish image or subject independence. Subject IDs and an independent evaluation set are needed to assess performance on new people.
                 </div>
               </div>
             </div>
@@ -906,14 +843,14 @@
               <div class="card-header">
                 <div class="card-title">
                   <i data-lucide="scale" class="text-amber"></i>
-                  <h3>Common Pitfall 2: Unweighted 50:1 Class Imbalance</h3>
+                  <h3>Small Moderate class</h3>
                 </div>
-                <span class="badge badge-warning">Severe Clinical Risk in 11/20 Papers</span>
+                <span class="badge badge-warning">64 images total</span>
               </div>
               <div class="card-body">
-                <p>Standard Alzheimer datasets contain 50x fewer Moderate Demented scans than healthy controls. Papers utilizing standard unweighted cross-entropy loss report 95%+ accuracy while exhibiting <strong>under 80% recall on severe dementia</strong>—a disastrous clinical failure mode.</p>
+                <p>The manifest contains 45 Moderate training images, ten validation images and nine internal test images. The reported recall is sensitive to a single error.</p>
                 <div class="solution-box">
-                  <strong>BrainScope-XAI Defense:</strong> Inverse class-frequency weighting ($w_c$) applied exclusively to training losses, guaranteeing <strong>100.0% recall on Moderate Dementia</strong> with zero false alarms.
+                  <strong>Observed result:</strong> Inverse class-frequency weighting ($w_c$) was applied to training losses. Moderate recall varied by run and is based on a small internal class; it is not guaranteed for new images.
                 </div>
               </div>
             </div>
@@ -922,14 +859,14 @@
               <div class="card-header">
                 <div class="card-title">
                   <i data-lucide="shuffle" class="text-blue"></i>
-                  <h3>Common Pitfall 3: Single-Seed Cherry-Picking</h3>
+                  <h3>Variation between training runs</h3>
                 </div>
-                <span class="badge badge-blue">Statistical Fragility in 17/20 Papers</span>
+                <span class="badge badge-blue">Three seeds</span>
               </div>
               <div class="card-body">
-                <p>85% of surveyed studies reported a single training run with arbitrary random seeds. In our Stage 2 and Stage 4 empirical evaluations, legacy pipelines exhibited variance of ±2.26% across seeds, invalidating single-run claims.</p>
+                <p>All three training runs used the same image partitions. Their spread describes training variability, not three independent patient cohorts.</p>
                 <div class="solution-box">
-                  <strong>BrainScope-XAI Defense:</strong> Complete multi-seed evaluation across 3 fixed seeds (`17, 42, 2026`) with formal Wilson score 95% confidence intervals and paired McNemar tests.
+                  <strong>Recorded seeds:</strong> 17, 42 and 2026. Image-level intervals do not account for unknown patient clustering.
                 </div>
               </div>
             </div>
@@ -941,21 +878,21 @@
             <div class="card-header">
               <div class="card-title">
                 <i data-lucide="compass"></i>
-                <h3>Phase 2 Technical Roadmap & Next-Generation Enhancements</h3>
+                <h3>Proposed comparisons and prerequisites</h3>
               </div>
-              <span class="badge badge-success">Approved Research Arc</span>
+              <span class="badge badge-success">Not implemented</span>
             </div>
 
             <div class="roadmap-grid">
               <div class="roadmap-col">
                 <div class="roadmap-pillar">
                   <div class="pillar-num">Pillar I</div>
-                  <h4>Vision Transformer (ViT) & Multi-Scale Attention</h4>
-                  <p>Transitioning from pure CNN backbones to a hybrid <strong>Swin-Transformer / ViT-B/16</strong> architecture. Self-attention mechanisms capture long-range bilateral hemisphere symmetries and ventricular dilation that localized convolutions miss.</p>
+                  <h4>Does 2D attention help?</h4>
+                  <p>Compare the same 2D backbone with and without attention on patient-disjoint partitions.</p>
                   <ul class="roadmap-bullets">
-                    <li>Multi-head self-attention across 16x16 visual patches</li>
-                    <li>Global bilateral ventricular feature integration</li>
-                    <li>Attention-rollout explainability alongside Grad-CAM</li>
+                    <li>Match data, training budget and seeds</li>
+                    <li>Report per-class support and recall</li>
+                    <li>Separate attribution from anatomical validation</li>
                   </ul>
                 </div>
               </div>
@@ -963,12 +900,12 @@
               <div class="roadmap-col">
                 <div class="roadmap-pillar">
                   <div class="pillar-num">Pillar II</div>
-                  <h4>3D Volumetric Structural MRI Ingestion</h4>
-                  <p>Expanding the pipeline from 2D axial slices to full 3D T1-weighted volumetric MRI sequences (ADNI / OASIS cohorts) with patient-level stratification, completely eliminating 2D slice-leakage vulnerabilities.</p>
+                  <h4>Does 3D context help?</h4>
+                  <p>This comparison requires genuine volumes linked to examinations and patients. The current demonstrator accepts 2D JPEG and PNG images only.</p>
                   <ul class="roadmap-bullets">
-                    <li>3D ResNet-50 / 3D DenseNet volumetric backbones</li>
-                    <li>Automated FreeSurfer hippocampal subfield segmentation</li>
-                    <li>Patient-level cross-validation guarantees</li>
+                    <li>Verify subject IDs, acquisition and reference labels</li>
+                    <li>Compare matched 2D and 3D exams</li>
+                    <li>Reserve independent external patients</li>
                   </ul>
                 </div>
               </div>
@@ -976,12 +913,12 @@
               <div class="roadmap-col">
                 <div class="roadmap-pillar">
                   <div class="pillar-num">Pillar III</div>
-                  <h4>Bayesian Deep Learning & Radiologist Triage</h4>
-                  <p>Integrating Monte Carlo Dropout and Deep Ensembles for principled epistemic uncertainty quantification. Borderline scans automatically generate flagged referral dossiers for radiologist second-reads.</p>
+                  <h4>Do scores and maps help reviewers?</h4>
+                  <p>Scores are uncalibrated. No automatic triage, DICOM/PACS integration or prospective trial is implemented.</p>
                   <ul class="roadmap-bullets">
-                    <li>Calibrated predictive entropy & uncertainty maps</li>
-                    <li>Automated DICOM export with embedded XAI overlays</li>
-                    <li>Prospective clinical validation study</li>
+                    <li>Evaluate calibration on independent patients</li>
+                    <li>Obtain expert localization references</li>
+                    <li>Measure reviewer accuracy, harms and time</li>
                   </ul>
                 </div>
               </div>
@@ -995,10 +932,10 @@
       <!-- Global Footer -->
       <footer class="app-footer">
         <div class="footer-left">
-          <strong>BrainScope-XAI</strong> — Rigorous Deep Learning & Visual Explainability for Alzheimer's Staging
+          <strong>BrainScope-XAI</strong> · 2D MRI research demonstrator
         </div>
         <div class="footer-right">
-          <span>RSNA CLAIM 2024 Compliant</span> • <span>MIT License</span> • <span>Multi-Seed Audited</span>
+          <span>Research use only</span> • <span>Image-level validation</span>
         </div>
       </footer>
 
@@ -1006,11 +943,11 @@
   </div>
 
   <!-- Modal: High-Res Image Inspection / Zoom -->
-  <div class="modal-backdrop" id="image-modal" style="display: none;">
+  <dialog class="modal-backdrop" id="image-modal" aria-labelledby="modal-image-title" style="display: none;">
     <div class="modal-dialog">
       <div class="modal-header">
         <h4 id="modal-image-title">Inspection View</h4>
-        <button class="modal-close" onclick="closeImageModal()"><i data-lucide="x"></i></button>
+        <button class="modal-close" aria-label="Close image inspection" onclick="closeImageModal()"><i data-lucide="x"></i></button>
       </div>
       <div class="modal-body">
         <img id="modal-image-display" src="" alt="Expanded View">
@@ -1020,7 +957,7 @@
         <button class="btn btn-secondary btn-sm" onclick="closeImageModal()">Close</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- Application Logic Scripts -->
   <script src="app.js"></script>

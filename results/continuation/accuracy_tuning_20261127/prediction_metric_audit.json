@@ -1,0 +1,885 @@
+{
+  "analysis_unit": "validation image",
+  "split_sha256": "d11d3a62e955e4631bffd409285f6ce966059c39ecaf1f1f4bbd6d4ed0b133ab",
+  "historical_mean_accuracy": 0.9690972222222222,
+  "fresh_control_mean_accuracy": 0.9586805555555555,
+  "all_rows_validation_only": true,
+  "runs": [
+    {
+      "config": "historical_control",
+      "seed": 17,
+      "run_id": "raw_rot5_seed17",
+      "rows": 960,
+      "unique_paths": 960,
+      "validation_paths_match": true,
+      "labels_match_manifest": true,
+      "probabilities_valid": true,
+      "argmax_matches": true,
+      "metrics_match_manifest": true,
+      "confusion_matrix_matches_manifest": true,
+      "best_epoch_matches_history": true,
+      "best_epoch": 7,
+      "accuracy": 0.975,
+      "balanced_accuracy": 0.9830246090973703,
+      "macro_f1": 0.9822914017259762,
+      "class_support": [
+        134,
+        10,
+        480,
+        336
+      ],
+      "per_class_precision": [
+        0.9850746268656716,
+        1.0,
+        0.985200845665962,
+        0.956268221574344
+      ],
+      "per_class_recall": [
+        0.9850746268656716,
+        1.0,
+        0.9708333333333333,
+        0.9761904761904762
+      ],
+      "per_class_f1": [
+        0.9850746268656716,
+        1.0,
+        0.9779643231899265,
+        0.9661266568483063
+      ],
+      "confusion_matrix": [
+        [
+          132,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          466,
+          13
+        ],
+        [
+          1,
+          0,
+          7,
+          328
+        ]
+      ],
+      "moderate_correct": 10,
+      "moderate_support": 10,
+      "prediction_file_sha256": "d00c96d826a34d08d0aa5b132929335912d0a182ef9b8aab5c8b2910bb42773f",
+      "run_manifest_sha256": "5b692c3765caf5a0a825deb987a021b1af1061e567382f98e5c121c7cba75d8e",
+      "test_rows_read": false
+    },
+    {
+      "config": "historical_control",
+      "seed": 42,
+      "run_id": "raw_rot5_seed42",
+      "rows": 960,
+      "unique_paths": 960,
+      "validation_paths_match": true,
+      "labels_match_manifest": true,
+      "probabilities_valid": true,
+      "argmax_matches": true,
+      "metrics_match_manifest": true,
+      "confusion_matrix_matches_manifest": true,
+      "best_epoch_matches_history": true,
+      "best_epoch": 8,
+      "accuracy": 0.9760416666666667,
+      "balanced_accuracy": 0.9824293710021321,
+      "macro_f1": 0.9809936162788335,
+      "class_support": [
+        134,
+        10,
+        480,
+        336
+      ],
+      "per_class_precision": [
+        0.9635036496350365,
+        1.0,
+        0.979253112033195,
+        0.9758308157099698
+      ],
+      "per_class_recall": [
+        0.9850746268656716,
+        1.0,
+        0.9833333333333333,
+        0.9613095238095238
+      ],
+      "per_class_f1": [
+        0.974169741697417,
+        1.0,
+        0.9812889812889813,
+        0.9685157421289355
+      ],
+      "confusion_matrix": [
+        [
+          132,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          472,
+          6
+        ],
+        [
+          3,
+          0,
+          10,
+          323
+        ]
+      ],
+      "moderate_correct": 10,
+      "moderate_support": 10,
+      "prediction_file_sha256": "ba7514fda496a129a8f1d33d5ce7cfd897f13e9d30d5319e255c811d4b64fef1",
+      "run_manifest_sha256": "3bef8119d93f8fa93948de8498afd1946c19a3803b044d573921098977901df9",
+      "test_rows_read": false
+    },
+    {
+      "config": "historical_control",
+      "seed": 2026,
+      "run_id": "raw_rot5_seed2026",
+      "rows": 960,
+      "unique_paths": 960,
+      "validation_paths_match": true,
+      "labels_match_manifest": true,
+      "probabilities_valid": true,
+      "argmax_matches": true,
+      "metrics_match_manifest": true,
+      "confusion_matrix_matches_manifest": true,
+      "best_epoch_matches_history": true,
+      "best_epoch": 5,
+      "accuracy": 0.95625,
+      "balanced_accuracy": 0.9651397032693674,
+      "macro_f1": 0.9665648493957555,
+      "class_support": [
+        134,
+        10,
+        480,
+        336
+      ],
+      "per_class_precision": [
+        0.9694656488549618,
+        1.0,
+        0.9644351464435147,
+        0.9384164222873901
+      ],
+      "per_class_recall": [
+        0.9477611940298507,
+        1.0,
+        0.9604166666666667,
+        0.9523809523809523
+      ],
+      "per_class_f1": [
+        0.9584905660377359,
+        1.0,
+        0.9624217118997912,
+        0.9453471196454948
+      ],
+      "confusion_matrix": [
+        [
+          127,
+          0,
+          2,
+          5
+        ],
+        [
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          461,
+          16
+        ],
+        [
+          1,
+          0,
+          15,
+          320
+        ]
+      ],
+      "moderate_correct": 10,
+      "moderate_support": 10,
+      "prediction_file_sha256": "ff9385ea4d3d7e8090a5b17d4149507aaa6796c653256d8d12668769a7207779",
+      "run_manifest_sha256": "59262475a407f5ff044dd421832d16a328eb16442c823725350eccb38347cd61",
+      "test_rows_read": false
+    },
+    {
+      "config": "raw_rot5_control",
+      "seed": 17,
+      "run_id": "raw_rot5_control_seed17",
+      "rows": 960,
+      "unique_paths": 960,
+      "validation_paths_match": true,
+      "labels_match_manifest": true,
+      "probabilities_valid": true,
+      "argmax_matches": true,
+      "metrics_match_manifest": true,
+      "confusion_matrix_matches_manifest": true,
+      "best_epoch_matches_history": true,
+      "best_epoch": 8,
+      "accuracy": 0.9677083333333333,
+      "balanced_accuracy": 0.9719960465529496,
+      "macro_f1": 0.9736654484971391,
+      "class_support": [
+        134,
+        10,
+        480,
+        336
+      ],
+      "per_class_precision": [
+        0.9555555555555556,
+        1.0,
+        0.9520958083832335,
+        0.9968152866242038
+      ],
+      "per_class_recall": [
+        0.9626865671641791,
+        1.0,
+        0.99375,
+        0.9315476190476191
+      ],
+      "per_class_f1": [
+        0.9591078066914498,
+        1.0,
+        0.9724770642201835,
+        0.963076923076923
+      ],
+      "confusion_matrix": [
+        [
+          129,
+          0,
+          5,
+          0
+        ],
+        [
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          477,
+          1
+        ],
+        [
+          4,
+          0,
+          19,
+          313
+        ]
+      ],
+      "moderate_correct": 10,
+      "moderate_support": 10,
+      "prediction_file_sha256": "c09c97a7609c5c04ccd658f9348b0e29870773dfd56ee2cd9dec43c6f5b83617",
+      "run_manifest_sha256": "37bd3d4dcbbdf7f35d16b621a4ac42baf4d44a5e5b3d876bd4ae2188ff552a20",
+      "test_rows_read": false
+    },
+    {
+      "config": "raw_rot5_control",
+      "seed": 42,
+      "run_id": "raw_rot5_control_seed42",
+      "rows": 960,
+      "unique_paths": 960,
+      "validation_paths_match": true,
+      "labels_match_manifest": true,
+      "probabilities_valid": true,
+      "argmax_matches": true,
+      "metrics_match_manifest": true,
+      "confusion_matrix_matches_manifest": true,
+      "best_epoch_matches_history": true,
+      "best_epoch": 8,
+      "accuracy": 0.95,
+      "balanced_accuracy": 0.9635772032693675,
+      "macro_f1": 0.9648236423051078,
+      "class_support": [
+        134,
+        10,
+        480,
+        336
+      ],
+      "per_class_precision": [
+        0.9921875,
+        1.0,
+        0.9760348583877996,
+        0.9008264462809917
+      ],
+      "per_class_recall": [
+        0.9477611940298507,
+        1.0,
+        0.9333333333333333,
+        0.9732142857142857
+      ],
+      "per_class_f1": [
+        0.9694656488549618,
+        1.0,
+        0.9542066027689031,
+        0.9356223175965666
+      ],
+      "confusion_matrix": [
+        [
+          127,
+          0,
+          3,
+          4
+        ],
+        [
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          448,
+          32
+        ],
+        [
+          1,
+          0,
+          8,
+          327
+        ]
+      ],
+      "moderate_correct": 10,
+      "moderate_support": 10,
+      "prediction_file_sha256": "6c73f191a6a257ea6277ae5c9c861675c4798b614361f061e53953f2f499108e",
+      "run_manifest_sha256": "9b3b34aae36ef9f4677af445a945dbdbf04819cdb93fcef09983902d5377e285",
+      "test_rows_read": false
+    },
+    {
+      "config": "raw_rot5_control",
+      "seed": 2026,
+      "run_id": "raw_rot5_control_seed2026",
+      "rows": 960,
+      "unique_paths": 960,
+      "validation_paths_match": true,
+      "labels_match_manifest": true,
+      "probabilities_valid": true,
+      "argmax_matches": true,
+      "metrics_match_manifest": true,
+      "confusion_matrix_matches_manifest": true,
+      "best_epoch_matches_history": true,
+      "best_epoch": 4,
+      "accuracy": 0.9583333333333334,
+      "balanced_accuracy": 0.9711031894100924,
+      "macro_f1": 0.968828920445119,
+      "class_support": [
+        134,
+        10,
+        480,
+        336
+      ],
+      "per_class_precision": [
+        0.9626865671641791,
+        1.0,
+        0.9847161572052402,
+        0.9217877094972067
+      ],
+      "per_class_recall": [
+        0.9626865671641791,
+        1.0,
+        0.9395833333333333,
+        0.9821428571428571
+      ],
+      "per_class_f1": [
+        0.9626865671641791,
+        1.0,
+        0.9616204690831557,
+        0.9510086455331412
+      ],
+      "confusion_matrix": [
+        [
+          129,
+          0,
+          3,
+          2
+        ],
+        [
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          451,
+          26
+        ],
+        [
+          2,
+          0,
+          4,
+          330
+        ]
+      ],
+      "moderate_correct": 10,
+      "moderate_support": 10,
+      "prediction_file_sha256": "8da966c88e1a4f0193fa83eaea0aa2966b61954903bc4f9fd4ad7d0ac24a70f3",
+      "run_manifest_sha256": "68f35e5cf3e25b77ad0c9f535a8a695552872cb32e15cc2551f909cf0e765a69",
+      "test_rows_read": false
+    },
+    {
+      "config": "raw_rot5_epochs12",
+      "seed": 17,
+      "run_id": "raw_rot5_epochs12_seed17",
+      "rows": 960,
+      "unique_paths": 960,
+      "validation_paths_match": true,
+      "labels_match_manifest": true,
+      "probabilities_valid": true,
+      "argmax_matches": true,
+      "metrics_match_manifest": true,
+      "confusion_matrix_matches_manifest": true,
+      "best_epoch_matches_history": true,
+      "best_epoch": 10,
+      "accuracy": 0.9697916666666667,
+      "balanced_accuracy": 0.9730377132196162,
+      "macro_f1": 0.9778647755006851,
+      "class_support": [
+        134,
+        10,
+        480,
+        336
+      ],
+      "per_class_precision": [
+        0.9923076923076923,
+        1.0,
+        0.9485148514851485,
+        0.9936507936507937
+      ],
+      "per_class_recall": [
+        0.9626865671641791,
+        1.0,
+        0.9979166666666667,
+        0.9315476190476191
+      ],
+      "per_class_f1": [
+        0.9772727272727273,
+        1.0,
+        0.9725888324873097,
+        0.9615975422427036
+      ],
+      "confusion_matrix": [
+        [
+          129,
+          0,
+          4,
+          1
+        ],
+        [
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          479,
+          1
+        ],
+        [
+          1,
+          0,
+          22,
+          313
+        ]
+      ],
+      "moderate_correct": 10,
+      "moderate_support": 10,
+      "prediction_file_sha256": "24cbee2a2a9840be613e0c756b9fa0bbca95543707e821b90bf42b68ce04ecd7",
+      "run_manifest_sha256": "3430891026cc4642e313d047c4ed029bf532112b1ed38403756d636d9c51b355",
+      "test_rows_read": false
+    },
+    {
+      "config": "raw_rot5_epochs12",
+      "seed": 42,
+      "run_id": "raw_rot5_epochs12_seed42",
+      "rows": 960,
+      "unique_paths": 960,
+      "validation_paths_match": true,
+      "labels_match_manifest": true,
+      "probabilities_valid": true,
+      "argmax_matches": true,
+      "metrics_match_manifest": true,
+      "confusion_matrix_matches_manifest": true,
+      "best_epoch_matches_history": true,
+      "best_epoch": 11,
+      "accuracy": 0.9677083333333333,
+      "balanced_accuracy": 0.9784914712153518,
+      "macro_f1": 0.9754018044955518,
+      "class_support": [
+        134,
+        10,
+        480,
+        336
+      ],
+      "per_class_precision": [
+        0.95,
+        1.0,
+        0.970954356846473,
+        0.9695121951219512
+      ],
+      "per_class_recall": [
+        0.9925373134328358,
+        1.0,
+        0.975,
+        0.9464285714285714
+      ],
+      "per_class_f1": [
+        0.9708029197080292,
+        1.0,
+        0.972972972972973,
+        0.9578313253012049
+      ],
+      "confusion_matrix": [
+        [
+          133,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          468,
+          9
+        ],
+        [
+          4,
+          0,
+          14,
+          318
+        ]
+      ],
+      "moderate_correct": 10,
+      "moderate_support": 10,
+      "prediction_file_sha256": "da5faf1874d9c2a44758b46bd3ff1d7f251f0271588b66f3e0a8842920cf1613",
+      "run_manifest_sha256": "deeff6869677e44288153fcc4c577b7b9d7e2e6cb6977aad0bc1857ba6ee4981",
+      "test_rows_read": false
+    },
+    {
+      "config": "raw_rot5_epochs12",
+      "seed": 2026,
+      "run_id": "raw_rot5_epochs12_seed2026",
+      "rows": 960,
+      "unique_paths": 960,
+      "validation_paths_match": true,
+      "labels_match_manifest": true,
+      "probabilities_valid": true,
+      "argmax_matches": true,
+      "metrics_match_manifest": true,
+      "confusion_matrix_matches_manifest": true,
+      "best_epoch_matches_history": true,
+      "best_epoch": 4,
+      "accuracy": 0.9583333333333334,
+      "balanced_accuracy": 0.9711031894100924,
+      "macro_f1": 0.968828920445119,
+      "class_support": [
+        134,
+        10,
+        480,
+        336
+      ],
+      "per_class_precision": [
+        0.9626865671641791,
+        1.0,
+        0.9847161572052402,
+        0.9217877094972067
+      ],
+      "per_class_recall": [
+        0.9626865671641791,
+        1.0,
+        0.9395833333333333,
+        0.9821428571428571
+      ],
+      "per_class_f1": [
+        0.9626865671641791,
+        1.0,
+        0.9616204690831557,
+        0.9510086455331412
+      ],
+      "confusion_matrix": [
+        [
+          129,
+          0,
+          3,
+          2
+        ],
+        [
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          451,
+          26
+        ],
+        [
+          2,
+          0,
+          4,
+          330
+        ]
+      ],
+      "moderate_correct": 10,
+      "moderate_support": 10,
+      "prediction_file_sha256": "8da966c88e1a4f0193fa83eaea0aa2966b61954903bc4f9fd4ad7d0ac24a70f3",
+      "run_manifest_sha256": "33811209ea3b01bf9c8059618d6350e27a55cfc23de81d3df642b2e5488a7023",
+      "test_rows_read": false
+    },
+    {
+      "config": "raw_rot5_wd1e-4",
+      "seed": 17,
+      "run_id": "raw_rot5_wd1e-4_seed17",
+      "rows": 960,
+      "unique_paths": 960,
+      "validation_paths_match": true,
+      "labels_match_manifest": true,
+      "probabilities_valid": true,
+      "argmax_matches": true,
+      "metrics_match_manifest": true,
+      "confusion_matrix_matches_manifest": true,
+      "best_epoch_matches_history": true,
+      "best_epoch": 8,
+      "accuracy": 0.9770833333333333,
+      "balanced_accuracy": 0.9791389036958067,
+      "macro_f1": 0.9817375088740239,
+      "class_support": [
+        134,
+        10,
+        480,
+        336
+      ],
+      "per_class_precision": [
+        0.9847328244274809,
+        1.0,
+        0.9713701431492843,
+        0.9818181818181818
+      ],
+      "per_class_recall": [
+        0.9626865671641791,
+        1.0,
+        0.9895833333333334,
+        0.9642857142857143
+      ],
+      "per_class_f1": [
+        0.9735849056603774,
+        1.0,
+        0.9803921568627451,
+        0.972972972972973
+      ],
+      "confusion_matrix": [
+        [
+          129,
+          0,
+          2,
+          3
+        ],
+        [
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          475,
+          3
+        ],
+        [
+          0,
+          0,
+          12,
+          324
+        ]
+      ],
+      "moderate_correct": 10,
+      "moderate_support": 10,
+      "prediction_file_sha256": "d67088eca3792d3b8aef5eccfae9ae14b9b79ebcc68f2ccbdfacb40ebf2debb6",
+      "run_manifest_sha256": "5ae760c9abe0ea68419b36c8565c181cdbe58b6b81cca47009278166af321af1",
+      "test_rows_read": false
+    },
+    {
+      "config": "raw_rot5_wd1e-4",
+      "seed": 42,
+      "run_id": "raw_rot5_wd1e-4_seed42",
+      "rows": 960,
+      "unique_paths": 960,
+      "validation_paths_match": true,
+      "labels_match_manifest": true,
+      "probabilities_valid": true,
+      "argmax_matches": true,
+      "metrics_match_manifest": true,
+      "confusion_matrix_matches_manifest": true,
+      "best_epoch_matches_history": true,
+      "best_epoch": 5,
+      "accuracy": 0.9604166666666667,
+      "balanced_accuracy": 0.9676694651741294,
+      "macro_f1": 0.9704045850393053,
+      "class_support": [
+        134,
+        10,
+        480,
+        336
+      ],
+      "per_class_precision": [
+        0.9844961240310077,
+        1.0,
+        0.9645833333333333,
+        0.9442815249266863
+      ],
+      "per_class_recall": [
+        0.9477611940298507,
+        1.0,
+        0.9645833333333333,
+        0.9583333333333334
+      ],
+      "per_class_f1": [
+        0.9657794676806084,
+        1.0,
+        0.9645833333333333,
+        0.9512555391432792
+      ],
+      "confusion_matrix": [
+        [
+          127,
+          0,
+          4,
+          3
+        ],
+        [
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          463,
+          16
+        ],
+        [
+          1,
+          0,
+          13,
+          322
+        ]
+      ],
+      "moderate_correct": 10,
+      "moderate_support": 10,
+      "prediction_file_sha256": "a3c191b94e2b9a6bf192ce15712386d10106f8ee6cbac8535b068f7b25891a71",
+      "run_manifest_sha256": "f2bc3df3dfd927d8d4977e27900305f93405134588aa9bbc769b6a8a4602dd5a",
+      "test_rows_read": false
+    },
+    {
+      "config": "raw_rot5_wd1e-4",
+      "seed": 2026,
+      "run_id": "raw_rot5_wd1e-4_seed2026",
+      "rows": 960,
+      "unique_paths": 960,
+      "validation_paths_match": true,
+      "labels_match_manifest": true,
+      "probabilities_valid": true,
+      "argmax_matches": true,
+      "metrics_match_manifest": true,
+      "confusion_matrix_matches_manifest": true,
+      "best_epoch_matches_history": true,
+      "best_epoch": 8,
+      "accuracy": 0.96875,
+      "balanced_accuracy": 0.9745258084577114,
+      "macro_f1": 0.9729359114639353,
+      "class_support": [
+        134,
+        10,
+        480,
+        336
+      ],
+      "per_class_precision": [
+        0.9416058394160584,
+        1.0,
+        0.9770833333333333,
+        0.9669669669669669
+      ],
+      "per_class_recall": [
+        0.9626865671641791,
+        1.0,
+        0.9770833333333333,
+        0.9583333333333334
+      ],
+      "per_class_f1": [
+        0.9520295202952029,
+        1.0,
+        0.9770833333333333,
+        0.9626307922272048
+      ],
+      "confusion_matrix": [
+        [
+          129,
+          0,
+          3,
+          2
+        ],
+        [
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          469,
+          9
+        ],
+        [
+          6,
+          0,
+          8,
+          322
+        ]
+      ],
+      "moderate_correct": 10,
+      "moderate_support": 10,
+      "prediction_file_sha256": "4eedd7aad20732ca6778676d7010fb169a6d0d3435500ee56a33ad5180fe9f7a",
+      "run_manifest_sha256": "19619577a0876f93b043a710805b9aceceb9a2489e6c30f9795027d9273395ef",
+      "test_rows_read": false
+    }
+  ]
+}

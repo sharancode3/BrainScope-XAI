@@ -1,0 +1,16 @@
+{
+  "partition": "validation only",
+  "repeat_count": 5,
+  "device": "cuda",
+  "allocated_after_warmup_bytes": 61808128,
+  "allocated_after_each_repeat_bytes": [
+    61808128,
+    61808128,
+    61808128,
+    61808128,
+    61808128
+  ],
+  "net_change_bytes": 0,
+  "max_deviation_bytes": 0,
+  "interpretation": "single-process allocated-memory spot check only; not a general memory profile"
+}

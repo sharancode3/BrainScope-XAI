@@ -1,0 +1,96 @@
+{
+  "server": {
+    "pid": 25892,
+    "checkout_id": "08581a354cbdeed4d91c9a6ed9810660ea74df8f70e44f0391504dbe312a467e",
+    "device": "cuda",
+    "primary_models": [
+      "selected"
+    ],
+    "references_loaded": [
+      "he",
+      "clahe"
+    ]
+  },
+  "metrics": {
+    "split_counts": {
+      "train": 4480,
+      "validation": 960,
+      "test": 960
+    },
+    "test_status": "previously consulted internal test set",
+    "subject_overlap": "unknown; subject IDs unavailable",
+    "score_type": "uncalibrated_softmax"
+  },
+  "gallery": {
+    "count": 12,
+    "all_validation": true,
+    "classes": [
+      "Mild Demented",
+      "Moderate Demented",
+      "Non Demented",
+      "Very Mild Demented"
+    ]
+  },
+  "rejections": [
+    {
+      "input": "bad.jpg",
+      "status": 400,
+      "message": "Cannot read image: empty, unsupported or corrupted file."
+    },
+    {
+      "input": "bad.gif",
+      "status": 400,
+      "message": "Unsupported file format '.gif'. Please upload a PNG, JPG, or JPEG brain MRI image."
+    },
+    {
+      "input": "large.jpg",
+      "status": 413,
+      "message": "Image exceeds the 10 MiB upload limit."
+    },
+    {
+      "input": "over16.png",
+      "status": 413,
+      "message": "Image exceeds the 16 megapixel limit."
+    },
+    {
+      "path_case": "internal-test",
+      "status": 403
+    },
+    {
+      "path_case": "arbitrary",
+      "status": 403
+    }
+  ],
+  "static_assets": [
+    {
+      "path": "/results/comparison/model_metrics_comparison_bar.png",
+      "status": 200,
+      "type": "image/png"
+    },
+    {
+      "path": "/results/comparison/all_confusion_matrices.png",
+      "status": 200,
+      "type": "image/png"
+    },
+    {
+      "path": "/results/evaluation/final_test_evaluation_panel.png",
+      "status": 200,
+      "type": "image/png"
+    }
+  ],
+  "report": {
+    "run_id": "run_1795776513_7f0791685a71",
+    "status": 200,
+    "pages": 2,
+    "selected_only": true,
+    "bytes": 236741
+  },
+  "historical_pdf": {
+    "status": 200,
+    "sha256": "783a95c4acfbb87c374772646df884d1d46117723dcbb8ed6b65e339cc848bbb"
+  },
+  "history": {
+    "count": 15,
+    "fresh_run_present": true
+  }
+}

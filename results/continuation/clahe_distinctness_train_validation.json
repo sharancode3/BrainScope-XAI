@@ -1,0 +1,15 @@
+{
+  "splits": [
+    "train",
+    "validation"
+  ],
+  "images": 5440,
+  "differing_images": {
+    "1.5_vs_2.0": 5440,
+    "2.0_vs_2.5": 0
+  },
+  "total_differing_pixels": {
+    "1.5_vs_2.0": 87547621,
+    "2.0_vs_2.5": 0
+  }
+}

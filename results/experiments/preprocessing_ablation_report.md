@@ -1,9 +1,13 @@
 # Stage 3 Preprocessing Ablation Report
 
+> **Current provenance correction (2026-11-25):** This stage used validation for selection. The project's internal test set was later consulted, so it is no longer an untouched final test. Subject overlap is unknown without subject IDs.
+
+> **Continuation correction (2026-11-25):** Reapplying the recorded OpenCV CLAHE settings to all 5,440 train and validation JPEGs produced identical pixel arrays for `clipLimit=2.0` and `2.5` on every image. Those two configured arms were not distinct input treatments on this dataset. `clipLimit=1.5` differed from `2.0` on every checked image. See `results/continuation/clahe_distinctness_train_validation.json`. The test images were not used for this check.
+
 **Execution Date:** 2026-11-22  
 **Platform / Hardware:** NVIDIA GeForce RTX 3050 Laptop GPU (CUDA 12.4, PyTorch 2.6.0+cu124)  
 **Research Question:** Does a particular preprocessing step improve validation performance when model, training settings, split, and augmentation are held constant?  
-**Constraint Adherence:** Data augmentation was **STRICTLY DISABLED** across all arms. Test split ($N=960$) remained completely blinded.  
+**Constraint Adherence:** Data augmentation was **STRICTLY DISABLED** across all arms. This stage did not evaluate the test split ($N=960$).
 
 ---
 
@@ -90,6 +94,6 @@ Visual Inspection Observations:
 - [x] Preprocessing grid complete across all 5 candidates and 3 seeds ($15$ total evaluation points).
 - [x] Best preprocessing selected on validation: **`prep_clahe_1_5`** (with `prep_original` as a clean secondary reference).
 - [x] Zero augmentation was active during Stage 3; Stage 4 will systematically introduce and ablate controlled augmentation techniques.
-- [x] Test split strictly unread and blinded.
+- [x] No test evaluation was performed in this stage; later project work consulted it.
 
 *Stage 3 complete. Ready and waiting for the user's Stage 4 prompt.*

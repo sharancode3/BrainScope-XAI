@@ -69,14 +69,14 @@ def compute_file_sha256(path: Path) -> str:
 # 2. CACHED DATASET (Using Stage 3+4 Winner: CLAHE 1.5 + rot5)
 # -------------------------------------------------------------
 class ImbalanceCachedDataset(Dataset):
-    def __init__(self, records, transform):
+    def __init__(self, records, transform, preprocessing="CLAHE_1.5"):
         """
         records: list of (raw_gray_numpy, label, rel_path)
         transform: torchvision transforms
         """
         self.records = records
         self.transform = transform
-        self.clahe = cv2.createCLAHE(clipLimit=1.5, tileGridSize=(8, 8))
+        self.clahe = cv2.createCLAHE(clipLimit=1.5, tileGridSize=(8, 8)) if preprocessing == "CLAHE_1.5" else None
 
     def __len__(self):
         return len(self.records)
@@ -85,7 +85,7 @@ class ImbalanceCachedDataset(Dataset):
         raw_gray, label, rel_path = self.records[idx]
 
         # Stage 3 Winner: CLAHE 1.5
-        proc = self.clahe.apply(raw_gray)
+        proc = self.clahe.apply(raw_gray) if self.clahe is not None else raw_gray
         rgb = cv2.cvtColor(proc, cv2.COLOR_GRAY2RGB)
         pil_img = Image.fromarray(rgb)
 
@@ -108,18 +108,23 @@ def run_imbalance_experiment(
     lr: float = 1e-4,
     epochs: int = 8,
     patience: int = 5,
-    device: torch.device = None
+    device: torch.device = None,
+    preprocessing: str = "CLAHE_1.5",
+    output_root: Path = EXPERIMENTS_DIR,
+    run_prefix: str = ""
 ):
-    run_id = f"{strategy_name}_seed{seed}"
-    run_dir = EXPERIMENTS_DIR / run_id
-    run_dir.mkdir(parents=True, exist_ok=True)
+    if preprocessing not in ("CLAHE_1.5", "original"):
+        raise ValueError(f"Unknown preprocessing: {preprocessing}")
+    run_id = f"{run_prefix}{strategy_name}_seed{seed}"
+    run_dir = output_root / run_id
+    run_dir.mkdir(parents=True, exist_ok=False)
     ckpt_dir = run_dir / "checkpoints"
     ckpt_dir.mkdir(parents=True, exist_ok=True)
 
     print("=" * 65)
     print(f"  STARTING RUN: {run_id}")
     print(f"  Strategy: {strategy_name} | Seed: {seed} | Device: {device}")
-    print(f"  Base Pipeline: CLAHE 1.5 + RandomRotation(5)")
+    print(f"  Base Pipeline: {preprocessing} + RandomRotation(5)")
     print("=" * 65)
 
     seed_everything(seed)
@@ -145,8 +150,8 @@ def run_imbalance_experiment(
         shared_norm
     ])
 
-    train_ds = ImbalanceCachedDataset(train_cache, transform=train_transform)
-    val_ds = ImbalanceCachedDataset(val_cache, transform=val_transform)
+    train_ds = ImbalanceCachedDataset(train_cache, transform=train_transform, preprocessing=preprocessing)
+    val_ds = ImbalanceCachedDataset(val_cache, transform=val_transform, preprocessing=preprocessing)
 
     # 2. Configure Loss & Sampler according to Strategy
     targets = [int(lbl) for _, lbl, _ in train_cache]
@@ -362,7 +367,7 @@ def run_imbalance_experiment(
         "splits_manifest_sha256": compute_file_sha256(SPLITS_CSV),
         "model": "ResNet18",
         "weights": "ResNet18_Weights.DEFAULT (ImageNet)",
-        "preprocessing": "CLAHE_1.5",
+        "preprocessing": preprocessing,
         "augmentation": "RandomRotation(5)",
         "imbalance_handling": strategy_name,
         "class_weights": class_weights_desc,

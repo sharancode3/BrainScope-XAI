@@ -14,20 +14,17 @@ def run_comprehensive_tests():
     print("=" * 60)
 
     # Test 1: Checkpoint loading & initialization
-    print("\n[TEST 1] Initializing MRIAnalysisEngine & loading 3 checkpoints...")
+    print("\n[TEST 1] Initializing MRIAnalysisEngine & loading selected checkpoint...")
     engine = MRIAnalysisEngine.get_instance()
-    assert len(engine.models) == 3, f"Expected 3 models, got {len(engine.models)}"
-    assert len(engine.gradcams) == 3, f"Expected 3 GradCAM instances, got {len(engine.gradcams)}"
-    print(f"-> PASS: All 3 models and GradCAMs loaded successfully on device: {engine.device}")
+    assert list(engine.models) == ["selected"]
+    assert list(engine.gradcams) == ["selected"]
+    print(f"-> PASS: Selected model and GradCAM loaded on device: {engine.device}")
 
-    # Test 2: Inference on test cohort samples across all 4 classes
-    print("\n[TEST 2] Testing inference across all 4 classes...")
-    test_samples = [
-        ("Mild Demented", "Dataset/Mild_Demented/mild_10.jpg"),
-        ("Moderate Demented", "Dataset/Moderate_Demented/moderate_10.jpg"),
-        ("Non Demented", "Dataset/Non_Demented/non_10.jpg"),
-        ("Very Mild Demented", "Dataset/Very_Mild_Demented/verymild_10.jpg")
-    ]
+    # Test 2: Inference on validation samples across all four classes
+    print("\n[TEST 2] Testing inference across validation classes...")
+    validation = pd.read_csv("Dataset/splits/splits.csv").query("split == 'validation'")
+    test_samples = [(name.replace("_", " "), group.iloc[0]["image_path"])
+                    for name, group in validation.groupby("class_name")]
 
     last_result = None
     for c_name, path in test_samples:
@@ -38,9 +35,9 @@ def run_comprehensive_tests():
         result = engine.analyze(img_bytes, filename=os.path.basename(path))
         last_result = result
         print(f"\n  Analyzed: {os.path.basename(path)} (Expected: {c_name})")
-        print(f"  Agreement Status: {result['agreement']['status']}")
+        print(f"  Model Status: {result['agreement']['status']}")
         
-        for m_key in ["baseline", "he", "clahe"]:
+        for m_key in ["selected"]:
             m_res = result["models"][m_key]
             prob_sum = sum(m_res["probabilities"].values())
             print(f"    - {m_res['name']}: {m_res['predicted_class']} ({m_res['confidence_pct']}%) | Sum Probs: {prob_sum:.4f}")
@@ -56,14 +53,12 @@ def run_comprehensive_tests():
             assert os.path.exists(viz["heatmap_file"]), f"Heatmap file missing: {viz['heatmap_file']}"
             assert os.path.exists(viz["overlay_file"]), f"Overlay file missing: {viz['overlay_file']}"
 
-    print("\n-> PASS: Multi-class inference and probability validation passed.")
+    print("\n-> PASS: Selected-model inference and softmax normalization passed.")
 
-    # Test 5: Preprocessing comparison assets
-    print("\n[TEST 5] Checking preprocessing comparison assets...")
+    # Test 5: Raw preprocessing asset
+    print("\n[TEST 5] Checking raw input asset...")
     assert "original" in last_result["preprocessing"], "Missing original preprocessing"
-    assert "he" in last_result["preprocessing"], "Missing HE preprocessing"
-    assert "clahe" in last_result["preprocessing"], "Missing CLAHE preprocessing"
-    print("-> PASS: All 3 preprocessed outputs present.")
+    print("-> PASS: Raw input present.")
 
     # Test 6: PDF Report Generation
     print("\n[TEST 6] Testing PDF Report generation...")
@@ -89,7 +84,7 @@ def run_comprehensive_tests():
         "results/he/test_predictions.csv",
         "results/clahe/test_predictions.csv",
         "results/comparison/comparative_metrics_table.csv",
-        "dataset/splits/splits.csv"
+        "Dataset/splits/splits.csv"
     ]
     for rf in research_files:
         assert os.path.exists(rf), f"Critical research file {rf} is missing!"

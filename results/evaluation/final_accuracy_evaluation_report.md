@@ -32,17 +32,17 @@
 3. **Accuracy Resolution & Honest Aspiration Reality Check:**
    - In a test cohort of 960 images, each individual scan accounts for **$1/960 \approx 0.104\%$** of the overall score.
    - A claimed "99.99%" or "99.9%" accuracy is mathematically unresolvable on this test set (even 959/960 is 99.896%).
-   - While the model achieves state-of-the-art results ($97.50\%$ peak, $96.56\%$ average), it does not reach 99.0% on this holdout. The primary bottleneck is fine-grained boundary ambiguity between Non Demented and Very Mild Demented scans, which reflects biological continuity rather than model underfitting.
+   - The model does not reach 99.0% on this internal test set. Recorded errors often involve Non Demented and Very Mild Demented images; their cause has not been established.
 
 ---
 
 ## 2. Test-Set Status & Ethical Disclosure
 
 > [!IMPORTANT]
-> **Pre-Consulted Holdout Status Disclosure (CLAIM 2024 Compliance):**
-> This test set consists of the 960 images originally designated in the dataset split. Because the wider scientific literature and earlier exploratory scripts on this Kaggle distribution previously inspected test metrics (e.g. to evaluate CLAHE), this evaluation is formally reported as a **previously consulted internal holdout**, not an untouched, prospective external cohort.
+> **Previously consulted internal test set:**
+> This test set consists of the 960 images originally designated in the fixed split. Earlier experiments in this project evaluated baseline, HE, and CLAHE checkpoints on these images. It is therefore not an untouched final test or an independent external cohort.
 >
-> Furthermore, as documented in the Stage 1 Audit, the dataset contains **543 cross-split perceptual duplicate groups** resulting from 2D slicing of volumetric MRI without patient identifiers. While image-level accuracy on this holdout is $96.56\%$, **image-level confidence intervals do not establish patient-level clinical efficacy** (*Yagis et al., Nature Scientific Reports 2021*).
+> The Stage 1 audit found **543 cross-split groups sharing a coarse dHash**, but did not verify that their images are duplicates or come from the same person. Subject overlap is unknown because subject IDs are unavailable. Image-level confidence intervals do not establish performance on new people.
 
 ---
 
@@ -154,7 +154,7 @@ All files, per-image predictions, confusion matrices, and confidence intervals a
 
 | Stage | Milestone | Primary Outcome |
 | :---: | :--- | :--- |
-| **Stage 1** | Data Audit & Manifest Repair | Verified 6,400 scans; fixed broken paths; documented 543 slice-leakage near-duplicate clusters. |
+| **Stage 1** | Data Audit & Manifest Repair | Verified 6,400 images and fixed paths; identified 543 unverified cross-split coarse-dHash groups. Subject overlap remains unknown. |
 | **Stage 2** | Reproducible Baseline | Established $95.49\%$ baseline; proved legacy $\pm 10^\circ$ rotation causes instability. |
 | **Stage 3** | Preprocessing Ablation | Proved global HE degrades stability; selected CLAHE 1.5 as safest contrast filter. |
 | **Stage 4** | Augmentation Ablation | Discovered "Over-Augmentation Penalty"; established mild rotation $\pm 5^\circ$ as sweet spot ($97.66\%$ F1). |

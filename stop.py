@@ -1,36 +1,28 @@
-import os
+import json
 import subprocess
-import time
+import urllib.request
+
+from launcher import HEALTH_URL, HOST, PORT, selected_checkout
+
 
 def stop_server():
-    print("=" * 60)
-    print("  BRAINX: CLEAN SHUTDOWN UTILITY")
-    print("=" * 60)
-    print()
-    
-    found = False
     try:
-        out = subprocess.check_output("netstat -ano", shell=True, text=True)
-        pids = set()
-        for line in out.splitlines():
-            if ":8000" in line and "LISTENING" in line:
-                parts = line.split()
-                if len(parts) >= 5:
-                    pids.add(parts[-1])
-        
-        if pids:
-            found = True
-            for pid in pids:
-                print(f"Terminating BrainX server process (PID: {pid})...")
-                subprocess.run(f"taskkill /F /PID {pid}", shell=True, capture_output=True)
-            print("\n[SUCCESS] BrainX server on port 8000 stopped successfully.")
-        else:
-            print("[INFO] No active BrainX server found listening on port 8000.")
-    except Exception as e:
-        print(f"[INFO] Server already stopped or not running: {e}")
+        with urllib.request.urlopen(HEALTH_URL, timeout=3) as response:
+            health = json.load(response)
+        if not selected_checkout(health):
+            print('No verified selected-model server from this checkout. Nothing stopped.')
+            return
+        lines = subprocess.check_output(['netstat', '-ano', '-p', 'TCP'], text=True).splitlines()
+        for line in lines:
+            fields = line.split()
+            if (len(fields) == 5 and fields[1] == f'{HOST}:{PORT}' and
+                    fields[3] == 'LISTENING' and fields[4] == str(health.get('pid'))):
+                subprocess.run(['taskkill', '/PID', fields[4], '/F'], check=True)
+                return
+        print('Listener ownership not confirmed. Nothing stopped.')
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        print(f'Could not confirm or stop BrainX: {exc}')
 
-    print()
-    print("=" * 60)
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     stop_server()

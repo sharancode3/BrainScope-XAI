@@ -1,9 +1,11 @@
 # Stage 5 Experiment Report: Class Imbalance Handling and Training Stability
 
+> **Current provenance correction (2026-11-25):** This report's `85a5...` hash is the semantic identity hash over manifest fields, not the CSV file SHA-256. The CSV SHA-256 is `d11d3a62e955e4631bffd409285f6ce966059c39ecaf1f1f4bbd6d4ed0b133ab`. The internal test set was later consulted; it is not an untouched final test. Subject overlap is unknown.
+
 **Date:** November 22, 2026  
 **Hardware:** Local NVIDIA GeForce RTX 3050 Laptop GPU (4 GB VRAM, Compute 8.6)  
-**Dataset Manifest:** `Dataset/splits/splits.csv` (SHA-256: `85a5d0b86ac2669f55f1c443d6e345782da2bc7af087f335334f6768eb841825`)  
-**Split Distribution:** 4,480 Train / 960 Validation / 960 Test (Blinded)  
+**Dataset Manifest:** `Dataset/splits/splits.csv` (file SHA-256: `d11d3a62e955e4631bffd409285f6ce966059c39ecaf1f1f4bbd6d4ed0b133ab`; semantic identity hash: `85a5d0b86ac2669f55f1c443d6e345782da2bc7af087f335334f6768eb841825`)
+**Split Distribution:** 4,480 Train / 960 Validation / 960 Test (previously consulted internal test)
 **Base Pipeline:** CLAHE ($\text{clipLimit}=1.5, \text{tileGridSize}=8\times 8$) + Training-Only Random Rotation ($\pm 5^\circ$)  
 **Optimization:** ResNet-18 ImageNet weights, Adam $\text{lr}=10^{-4}$, Batch Size 16, 8 Epochs  
 **Fixed Seeds:** `17, 42, 2026` (9 runs total)
@@ -151,4 +153,4 @@ All artifacts, checkpoints, predictions, and summaries are preserved on disk:
 - Guarantees $100.0\%$ Moderate Demented recall with zero false positives.
 - Avoids the artificial gradient jitter and duplicate feature memorization of repeated minority sampling.
 
-*Stage 5 is complete. All runs are preserved. The test set remains completely unblinded. Awaiting Stage 6 prompt.*
+*Historical Stage 5 runs are preserved. Later project work consulted the internal test set.*

@@ -7,13 +7,14 @@ import pandas as pd
 from pathlib import Path
 from PIL import Image
 from collections import Counter, defaultdict
+from datetime import datetime, timezone
 
 # Root directory
-REPO_ROOT = Path(".").resolve()
+REPO_ROOT = Path(__file__).resolve().parents[2]
 DATASET_DIR = REPO_ROOT / "Dataset"
 SPLITS_CSV = DATASET_DIR / "splits" / "splits.csv"
-AUDIT_DIR = REPO_ROOT / "results" / "audit"
-AUDIT_DIR.mkdir(parents=True, exist_ok=True)
+AUDIT_DIR = REPO_ROOT / "results" / "audit" / "rechecks" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+AUDIT_DIR.mkdir(parents=True, exist_ok=False)
 
 print("=== STARTING STAGE 1 AUDIT SCRIPT ===")
 print(f"Repo Root: {REPO_ROOT}")
@@ -259,7 +260,7 @@ for h, grp in exact_duplicate_groups.items():
 
 print(f"Cross-split exact duplicate groups: {len(cross_split_exact_duplicates)}")
 
-# Perceptual near-duplicates
+# Matching coarse dHash values are candidates for review, not verified duplicates.
 perceptual_dup_groups = {dh: grp for dh, grp in dhashes.items() if len(grp) > 1}
 cross_split_perceptual = []
 for dh, grp in perceptual_dup_groups.items():
@@ -270,7 +271,7 @@ for dh, grp in perceptual_dup_groups.items():
             "splits": list(splits_in_grp),
             "members": [(x["filename"], x["class_name"], x["split"]) for x in grp]
         })
-print(f"Cross-split perceptual near-duplicate groups: {len(cross_split_perceptual)}")
+print(f"Cross-split matching dHash groups (unverified): {len(cross_split_perceptual)}")
 
 # ----------------------------------------------------
 # 7. METADATA & PARTICIPANT / SCAN IDENTIFIER AUDIT
@@ -314,9 +315,9 @@ for m_name, folder in [("baseline", "baseline"), ("clahe", "clahe"), ("he", "he"
 print("Results verification:", results_verification)
 
 # ----------------------------------------------------
-# 9. EXECUTE SAFE PATH REPAIR ON SPLITS.CSV
+# 9. VERIFY PORTABLE PATHS WITHOUT MODIFYING SPLITS.CSV
 # ----------------------------------------------------
-print("Performing path-only repair on splits.csv...")
+print("Checking repository-relative paths in splits.csv...")
 # Update only image_path column to relative path: "Dataset/<class_name>/<filename>"
 df_repaired = df.copy()
 repaired_paths = []
@@ -344,9 +345,11 @@ all_exist = all((REPO_ROOT / p).exists() for p in repaired_paths)
 assert all_exist, "FATAL: Some repaired paths do not exist on disk!"
 print("-> ALL 6,400 REPAIRED PATHS EXIST ON DISK!")
 
-# Save repaired splits.csv
-df_repaired.to_csv(SPLITS_CSV, index=False)
-print(f"Repaired splits.csv saved to {SPLITS_CSV}")
+# The fixed manifest is immutable during subsequent audits.
+assert all(df["image_path"].astype(str) == df_repaired["image_path"].astype(str)), (
+    "Manifest contains non-portable paths; review manually without changing split membership."
+)
+print("Manifest paths verified; splits.csv was not modified.")
 
 # ----------------------------------------------------
 # 10. SAVE ARTIFACTS
@@ -357,21 +360,21 @@ pd.DataFrame(file_metadata).to_csv(inventory_csv, index=False)
 print(f"Saved inventory to {inventory_csv}")
 
 # Duplicate groups
-dup_json = AUDIT_DIR / "duplicate_groups.json"
+dup_json = AUDIT_DIR / "hash_groups.json"
 dup_data = {
     "total_exact_duplicate_groups": len(exact_duplicate_groups),
     "total_files_in_exact_duplicates": total_exact_duplicate_files,
     "cross_split_exact_duplicates_count": len(cross_split_exact_duplicates),
     "cross_split_exact_duplicates": cross_split_exact_duplicates,
-    "cross_split_perceptual_duplicates_count": len(cross_split_perceptual),
-    "cross_split_perceptual_duplicates": cross_split_perceptual
+    "cross_split_matching_dhash_groups_count_unverified": len(cross_split_perceptual),
+    "cross_split_matching_dhash_groups_unverified": cross_split_perceptual
 }
 with open(dup_json, "w") as f:
     json.dump(dup_data, f, indent=2)
 print(f"Saved duplicate groups to {dup_json}")
 
-# Path repair summary
-repair_json = AUDIT_DIR / "path_repair_summary.json"
+# Read-only manifest path verification
+repair_json = AUDIT_DIR / "manifest_path_check.json"
 repair_data = {
     "manifest_path": str(SPLITS_CSV),
     "total_rows": len(df_repaired),

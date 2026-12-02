@@ -1,0 +1,11 @@
+{
+  "reset": "pass",
+  "empty_state_visible_on_gradcam_tab": true,
+  "analyze_disabled_after_clear": true,
+  "two_validation_run_ids": [
+    "run_1795777251_00a49747e5ce",
+    "run_1795777253_2b54a307d2eb"
+  ],
+  "second_result_replaced_first": true,
+  "three_model_cards": true
+}

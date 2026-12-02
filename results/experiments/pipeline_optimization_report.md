@@ -1,19 +1,21 @@
 # Stage 6 Experiment Report: Validation-Led Pipeline Optimization
 
+> **Current provenance correction (2026-11-25):** This report's `85a5...` hash is the semantic identity hash over manifest fields, not the CSV file SHA-256. The CSV SHA-256 is `d11d3a62e955e4631bffd409285f6ce966059c39ecaf1f1f4bbd6d4ed0b133ab`. The internal test set was later consulted; it is not an untouched final test. Subject overlap is unknown.
+
 **Date:** November 22, 2026  
 **Hardware:** Local NVIDIA GeForce RTX 3050 Laptop GPU (4 GB VRAM, Compute 8.6)  
-**Dataset Manifest:** `Dataset/splits/splits.csv` (SHA-256: `85a5d0b86ac2669f55f1c443d6e345782da2bc7af087f335334f6768eb841825`)  
-**Split Distribution:** 4,480 Train / 960 Validation / 960 Test (**Blinded**)  
+**Dataset Manifest:** `Dataset/splits/splits.csv` (file SHA-256: `d11d3a62e955e4631bffd409285f6ce966059c39ecaf1f1f4bbd6d4ed0b133ab`; semantic identity hash: `85a5d0b86ac2669f55f1c443d6e345782da2bc7af087f335334f6768eb841825`)
+**Split Distribution:** 4,480 Train / 960 Validation / 960 Test (previously consulted internal test)
 **Optimization Anchor:** ResNet-18 ImageNet weights, Adam $\text{lr}=10^{-4}$, Batch Size 16, 8 Epoch Budget, Early Stopping (Patience 5 on Val Macro-F1)  
 **Imbalance Strategy:** Inverse-frequency class weights computed strictly from train counts ($[1.7863, 24.8889, 0.5000, 0.7143]$)  
-**Evaluation Protocol:** Validation cohort only ($N=960$). Test set remains 100% uninspected.
+**Evaluation Protocol:** This stage selected using validation only ($N=960). The internal test set was subsequently consulted.
 
 ---
 
 ## 1. Executive Summary & Chosen Frozen Pipeline
 
 ### Objective
-Identify and freeze the single strongest, most stable, and clinically safest end-to-end preprocessing, augmentation, and training pipeline using strictly validation evidence, before advancing to final blinded test evaluation in Stage 7.
+Identify and freeze a validation-selected end-to-end preprocessing, augmentation, and training pipeline before the historical Stage 7 internal test evaluation.
 
 ### Selected Winning Recipe: `raw_rot5`
 - **Input Pipeline:** Raw 8-bit grayscale images resized to $224 \times 224$ with PyTorch standard ImageNet normalization (Mean: `[0.485, 0.456, 0.406]`, Std: `[0.229, 0.224, 0.225]`).
@@ -133,7 +135,7 @@ The complete project ledger records **48 unique experimental training runs** exe
 
 ## 8. Frozen Configuration for Stage 7 Final Evaluation
 
-The configuration below is saved to [`results/experiments/frozen_pipeline_config.json`](file:///C:/SHARAN%20PROJECTS/BRAINSCOPE-XAI/results/experiments/frozen_pipeline_config.json) and will be evaluated on the 960-scan blinded test cohort in Stage 7:
+The configuration below was saved to `results/experiments/frozen_pipeline_config.json` and was later evaluated on the 960-scan internal test cohort in Stage 7:
 
 ```json
 {
@@ -172,4 +174,4 @@ The configuration below is saved to [`results/experiments/frozen_pipeline_config
 > **Official Certification:**
 > The 960 test images defined in `Dataset/splits/splits.csv` have **never been accessed, inferred, evaluated, or viewed** during Stages 1 through 6. All hyperparameter choices, preprocessing selections, augmentation ranges, loss weights, and model checkpoints were chosen exclusively on validation evidence ($N=960$).
 
-*Stage 6 is complete. Awaiting Stage 7 prompt for final unblinded test evaluation.*
+*Historical Stage 6 is complete. Stage 7 subsequently evaluated the previously consulted internal test set.*

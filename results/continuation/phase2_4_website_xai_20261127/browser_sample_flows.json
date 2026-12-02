@@ -1,0 +1,37 @@
+{
+  "flows": [
+    {
+      "input_dataset_label": "Mild Demented",
+      "status": 200,
+      "run_id": "run_1795777033_7da6166a43a1",
+      "selected_prediction_matches_response": true,
+      "reference_input_overlay_match": true,
+      "agreement_level": "single"
+    },
+    {
+      "input_dataset_label": "Moderate Demented",
+      "status": 200,
+      "run_id": "run_1795777034_bc7fbaefb03b",
+      "selected_prediction_matches_response": true,
+      "reference_input_overlay_match": true,
+      "agreement_level": "single"
+    },
+    {
+      "input_dataset_label": "Non Demented",
+      "status": 200,
+      "run_id": "run_1795777035_7be38dbcde12",
+      "selected_prediction_matches_response": true,
+      "reference_input_overlay_match": true,
+      "agreement_level": "single"
+    },
+    {
+      "input_dataset_label": "Very Mild Demented",
+      "status": 200,
+      "run_id": "run_1795777036_bdb8ab612d58",
+      "selected_prediction_matches_response": true,
+      "reference_input_overlay_match": true,
+      "agreement_level": "single"
+    }
+  ],
+  "interpretation": "Functional response-binding checks only; no prediction accuracy was calculated."
+}

@@ -6,17 +6,18 @@ import urllib.request
 import json
 import subprocess
 import webbrowser
-import signal
+import hashlib
+from pathlib import Path
 
 HOST = "127.0.0.1"
-PORT = 8000
+PORT = int(os.getenv('BRAINX_PORT', '8000'))
 URL = f"http://{HOST}:{PORT}"
 HEALTH_URL = f"{URL}/api/health"
 
 CHECKPOINTS = [
-    ("Baseline ResNet18", r"checkpoints\resnet18_baseline.pth"),
-    ("HE ResNet18", r"checkpoints\resnet18_he.pth"),
-    ("CLAHE ResNet18", r"checkpoints\resnet18_clahe.pth")
+    ("Selected ResNet-18", r"checkpoints\resnet18_frozen_winner.pth"),
+    ("HE reference", r"checkpoints\resnet18_he.pth"),
+    ("CLAHE reference", r"checkpoints\resnet18_clahe.pth"),
 ]
 
 REQUIRED_PROJECT_FILES = [
@@ -28,7 +29,7 @@ REQUIRED_PROJECT_FILES = [
 
 def print_banner():
     print("=" * 68)
-    print("      BRAINX: MULTI-MODEL BRAIN MRI ANALYSIS PLATFORM")
+    print("      BRAINX: SELECTED MODEL MRI IMAGE ANALYSIS")
     print("          College Demonstration & Research Launcher")
     print("=" * 68)
     print()
@@ -49,13 +50,14 @@ def check_project_root():
 
 
 def check_checkpoints():
-    """Verify that all three trained model checkpoints exist."""
+    """Verify the selected checkpoint exists."""
     print("\n[2/5] Verifying model checkpoints...")
     all_ok = True
     for name, path in CHECKPOINTS:
         if not os.path.exists(path):
             print(f"      [MISSING] {name} checkpoint not found at: {path}")
-            all_ok = False
+            if name == 'Selected ResNet-18':
+                all_ok = False
         else:
             size_mb = os.path.getsize(path) / (1024 * 1024)
             print(f"      -> {name}: {os.path.basename(path)} ({size_mb:.1f} MB) [OK]")
@@ -83,6 +85,14 @@ def check_cuda_environment():
         print(f"      [WARN] Could not inspect PyTorch device info: {e}")
 
 
+def selected_checkout(body):
+    checkout = os.path.normcase(str(Path(__file__).resolve().parent))
+    return (body.get('status') == 'healthy' and body.get('engine_ready') and
+            body.get('models_loaded') == ['selected'] and
+            isinstance(body.get('reference_models_loaded'), list) and
+            body.get('checkout_id') == hashlib.sha256(checkout.encode()).hexdigest())
+
+
 def check_port_and_health():
     """
     Check whether port 8000 is open.
@@ -107,7 +117,7 @@ def check_port_and_health():
         with urllib.request.urlopen(req, timeout=2.5) as res:
             if res.status == 200:
                 body = json.loads(res.read().decode())
-                if body.get("status") == "healthy" and "models_loaded" in body:
+                if selected_checkout(body):
                     return "brainx_running"
     except Exception:
         pass
@@ -126,7 +136,7 @@ def wait_for_backend_ready(timeout_seconds=35):
             with urllib.request.urlopen(req, timeout=1.5) as res:
                 if res.status == 200:
                     data = json.loads(res.read().decode())
-                    if data.get("status") == "healthy":
+                    if selected_checkout(data):
                         elapsed = time.time() - start_time
                         print(f"      -> Backend healthy & ready! (initialized in {elapsed:.1f}s)")
                         return True
@@ -159,7 +169,7 @@ def main():
 
     if status == "brainx_running":
         print("\n" + "=" * 68)
-        print("  [NOTICE] BrainX server is ALREADY RUNNING and healthy on port 8000!")
+        print(f"  [NOTICE] This checkout is already serving the selected model on port {PORT}.")
         print(f"  Opening the active dashboard in your browser: {URL}")
         print("=" * 68)
         try:
@@ -180,7 +190,7 @@ def main():
 
     # 5. Start Backend Server
     print(f"\n[5/5] Launching BrainX FastAPI Server (Uvicorn)...")
-    server_cmd = [sys.executable, "run_app.py"]
+    server_cmd = [sys.executable, '-m', 'uvicorn', 'src.api.app:app', '--host', HOST, '--port', str(PORT)]
 
     # Start server as subprocess
     server_proc = subprocess.Popen(

@@ -1,0 +1,151 @@
+{
+  "classification": "unresolved; no first-step code discrepancy found, seed-17 predicted classes replay, but historical seed-42/2026 checkpoints and historical software versions are unavailable; platform effect is plausible but unproven",
+  "current_runtime": {
+    "python": "3.11.9",
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "cuda": "12.4",
+    "cudnn": 90100,
+    "device": "cuda",
+    "gpu": "Quadro T2000",
+    "cudnn_deterministic_before_probe": false,
+    "cudnn_benchmark_before_probe": false,
+    "cudnn_tf32": true,
+    "matmul_tf32": false
+  },
+  "historical_validation_replay": [
+    {
+      "seed": 17,
+      "checkpoint": "checkpoints/resnet18_frozen_winner.pth",
+      "checkpoint_role": "currently_available_frozen_seed17_checkpoint; original per-run checkpoint file absent",
+      "checkpoint_available": true,
+      "replay_status": "completed",
+      "checkpoint_sha256": "6396b6c190afaaa775f16808f98e7cc65c62bac4c6827e0c5c2d8fd4ea305c5f",
+      "archived_prediction_sha256": "d00c96d826a34d08d0aa5b132929335912d0a182ef9b8aab5c8b2910bb42773f",
+      "rows": 960,
+      "max_abs_probability_delta": 0.0035219192504882812,
+      "mean_abs_probability_delta": 4.0425584073882155e-05,
+      "prediction_mismatch_count": 0,
+      "current_pipeline_accuracy": 0.975,
+      "current_pipeline_macro_f1": 0.9822914017259762,
+      "current_pipeline_confusion_matrix": [
+        [
+          132,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          466,
+          13
+        ],
+        [
+          1,
+          0,
+          7,
+          328
+        ]
+      ],
+      "matches_archived_predictions": false
+    },
+    {
+      "seed": 42,
+      "checkpoint": "results/experiments/raw_rot5_seed42/checkpoints/best_model.pth",
+      "checkpoint_available": false,
+      "replay_status": "not possible: historical per-run checkpoint file is absent",
+      "archived_prediction_sha256": "ba7514fda496a129a8f1d33d5ce7cfd897f13e9d30d5319e255c811d4b64fef1"
+    },
+    {
+      "seed": 2026,
+      "checkpoint": "results/experiments/raw_rot5_seed2026/checkpoints/best_model.pth",
+      "checkpoint_available": false,
+      "replay_status": "not possible: historical per-run checkpoint file is absent",
+      "archived_prediction_sha256": "ff9385ea4d3d7e8090a5b17d4149507aaa6796c653256d8d12668769a7207779"
+    }
+  ],
+  "first_batch_replay": {
+    "device": "cuda",
+    "seed_results": [
+      {
+        "seed": 17,
+        "same_first_batch_paths": true,
+        "same_first_batch_labels": true,
+        "first_batch_max_abs_tensor_delta": 0.0,
+        "initial_model_state_max_abs_delta": 0.0,
+        "initial_logits_max_abs_delta": 0.0,
+        "loss_abs_delta": 0.0,
+        "gradient_max_abs_delta": 0.0,
+        "first_update_state_max_abs_delta": 0.0,
+        "historical_class_weights": [
+          1.7862838915470494,
+          24.88888888888889,
+          0.5,
+          0.7142857142857143
+        ],
+        "new_runner_class_weights": [
+          1.7862838915470494,
+          24.88888888888889,
+          0.5,
+          0.7142857142857143
+        ]
+      },
+      {
+        "seed": 42,
+        "same_first_batch_paths": true,
+        "same_first_batch_labels": true,
+        "first_batch_max_abs_tensor_delta": 0.0,
+        "initial_model_state_max_abs_delta": 0.0,
+        "initial_logits_max_abs_delta": 0.0,
+        "loss_abs_delta": 0.0,
+        "gradient_max_abs_delta": 0.0,
+        "first_update_state_max_abs_delta": 0.0,
+        "historical_class_weights": [
+          1.7862838915470494,
+          24.88888888888889,
+          0.5,
+          0.7142857142857143
+        ],
+        "new_runner_class_weights": [
+          1.7862838915470494,
+          24.88888888888889,
+          0.5,
+          0.7142857142857143
+        ]
+      },
+      {
+        "seed": 2026,
+        "same_first_batch_paths": true,
+        "same_first_batch_labels": true,
+        "first_batch_max_abs_tensor_delta": 0.0,
+        "initial_model_state_max_abs_delta": 0.0,
+        "initial_logits_max_abs_delta": 0.0,
+        "loss_abs_delta": 0.0,
+        "gradient_max_abs_delta": 0.0,
+        "first_update_state_max_abs_delta": 0.0,
+        "historical_class_weights": [
+          1.7862838915470494,
+          24.88888888888889,
+          0.5,
+          0.7142857142857143
+        ],
+        "new_runner_class_weights": [
+          1.7862838915470494,
+          24.88888888888889,
+          0.5,
+          0.7142857142857143
+        ]
+      }
+    ],
+    "worker_init_fn_difference": "Stage 4 sets worker_init_fn; both paths use num_workers=0, so no worker is created.",
+    "note": "One controlled first training step per seed using actual Phase 1 training images; diagnostic only, not a model run or performance result."
+  },
+  "test_partition_loaded": false
+}

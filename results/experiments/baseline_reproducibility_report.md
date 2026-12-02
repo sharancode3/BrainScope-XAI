@@ -1,5 +1,7 @@
 # Stage 2 Baseline Reproducibility Report
 
+> **Current provenance correction (2026-11-25):** This stage used validation for selection. The project's internal test set was later consulted, so it is no longer an untouched final test. Subject overlap is unknown without subject IDs.
+
 **Execution Date:** 2026-11-22  
 **Platform / Hardware:** Local Home System — NVIDIA GeForce RTX 3050 Laptop GPU (4.0 GB VRAM, Compute 8.6, CUDA 12.4)  
 **PyTorch Version:** 2.6.0+cu124  
@@ -14,7 +16,7 @@
 The goal of Stage 2 is to create a fully reproducible local training pipeline and establish honest baselines across multiple random seeds, enabling rigorous comparisons for subsequent preprocessing and augmentation stages.
 
 **Key Guardrails Followed:**
-- **Zero Test Leakage:** The held-out test split ($N = 960$) was **strictly kept blinded**. No test images were loaded, evaluated, or scored during any phase of training, early stopping, or checkpoint selection.
+- **Stage-level test isolation:** No test images were loaded, evaluated, or scored during this stage's training, early stopping, or checkpoint selection. Later project work consulted this internal test set.
 - **Split & Membership Fidelity:** Preserved the exact 70/15/15 stratified manifest (4,480 train / 960 validation).
 - **Home Hardware Execution:** Enabled the local NVIDIA GeForce RTX 3050 Laptop GPU via PyTorch CUDA 12.4. Zero data was sent to external cloud services.
 - **Traceable Seeds:** Evaluated across three predeclared seeds: `17`, `42`, and `2026`.
@@ -112,6 +114,6 @@ With reproducible, multi-seed baselines firmly established:
 - [x] Clean zero-augmentation baseline quantified: **$95.49\% \pm 0.75\%$ accuracy / $96.21\% \pm 0.47\%$ Macro-F1**.
 - [x] Legacy rotation baseline quantified: **$96.15\% \pm 2.26\%$ accuracy / $96.28\% \pm 2.24\%$ Macro-F1**.
 - [x] Training recipe frozen: ResNet18, Adam, $\text{lr} = 10^{-4}$, batch size 16, 8 epochs, seeds `17, 42, 2026`.
-- [x] Test split strictly unread and blinded.
+- [x] No test evaluation was performed in this stage; later project work consulted it.
 
 *Stage 2 complete. Ready and waiting for the user's Stage 3 prompt.*

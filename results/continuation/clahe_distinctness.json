@@ -1,0 +1,12 @@
+{
+  "split": "validation",
+  "images": 960,
+  "differing_images": {
+    "1.5_vs_2.0": 960,
+    "2.0_vs_2.5": 0
+  },
+  "total_differing_pixels": {
+    "1.5_vs_2.0": 15453881,
+    "2.0_vs_2.5": 0
+  }
+}

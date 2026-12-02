@@ -1,7 +1,7 @@
 # BrainScope-XAI Data & Split Audit Report (Stage 1)
 
 **Execution Date:** 2026-11-22  
-**Audit Scope:** Data verification, manifest integrity, stale path repair, duplicate/near-duplicate detection, and split preservation without model training.  
+**Audit Scope:** Data verification, manifest integrity, stale path repair, exact-byte duplicate checks, coarse hash grouping, and split preservation without model training.
 **Repository Working Directory:** `C:\SHARAN PROJECTS\BRAINSCOPE-XAI`  
 
 ---
@@ -16,7 +16,8 @@ This audit establishes an empirical baseline for the BrainScope-XAI project. All
 - **Stable Identity Checksum:** The SHA-256 checksum over stable identity fields (`filename|class_name|label|split`) was computed before and after path repair:
   - `85a5d0b86ac2669f55f1c443d6e345782da2bc7af087f335334f6768eb841825` (Identical Before and After).
 - **Safe Path Repair:** Stale paths pointing to `C:\HEHAW\BrainX\Dataset\...` were updated in `Dataset/splits/splits.csv` and source scripts to repository-relative paths (`Dataset/<class_name>/<filename>`). All 6,400 repaired paths resolve to valid files on disk.
-- **Leakage & Independence Finding:** 0 exact byte-level SHA-256 duplicates exist. However, 543 perceptual near-duplicate groups cross split boundaries, and no patient/subject IDs exist in metadata or filenames. This indicates 2D slice-level splitting with potential patient overlap (per *Yagis et al., Nature Scientific Reports 2021*).
+- **Duplicate and Independence Finding:** The audit found 0 exact byte-level SHA-256 duplicate groups. It also found 543 groups sharing an identical coarse 64-bit dHash across split boundaries. Those groups were not checked with a proper image comparison and are **not verified duplicates**. No subject IDs are available, so subject overlap is unknown.
+- **Test-set history:** Earlier experiments consulted the test split. It is a previously consulted internal test set, not an untouched final test.
 
 ---
 
@@ -117,11 +118,10 @@ All 6,400 image files were inspected using PIL and NumPy:
 ### Exact File Duplicates (SHA-256)
 - **Exact duplicate groups:** **0**. No two files share identical SHA-256 hashes.
 
-### Perceptual Near-Duplicates (dHash, 64-bit gradient)
-- **Perceptual near-duplicate clusters:** **543 clusters** contain image slices that cross between `train`, `validation`, and `test` splits.
-- **Root Cause Analysis:** In 2D axial MRI datasets derived from volumetric scans (e.g. OASIS-1), adjacent slices from the same subject display near-identical structural patterns. A slice-level random split scatters adjacent brain slices of the same individual across training and testing.
-- **Reference:** *Yagis et al., Nature Scientific Reports (2021)* demonstrated that 2D slice-level random splitting on brain MRI yields inflated test performance due to patient identity leakage.
-- **Action Taken:** Per the non-negotiable rules, **no records were moved or deleted**. The existing split is preserved to maintain comparability with saved benchmarks, but this limitation is formally documented.
+### Matching Coarse dHash Values (Unverified)
+- **543 groups** share an identical coarse dHash and contain members in more than one split. The script hashes an 8×8 horizontal-gradient pattern and groups equal hash values; this alone does not establish visual duplication, common scans, or common subjects.
+- **Subject independence:** No subject IDs are present. Cross-split subject overlap cannot be measured from this copy of the data.
+- **Action taken:** The fixed split was preserved. The original `duplicate_groups.json` is retained as a historical artifact whose `cross_split_perceptual_duplicates` key overstates what was established.
 
 ---
 
@@ -158,7 +158,7 @@ The test prediction logs (`test_predictions.csv`) were re-analyzed to confirm ar
 The following deliverables were generated and stored in `results/audit/`:
 1. `results/audit/data_audit_report.md` — This comprehensive audit report.
 2. `results/audit/file_inventory.csv` — Full 6,400-row inventory with SHA-256 hashes, dHash values, dimensions, intensities, and split tags.
-3. `results/audit/duplicate_groups.json` — Detailed mapping of all 543 cross-split perceptual near-duplicate groups.
+3. `results/audit/duplicate_groups.json` — Historical mapping of 543 unverified cross-split groups sharing a coarse dHash value; its old key name is misleading.
 4. `results/audit/path_repair_summary.json` — Verification log of manifest path repairs and stable identity checksums.
 5. `results/audit/run_stage1_audit.py` — Fully reproducible audit script.
 
@@ -171,7 +171,7 @@ Before beginning Stage 2 ("Make training reproducible and establish baselines"):
 - [x] PyTorch dataset loader (`BrainMRIDataset`) loads batches with ImageNet normalization and relative paths without errors.
 - [x] Stable identity hash confirmed matching before and after path repair.
 - [x] `torchvision` installed and operational in the local runtime environment.
-- [x] Test set remains blinded; all subsequent model selection decisions will be restricted strictly to validation metrics.
+- [x] Subsequent model selection should use validation only; the test set has been consulted by earlier experiments.
 
 ---
 *Stage 1 audit complete. Awaiting user prompt for Stage 2.*

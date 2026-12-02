@@ -1,0 +1,151 @@
+{
+  "analysis_unit": "Phase 1 validation image; not patient",
+  "validation_used_for_selection": true,
+  "test_partition_loaded": false,
+  "seed_set": [
+    17,
+    42,
+    2026
+  ],
+  "configurations": [
+    "raw_rot5_control",
+    "raw_rot5_epochs12",
+    "raw_rot5_wd1e-4"
+  ],
+  "control": {
+    "accuracy": {
+      "mean": 0.9586805555555555,
+      "sample_sd": 0.00885927140428685
+    },
+    "balanced_accuracy": {
+      "mean": 0.9688921464108031,
+      "sample_sd": 0.004624474447643591
+    },
+    "macro_f1": {
+      "mean": 0.9691060037491219,
+      "sample_sd": 0.004427410705184107
+    }
+  },
+  "candidates": {
+    "raw_rot5_epochs12": {
+      "accuracy": {
+        "mean": 0.9652777777777778,
+        "sample_sd": 0.0061036096636274
+      },
+      "balanced_accuracy": {
+        "mean": 0.9742107912816869,
+        "sample_sd": 0.0038312871353195876
+      },
+      "macro_f1": {
+        "mean": 0.974031833480452,
+        "sample_sd": 0.004671111707394699
+      },
+      "paired_deltas": {
+        "accuracy_delta_pp": {
+          "by_seed": {
+            "17": 0.2083333333333437,
+            "42": 1.7708333333333326,
+            "2026": 0.0
+          },
+          "mean_pp": 0.6597222222222254,
+          "sample_sd_pp": 0.967872212830994
+        },
+        "balanced_accuracy_delta_pp": {
+          "by_seed": {
+            "17": 0.10416666666666075,
+            "42": 1.4914267945984383,
+            "2026": 0.0
+          },
+          "mean_pp": 0.5318644870883663,
+          "sample_sd_pp": 0.8326358988817688
+        },
+        "macro_f1_delta_pp": {
+          "by_seed": {
+            "17": 0.4199327003545972,
+            "42": 1.0578162190444051,
+            "2026": 0.0
+          },
+          "mean_pp": 0.49258297313300076,
+          "sample_sd_pp": 0.5326371512760188
+        }
+      },
+      "guardrails": {
+        "macro_f1_improves_every_seed": false,
+        "accuracy_no_seed_decrease": true,
+        "balanced_accuracy_no_seed_decrease": true,
+        "no_class_recall_or_f1_loss_over_2pp": false,
+        "moderate_recall_not_worse": true,
+        "eligible_under_predeclared_rule": false
+      },
+      "class_guardrail_violations": [
+        {
+          "seed": 42,
+          "class": "Very Mild Demented",
+          "recall_delta_pp": -2.67857142857143,
+          "f1_delta_pp": 2.2209007704638295
+        }
+      ]
+    },
+    "raw_rot5_wd1e-4": {
+      "accuracy": {
+        "mean": 0.96875,
+        "sample_sd": 0.008333333333333304
+      },
+      "balanced_accuracy": {
+        "mean": 0.9737780591092159,
+        "sample_sd": 0.0057711655509754
+      },
+      "macro_f1": {
+        "mean": 0.9750260017924215,
+        "sample_sd": 0.00594854174120069
+      },
+      "paired_deltas": {
+        "accuracy_delta_pp": {
+          "by_seed": {
+            "17": 0.9375000000000022,
+            "42": 1.041666666666674,
+            "2026": 1.041666666666663
+          },
+          "mean_pp": 1.0069444444444464,
+          "sample_sd_pp": 0.0601406530405858
+        },
+        "balanced_accuracy_delta_pp": {
+          "by_seed": {
+            "17": 0.7142857142857117,
+            "42": 0.40922619047619735,
+            "2026": 0.342261904761898
+          },
+          "mean_pp": 0.48859126984126905,
+          "sample_sd_pp": 0.1983041617821492
+        },
+        "macro_f1_delta_pp": {
+          "by_seed": {
+            "17": 0.8072060376884793,
+            "42": 0.5580942734197514,
+            "2026": 0.4106991018816286
+          },
+          "mean_pp": 0.5919998043299531,
+          "sample_sd_pp": 0.20041613284728724
+        }
+      },
+      "guardrails": {
+        "macro_f1_improves_every_seed": true,
+        "accuracy_no_seed_decrease": true,
+        "balanced_accuracy_no_seed_decrease": true,
+        "no_class_recall_or_f1_loss_over_2pp": false,
+        "moderate_recall_not_worse": true,
+        "eligible_under_predeclared_rule": false
+      },
+      "class_guardrail_violations": [
+        {
+          "seed": 2026,
+          "class": "Very Mild Demented",
+          "recall_delta_pp": -2.3809523809523725,
+          "f1_delta_pp": 1.1622146694063584
+        }
+      ]
+    }
+  },
+  "recommendation": "retain existing frozen Phase 1 selected checkpoint; no candidate passes every predeclared guardrail",
+  "existing_selection_rule": "An alternative must improve macro-F1 for every seed, avoid accuracy/balanced-accuracy decreases, and avoid >2-point class recall/F1 losses or any Moderate recall loss."
+}

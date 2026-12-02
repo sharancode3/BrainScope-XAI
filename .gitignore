@@ -22,6 +22,7 @@ checkpoints/backup/
 
 # Experiment binary checkpoints (keep locally; track reports, CSVs, JSONs in git)
 results/experiments/**/checkpoints/
+results/continuation/**/checkpoints/
 
 # IDE & OS
 .vscode/

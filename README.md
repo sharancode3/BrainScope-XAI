@@ -1,14 +1,14 @@
-# BrainScope-XAI: Rigorous Deep Learning and Visual Explainability for Alzheimer's Disease Staging on Structural Brain MRI
+# BrainScope-XAI: Research demonstrator for 2D MRI image classification
+
+**Phase 2.1 correction to the historical Phase 1 PDF and reports:** [Verified current state](results/continuation/phase2_1_study_definition_20261127/current_state.md) · [Claim ledger and errata](results/continuation/phase2_1_study_definition_20261127/claim_ledger.md) · [Proposed Phase 2 study charter](results/continuation/phase2_1_study_definition_20261127/study_charter.md). The charter defines a study; it does not report new experiments.
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch 2.6](https://img.shields.io/badge/PyTorch-2.6.0+cu124-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![CUDA 12.4](https://img.shields.io/badge/CUDA-12.4%20(Compute%208.6)-76B900?style=flat-square&logo=nvidia&logoColor=white)](https://developer.nvidia.com/cuda-toolkit)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
-[![Compliance: RSNA CLAIM 2024](https://img.shields.io/badge/Compliance-RSNA%20CLAIM%202024-green?style=flat-square)](https://pubs.rsna.org/doi/10.1148/ryai.240300)
 
-BrainScope-XAI is an open-source deep learning and clinical decision-support framework engineered for the automated classification and visual explainability of Alzheimer's Disease (AD) and Mild Cognitive Impairment (MCI) across four distinct clinical stages using structural 2D axial brain Magnetic Resonance Imaging (MRI).
+BrainScope-XAI is a research prototype that classifies 2D brain MRI JPEG images into four labels supplied by this dataset. Its image-level metrics and Grad-CAM maps have not been validated for patient-level diagnosis or use on new people.
 
-The platform implements an audited, leak-free 7-stage optimization protocol evaluating ResNet-18 deep feature representations, adaptive contrast preprocessing (CLAHE vs. Global Histogram Equalization), online regularized data augmentation, and inverse-frequency class-imbalance weighting. Model decisions are rendered transparent through Layer-4 Gradient-weighted Class Activation Mapping (Grad-CAM), directly localizing lateral ventricular enlargement, medial temporal lobe atrophy, and hippocampal volume loss.
+The platform implements a 7-stage image-level optimization protocol evaluating ResNet-18, contrast preprocessing, augmentation, and class weighting. Layer-4 Grad-CAM provides exploratory attribution maps. Subject independence has not been established because subject IDs are unavailable.
 
 ---
 
@@ -26,9 +26,9 @@ The platform implements an audited, leak-free 7-stage optimization protocol eval
   - [2. Augmentation Views: The Over-Augmentation Penalty](#2-augmentation-views-the-over-augmentation-penalty)
   - [3. Grad-CAM Views Across Disease Stages](#3-grad-cam-views-across-disease-stages)
   - [4. Multi-Model Saliency Comparison](#4-multi-model-saliency-comparison)
-  - [5. Clinical Decision-Support & Web Application Architecture](#5-clinical-decision-support--web-application-architecture)
+  - [5. Research Web Application](#5-research-web-application)
 - [Stage 6 Validation Optimization & Leaderboard](#stage-6-validation-optimization--leaderboard)
-- [Stage 7 Final Test Cohort Evaluation](#stage-7-final-test-cohort-evaluation)
+- [Stage 7 Historical Internal Test](#stage-7-historical-internal-test)
   - [Seed-by-Seed Performance Metrics](#seed-by-seed-performance-metrics)
   - [Benchmark Comparison Against Predeclared Baselines](#benchmark-comparison-against-predeclared-baselines)
   - [Disease-Stage Class Breakdown](#disease-stage-class-breakdown)
@@ -38,21 +38,21 @@ The platform implements an audited, leak-free 7-stage optimization protocol eval
 - [Prediction Confidence & Uncertainty Estimation](#prediction-confidence--uncertainty-estimation)
 - [Repository Structure](#repository-structure)
 - [Quickstart & Reproduction Guide](#quickstart--reproduction-guide)
-- [Scientific Rigor & Ethical Disclosures (CLAIM 2024)](#scientific-rigor--ethical-disclosures-claim-2024)
+- [Evidence and Intended Use](#evidence-and-intended-use)
 - [License](#license)
 
 ---
 
 ## Executive Summary & Core Results
 
-On a strictly held-out test cohort of 960 axial scans (15% stratified split), the frozen selected pipeline (`raw_rot5`) demonstrates the following verified quantitative performance:
+On a **previously consulted internal test set** of 960 axial images (15% stratified split), the validation-selected `raw_rot5` pipeline has these recorded results:
 
 - **Peak Test Accuracy:** **97.50%** (936 out of 960 scans correctly classified; Seed 17).
 - **Mean Test Accuracy:** **96.56% ± 1.20%** across three independent random seeds (`17, 42, 2026`).
-- **Peak Macro-Averaged F1-Score:** **98.20%** (Mean: **96.58% ± 1.97%**), verifying that minority disease detection is maintained alongside majority-class accuracy.
-- **Moderate Dementia Sensitivity:** **100.0% Recall and 100.0% Precision** on peak runs (0 false negatives and 0 false alarms for severe dementia cases).
-- **Statistically Significant Improvement:** Verified via paired McNemar hypothesis testing with Edwards continuity correction against the baseline zero-augmentation control ($\chi^2 = 10.081$, $p = 0.001498$, Odds Ratio $= 2.44$).
-- **Uncertainty Calibration:** Mean prediction confidence is **97.58%** (median 99.81%) on correct diagnoses, dropping to **71.51%** (median 73.66%) on ambiguous scans.
+- **Peak Macro-Averaged F1-Score:** **98.20%** (Mean: **96.58% ± 1.97%**). The Moderate class has few examples, so its class-level estimates are uncertain.
+- **Moderate Dementia Sensitivity:** **100.0% recall and precision** in the reported peak run's small internal Moderate class; this is not a guarantee for new images.
+- **Paired internal comparison:** Against the raw no-augmentation control, seed 17 had 44 versus 18 discordant images ($\chi^2 = 10.081$, nominal $p = 0.001498$, matched odds ratio $= 2.44$). Subject clustering is unknown.
+- **Softmax scores:** Mean top-class softmax score is **97.58%** on correct predictions and **71.51%** on incorrect predictions in the reported test run. Probability calibration has not been established.
 
 ---
 
@@ -72,7 +72,7 @@ flowchart LR
         direction TB
         D{"Execution Mode"}
         D -->|"Training"| E["Random Rotation<br/>[-5 deg, +5 deg]"]
-        D -->|"Val / Test"| F["Deterministic<br/>Identity Transform"]
+        D -->|"Val / Test"| F["Deterministic<br/>No random augmentation"]
     end
 
     subgraph P3 ["3. ResNet-18 Backbone"]
@@ -104,10 +104,10 @@ flowchart LR
 
 ### Architectural Component Walkthrough:
 1. **Input Ingestion:** 8-bit raw grayscale axial slices ($128 \times 128$) are converted to 3-channel tensors, bilinearly rescaled to $224 \times 224$, and normalized using standard ImageNet channel statistics ($\mu = [0.485, 0.456, 0.406]$, $\sigma = [0.229, 0.224, 0.225]$).
-2. **Augmentation Policy:** Online random rotation bounded strictly within $[-5^\circ, +5^\circ]$ during training only. Validation and testing transforms are strictly deterministic identity transforms.
+2. **Augmentation policy:** Random rotation within five degrees during training only. Evaluation retains deterministic resizing and normalization.
 3. **Deep Feature Extractor:** ResNet-18 initialized with torchvision ImageNet weights. The network consists of an initial $7 \times 7$ convolution, max pooling, and four residual stages with skip connections producing 512-dimensional feature maps at `layer4`.
 4. **Classification Head:** Global Average Pooling (GAP) collapses the spatial dimensions of `layer4` into a 512-dimensional vector, followed by a linear classification layer mapping to 4 disease logits.
-5. **Loss Formulation:** Inverse-frequency class-weighted Cross-Entropy loss computed from training counts only, heavily penalizing errors on rare clinical stages.
+5. **Loss formulation:** Inverse-frequency cross-entropy weights are computed from training counts only, giving more weight to errors on rare dataset labels.
 6. **Interpretability Branch:** Gradient backpropagation from the target class logit to the final residual block (`layer4[-1]`), generating rectified class activation heatmaps overlaying ventricular and temporal regions.
 
 ---
@@ -127,12 +127,12 @@ Total Cohort (N = 6,400 Scans)
 
 The dataset exhibits a severe 50:1 class imbalance between Non Demented controls (50.0%) and Moderate Demented cases (1.0%). To prevent minority-class suppression, loss weights are calculated exclusively from training counts.
 
-| Class Identifier | Clinical Diagnosis Stage | Total Scans | Cohort Share | Train Split (70%) | Validation Split (15%) | Test Split (15%) | Training Weight ($w_c$) |
+| Class Identifier | Dataset label | Total images | Image share | Train Split (70%) | Validation Split (15%) | Test Split (15%) | Training Weight ($w_c$) |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **0** | **Mild Demented** | 896 | 14.00% | 627 | 134 | 135 | **1.7863** |
-| **1** | **Moderate Demented** *(Severe)* | 64 | 1.00% | 45 | 10 | 9 | **24.8889** |
-| **2** | **Non Demented** *(Control)* | 3,200 | 50.00% | 2,240 | 480 | 480 | **0.5000** |
-| **3** | **Very Mild Demented** *(Early MCI)* | 2,240 | 35.00% | 1,568 | 336 | 336 | **0.7143** |
+| **1** | **Moderate Demented** | 64 | 1.00% | 45 | 10 | 9 | **24.8889** |
+| **2** | **Non Demented** | 3,200 | 50.00% | 2,240 | 480 | 480 | **0.5000** |
+| **3** | **Very Mild Demented** | 2,240 | 35.00% | 1,568 | 336 | 336 | **0.7143** |
 | **Total** | **All Categories** | **6,400** | **100.00%** | **4,480** | **960** | **960** | **Balanced Sum** |
 
 ---
@@ -192,37 +192,39 @@ $$L_{\text{Grad-CAM}}^c = \text{ReLU}\left( \sum_k \alpha_k^c A^k \right)$$
 
 ## The 7-Stage Scientific Optimization Arc
 
-Every design decision was established through a seven-stage empirical progression. At each step, hypotheses were pre-registered and evaluated across three fixed seeds (`17, 42, 2026`) on validation metrics without accessing the test cohort.
+The historical work used a seven-stage empirical progression with three fixed seeds (`17, 42, 2026`). Stages 2–6 used validation for selection; Stage 7 consulted the internal test set. Further choices in this continuation used validation only.
 
 | Stage | Milestone Objective | Experimental Arms Tested | Key Findings & Quantitative Decision |
 | :---: | :--- | :--- | :--- |
-| **1** | **Data Audit & Path Repair** | File integrity check; manifest path validation; structural deduplication. | Verified 6,400 scans (0 corrupted). Repaired legacy hardcoded paths. Discovered **543 cross-split perceptual near-duplicate clusters** (leakage risk). |
+| **1** | **Data Audit & Path Repair** | File integrity check; manifest path validation; coarse hash grouping. | Verified 6,400 images (0 corrupted) and repaired paths. Found **543 cross-split groups with matching coarse dHash values**; duplicates and subject overlap were not verified. |
 | **2** | **Baseline Reproducibility** | `raw_no_aug` vs. `raw_rot10_legacy` across seeds 17, 42, 2026. | `raw_no_aug` established **95.49% ± 0.75%** Val Acc. Legacy $\pm 10^\circ$ rotation exhibited $3\times$ higher variance (±2.26%) and missed Moderate scans. |
-| **3** | **Preprocessing Ablation** | Raw Grayscale, Global HE, CLAHE (clip 1.5, 2.0, 2.5; tile $8\times 8$). | Global HE severely degraded performance (95.21% ± 1.57%) by amplifying scanner noise. **CLAHE 1.5 won** on raw data (**95.66% Acc, 96.41% F1**). |
-| **4** | **Augmentation Ablation** | Rotation ($\pm 5^\circ, \pm 10^\circ$), Affine scaling/translation on Raw and CLAHE. | Discovered **Over-Augmentation Penalty**: large rotations and affine shear distorted ventricular symmetry. **Mild rotation ($\pm 5^\circ$) was the sweet spot** (**96.91% Acc, 97.66% F1**). |
-| **5** | **Imbalance Mitigation** | Unweighted Cross-Entropy, Inverse-Frequency Weights, Balanced Sampler. | Unweighted loss dropped Moderate recall to **80.0%** (severe clinical risk). **Class weights won**, guaranteeing **100% Moderate recall** with minimal variance (±0.52%). |
-| **6** | **Pipeline Optimization** | Leaderboard of top candidate configurations on Validation ($N=960$). | **`raw_rot5` won Rank 1** across Macro-F1 (97.66%) and Accuracy (96.91%), outperforming CLAHE by preserving natural cortical intensity gradients. Pipeline frozen. |
-| **7** | **Final Test Holdout Evaluation** | Evaluation of frozen `raw_rot5` vs. baselines on 960 holdout scans. | Achieved **97.50% peak accuracy** (936/960) and **96.56% ± 1.20% mean accuracy** with statistically significant gains ($p = 0.0015$). |
+| **3** | **Preprocessing Ablation** | Raw grayscale, global HE, CLAHE (clip 1.5, 2.0, 2.5; tile $8\times 8$). | Without augmentation, HE averaged 95.21% accuracy, raw 95.49%, CLAHE 1.5 95.66% (96.41% macro-F1). These results describe these JPEGs. |
+| **4** | **Augmentation Ablation** | Rotation and affine transforms on raw and CLAHE inputs. | Raw with training rotation within five degrees averaged 96.91% validation accuracy and 97.66% macro-F1. No anatomical endpoint was measured. |
+| **5** | **Historical imbalance comparison** | Unweighted Cross-Entropy, Inverse-Frequency Weights, Balanced Sampler on CLAHE + rotation. | The later continuation repeated this comparison on the actual raw + ±5° candidate and kept class weights based on validation consistency. |
+| **6** | **Pipeline Optimization** | Leaderboard of top candidate configurations on Validation ($N=960). | **`raw_rot5` ranked first** by mean validation Macro-F1 (97.66%) and Accuracy (96.91%). |
+| **7** | **Internal Test Evaluation** | Evaluation of frozen `raw_rot5` vs. baselines on 960 internal test images. | Recorded **97.50% peak accuracy** (936/960) and **96.56% ± 1.20% mean accuracy**. This set has been consulted and is not an untouched final test. |
+
+The CLAHE 2.0 and 2.5 settings produced identical pixel arrays on all 5,440 train and validation images in a continuation recheck. They are two recorded settings but only one distinct input treatment on these images. No test images were used in that check.
 
 ---
 
 ## Training Methodology & Optimization Protocol
 
-To guarantee mathematical replicability, all training routines follow strict deterministic execution standards:
+The recorded settings support reruns; bit-identical results across hardware and software versions are not established.
 
 ### Hyperparameter Configuration
 
 | Hyperparameter Parameter | Technical Value | Engineering Rationale |
 | :--- | :--- | :--- |
-| **Base Architecture** | ResNet-18 (Torchvision Weights) | High sample efficiency; prevents overfitting on small medical cohorts. |
+| **Base Architecture** | ResNet-18 (Torchvision Weights) | ImageNet initialization and a four-class head. |
 | **Optimizer** | Adam ($\beta_1=0.9, \beta_2=0.999$) | Rapid convergence on transfer learning representations. |
-| **Initial Learning Rate** | $\eta = 1 \times 10^{-4}$ | Prevents catastrophic forgetting of ImageNet pretrained low-level filters. |
-| **Mini-Batch Size** | 16 samples | Optimal gradient stochasticity for 4,480 training scans. |
-| **Maximum Epochs** | 8 epochs | Empirical convergence achieved by epoch 4–6; prevents late-epoch memorization. |
+| **Initial Learning Rate** | $\eta = 1 \times 10^{-4}$ | Fixed training setting. |
+| **Mini-Batch Size** | 16 samples | Training images per batch. |
+| **Maximum Epochs** | 8 epochs | Training budget per run. |
 | **Early Stopping** | Patience $= 5$ epochs | Monitored on Validation Macro-Averaged F1-Score. |
 | **Checkpoint Policy** | Best Validation Macro-F1 | Selects checkpoint optimizing minority-class sensitivity over raw accuracy. |
 | **Loss Weighting** | Inverse-frequency $w_c$ | $w = [1.7863, 24.8889, 0.5000, 0.7143]$ derived exclusively from training set. |
-| **CuDNN Execution** | `deterministic = True`, `benchmark = False` | Guarantees identical floating-point convolution operations across runs. |
+| **CuDNN Execution** | `deterministic = True`, `benchmark = False` | Requests deterministic kernels in the recorded environment. |
 | **DataLoader Seeds** | `torch.Generator().manual_seed(seed)` | Seed worker function guarantees deterministic batch sample ordering. |
 
 ### Training Dynamics & Loss Convergence
@@ -232,29 +234,27 @@ The figure below illustrates the training and validation trajectory across the b
 ![Training Curves Comparison](results/comparison/training_curves_comparison.png)
 
 - **Rapid Initial Convergence:** Weighted cross-entropy drives training loss from $>1.10$ down to $<0.15$ within the first 3 epochs.
-- **Validation Stability:** Validation accuracy plateaus smoothly above 96%, with minimal divergence from training loss, verifying absence of severe overparameterization.
+- **Interpretation:** Training curves describe the runs shown. They do not measure performance on new patients.
 
 ---
 
 ## Preprocessing & Augmentation Engineering
 
-Brain MRI scans differ fundamentally from natural photographic images: anatomical structures are geometrically organized, spatial symmetry is biologically meaningful, and pixel intensities correlate directly with tissue densities.
+These experiments changed the pixel values or orientation of exported JPEGs, not the underlying MRI acquisition.
 
 ### 1. Contrast Preprocessing Analysis
-- **Raw Grayscale (Original):** Retains the raw dynamic range and native tissue contrast between cerebrospinal fluid (CSF), gray matter (GM), and white matter (WM).
-- **Global Histogram Equalization (HE):** Computes a global cumulative distribution function (CDF) across the entire image. Because background air occupies >50% of the field of view in axial brain MRI, global HE maps background noise into mid-gray levels, producing severe background artifacts and washed-out cortical margins.
-- **Contrast Limited Adaptive Histogram Equalization (CLAHE):** Divides the image into contextual tiles ($8 \times 8$) and applies contrast limiting (clip limits $1.5, 2.0, 2.5$) before bilinear interpolation. This prevents background noise amplification and sharpens sulcal boundaries.
+- **Raw grayscale:** Uses decoded JPEG intensities without histogram equalization.
+- **Global HE:** Remaps grayscale intensities using the whole-image histogram.
+- **CLAHE:** Applies contrast-limited local equalization on an eight-by-eight tile grid. No tissue segmentation or scanner-noise measurements were made.
 
 ### 2. Augmentation & The Over-Augmentation Penalty
-Online data augmentation was investigated to establish the boundary between beneficial regularization and anatomical distortion:
-- **Mild Rotation ($\pm 5^\circ$):** Matches natural head coil tilt during clinical patient positioning. Provides robust translational and rotational invariance while maintaining the bilateral aspect ratio of the lateral ventricles.
-- **Aggressive Rotation ($\pm 10^\circ$) & Affine Shear:** Induces severe artificial tilts that distort ventricular symmetry and mimic pathological shifts, degrading validation accuracy and increasing variance across random seeds.
+Training-only rotations and affine transforms were compared by validation scores across three seeds. The selected recipe used five-degree rotation. The experiments did not test a biological explanation for differences between recipes.
 
 ---
 
 ## BrainScope-XAI: Preprocessing, Augmentation & Explainability Views
 
-This section provides visual verification of how BrainScope-XAI processes input data across contrast enhancement filters, online augmentations, and Layer-4 Grad-CAM explainability across the four clinical stages.
+These panels illustrate contrast filters, training augmentation and exploratory Grad-CAM for the four dataset labels.
 
 ### 1. Preprocessing Views: Comparative Filter Analysis
 
@@ -263,9 +263,7 @@ In Stage 3, we evaluated Global Histogram Equalization (HE) and Contrast Limited
 ![Preprocessing Comparison Panel](results/experiments/preprocessing_panels/preprocessing_comparison_panel.png)
 
 #### Filter Characteristics:
-- **Raw Grayscale:** Natural anatomical intensity gradients preserved; clean zero-intensity background.
-- **Global HE:** Over-amplified background noise; loss of soft-tissue discrimination between ventricles and white matter.
-- **CLAHE (clipLimit=1.5, tileGridSize=8x8):** Enhanced cortical edge definition without background saturation.
+- **Left-to-right comparisons:** The panel illustrates how the filters change image contrast; it does not establish improved tissue discrimination or diagnostic quality.
 
 ---
 
@@ -276,38 +274,38 @@ In Stage 4, training-only transforms were benchmarked to identify the optimal re
 ![Augmentation Examples Panel](results/experiments/augmentation_panels/augmentation_examples_panel.png)
 
 #### Augmentation Insights:
-- **$\pm 5^\circ$ Rotation:** Anatomically valid head coil variance; preserves ventricular geometry.
-- **$\pm 10^\circ$ Rotation & Affine Shear:** Induces structural deformation that leads to false negatives on Moderate Demented scans.
+- The examples illustrate training transforms. The measured outcome was image-label agreement, not anatomical validity or the cause of an individual error.
 
 ---
 
 ### 3. Grad-CAM Views Across Disease Stages
 
-Layer-4 Grad-CAM extracts spatial heatmaps from `model.layer4[-1]`, overlaying warm activation zones on the brain structures responsible for the classification.
+Layer-4 Grad-CAM uses `model.layer4[-1]` to show exploratory attribution for a model score. These examples have no expert localization reference; neither bright nor dark regions establish an anatomical finding.
 
-| Clinical Stage | Input MRI & Grad-CAM Overlay | Primary Anatomical Focus Zone | Clinical Correlation |
-| :--- | :---: | :--- | :--- |
-| **Moderate Demented** | ![Moderate Grad-CAM](results/gradcam/Moderate/Moderate_1.png) | Lateral Ventricles & Cortical Sulci | Severe expansion of lateral ventricles and generalized cerebral volume loss. |
-| **Mild Demented** | ![Mild Grad-CAM](results/gradcam/Mild/Mild_1.png) | Medial Temporal Lobe & Hippocampus | Bilateral hippocampal atrophy and widening of the Sylvian fissure. |
-| **Very Mild Demented** | ![Very Mild Grad-CAM](results/gradcam/Very%20Mild/Very%20Mild_1.png) | Periventricular & Temporal Margins | Subtle early ventricular blunting and early entorhinal cortical thinning. |
-| **Non Demented** | ![Non Demented Grad-CAM](results/gradcam/Non%20Demented/Non%20Demented_1.png) | Normal Cortical Margins | Symmetric baseline cortex; absent ventricular enlargement. |
+| Dataset label | Archived input and overlay |
+| :--- | :---: |
+| **Moderate Demented** | ![Moderate Grad-CAM](results/gradcam/Moderate/Moderate_1.png) |
+| **Mild Demented** | ![Mild Grad-CAM](results/gradcam/Mild/Mild_1.png) |
+| **Very Mild Demented** | ![Very Mild Grad-CAM](results/gradcam/Very%20Mild/Very%20Mild_1.png) |
+| **Non Demented** | ![Non Demented Grad-CAM](results/gradcam/Non%20Demented/Non%20Demented_1.png) |
 
 ---
 
 ### 4. Multi-Model Saliency Comparison
 
-Comparing Grad-CAM activations across Baseline, Global HE, and CLAHE models reveals that baseline and CLAHE maintain precise anatomical focus, whereas HE diffuses activations into background noise:
+The following historical Grad-CAM panel compares older baseline, HE, and CLAHE checkpoints. Its visual patterns are exploratory and do not verify that any model focuses on clinically meaningful anatomy:
 
 ![Multi-Model Grad-CAM Comparison](results/gradcam/comparison/Moderate/sample_1_comparison.png)
 
 ---
 
-### 5. Clinical Decision-Support & Web Application Architecture
+### 5. Research Web Application
 
-BrainScope-XAI provides an interactive clinical decision-support interface featuring:
-- **Multi-Model Consensus Engine:** Concurrently queries `resnet18_frozen_winner.pth`, `resnet18_clahe.pth`, and `resnet18_baseline.pth`. Concordant predictions increase diagnostic confidence; discordant cases automatically trigger clinical review.
-- **Dynamic Grad-CAM Rendering:** Computes real-time saliency maps on user-uploaded axial DICOM or JPEG scans, generating interactive opacity-controlled overlays.
-- **Automated Clinical PDF Report Generator:** Compiles diagnostic stage predictions, class confidence distributions, Grad-CAM heatmaps, and formal RSNA CLAIM 2024 compliance disclaimers into exportable clinical documentation.
+BrainScope-XAI provides a research image-classification interface featuring:
+- **Run locally:** From this checkout use `python run_app.py`. Set `BRAINX_PORT` to choose another free localhost port. JPEG and PNG uploads are limited to 10 MiB and 16 megapixels. New reports go into per-run folders under `results/app_runs` (override with `BRAINX_RUNS_DIR` for verification).
+- **Current app:** The validation-selected, class-weighted raw + ±5° seed 17 checkpoint supplies the primary result and PDF. The archived HE and CLAHE ResNet-18 checkpoints also score the same scan with their own filtered inputs and Grad-CAM overlays. These are live reference results, not an ensemble. The older raw baseline remains archived. See the [validation selection report](results/continuation/raw_rot5_imbalance/validation_selection_report.md).
+- **Dynamic Grad-CAM Rendering:** Computes exploratory saliency maps on user-uploaded JPEG or PNG images and provides opacity-controlled overlays.
+- **Research PDF report:** Exports the selected model's image-level prediction, uncalibrated softmax scores, and exploratory Grad-CAM map with the limits of the evidence stated.
 
 ---
 
@@ -317,19 +315,18 @@ The official validation leaderboard synthesized from all candidate combinations 
 
 | Rank | Model Pipeline | Preprocessing | Augmentation Policy | Val Macro-F1 (Mean ± Std) | Val Accuracy (Mean ± Std) | Status |
 | :---: | :--- | :--- | :--- | :---: | :---: | :---: |
-| **1** | **`raw_rot5`** | **Raw Grayscale** | **RandomRotation($\pm 5^\circ$)** | **97.66% ± 0.44%** | **96.91% ± 0.52%** | **Frozen Winner** |
-| 2 | `clahe15_rot5` | CLAHE 1.5, $8\times 8$ | RandomRotation($\pm 5^\circ$) | 97.10% ± 0.61% | 96.42% ± 0.70% | Benchmark |
-| 3 | `raw_rot10` | Raw Grayscale | RandomRotation($\pm 10^\circ$) | 96.55% ± 1.85% | 96.15% ± 2.26% | High Variance |
-| 4 | `raw_no_aug` | Raw Grayscale | None (Baseline) | 95.89% ± 0.82% | 95.49% ± 0.75% | Control |
-| 5 | `he_rot5` | Global HE | RandomRotation($\pm 5^\circ$) | 95.12% ± 1.40% | 94.88% ± 1.25% | Degraded |
+| **1** | **`raw_rot5`** | **Raw Grayscale** | **RandomRotation($\pm 5^\circ$)** | **97.66% ± 0.87%** | **96.91% ± 1.11%** | **Validation leader** |
+| 2 | `clahe15_rot5` | CLAHE 1.5, $8\times 8$ | RandomRotation($\pm 5^\circ$) | 96.90% ± 0.52% | 95.69% ± 0.73% | Comparator |
+| 3 | `raw_rot10` | Raw Grayscale | RandomRotation($\pm 10^\circ$) | 96.28% ± 2.24% | 96.15% ± 2.26% | High variance |
+| 4 | `raw_no_aug` | Raw Grayscale | None | 96.21% ± 0.47% | 95.49% ± 0.75% | Control |
 
 ![Stage 6 Validation Leaderboard Panel](results/experiments/stage6_validation_leaderboard_panel.png)
 
 ---
 
-## Stage 7 Final Test Cohort Evaluation
+## Stage 7 Historical Internal Test
 
-The frozen winning pipeline (`raw_rot5`) and predeclared baselines were evaluated on the 960 unblinded test scans under deterministic inference (zero test augmentation).
+The frozen `raw_rot5` and comparison pipelines were evaluated historically on the same 960 previously consulted internal test images, with no random test augmentation.
 
 ### Seed-by-Seed Performance Metrics (`raw_rot5`)
 
@@ -371,9 +368,9 @@ Actual Non Dem         3      0    466       11        480        97.1%
 Actual Very Mild       0      0      8      328        336        97.6%
 ```
 
-- **Diagonal Accuracy:** 936 correct diagnoses on the primary diagonal; 24 total errors out of 960 scans.
-- **Borderline Error Clustering:** 19 of the 24 errors (79.2%) occurred between Non Demented and Very Mild Demented, corresponding directly to the subtle clinical continuum between normal cognitive aging and early MCI.
-- **Zero Critical False Negatives:** No Moderate Demented scan was misclassified as healthy (Non Demented), ensuring severe clinical safety.
+- **Diagonal accuracy:** 936 image labels matched; 24 did not.
+- **Error distribution:** 19 of the 24 errors (79.2%) were between Non Demented and Very Mild Demented. Their clinical cause is unknown.
+- **Moderate recall:** 9/9 in this run; seed 2026 recorded 8/9 on the same nine images. These are not estimates from independent patients.
 
 ![Comparative Confusion Matrices](results/comparison/all_confusion_matrices.png)
 
@@ -385,7 +382,7 @@ Actual Very Mild       0      0      8      328        336        97.6%
 
 ## Paired Statistical Significance (McNemar's Test)
 
-To prove that accuracy gains over baselines were statistically meaningful and not random variations, paired McNemar's tests were conducted on the exact same 960 test instances.
+The table reproduces nominal paired image-level tests on the same 960 internal images. Verdicts use unadjusted thresholds; unknown patient clustering and multiple comparisons limit interpretation. Wilson and bootstrap intervals likewise do not establish precision on new patients or sites.
 
 | Paired Model Comparison | Evaluation Seed | Contingency Matrix ($n_{00}, b, c, n_{11}$) | McNemar $\chi^2$ | $p$-value | Odds Ratio (95% CI) | Net Accuracy Gain (95% CI) | Statistical Verdict |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -399,14 +396,14 @@ To prove that accuracy gains over baselines were statistically meaningful and no
 
 ## Prediction Confidence & Uncertainty Estimation
 
-Evaluating softmax output probabilities reveals clean separation between correct and incorrect predictions, indicating meaningful uncertainty calibration.
+The following descriptive softmax scores come from the previously consulted internal test set. They do not establish calibration or a reliable probability of correctness.
 
-| Prediction Outcome | Sample Count | Mean Confidence | Median Confidence | Standard Deviation | Diagnostic Implication |
+| Prediction Outcome | Sample Count | Mean Top-Class Softmax | Median Top-Class Softmax | Standard Deviation | Interpretation |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **Correct Diagnosis** | 936 scans | **97.58%** | **99.81%** | ±7.42% | Highly confident and decisive on typical anatomy. |
-| **Incorrect Diagnosis** | 24 scans | **71.51%** | **73.66%** | ±14.83% | Marked confidence drop on borderline/ambiguous scans. |
+| **Correct classification** | 936 images | **97.58%** | **99.81%** | ±7.42% | Descriptive score for this internal sample. |
+| **Incorrect classification** | 24 images | **71.51%** | **73.66%** | ±14.83% | Errors can still receive high softmax scores. |
 
-**Clinical Utility:** A triage threshold set at 80% confidence allows the system to autonomously verify 93.8% of scans while flagging ambiguous borderline scans for radiologist review.
+No clinical triage threshold has been validated. Calibration and threshold assessment must use validation data and should be reported separately from accuracy.
 
 ---
 
@@ -416,7 +413,7 @@ Evaluating softmax output probabilities reveals clean separation between correct
 BRAINSCOPE-XAI/
 ├── checkpoints/
 │   ├── resnet18_frozen_winner.pth      # Top frozen model weights (Seed 17, 97.50% Acc)
-│   ├── resnet18_baseline.pth           # Baseline unaugmented weights
+│   ├── resnet18_baseline.pth           # Archived older raw baseline, not the selected checkpoint
 │   ├── resnet18_clahe.pth              # CLAHE benchmark weights
 │   └── resnet18_he.pth                 # Histogram Equalization benchmark weights
 ├── Dataset/
@@ -426,7 +423,7 @@ BRAINSCOPE-XAI/
 │   ├── Very_Mild_Demented/             # 2,240 axial images
 │   └── splits/
 │       └── splits.csv                  # Audited 70/15/15 stratified manifest (SHA-256 verified)
-├── implementation_prompts/             # Formal pre-registered stage prompt specifications
+├── implementation_prompts/             # Historical stage specifications
 │   ├── 00_START_HERE.md
 │   ├── 01_data_and_split_audit.md
 │   ├── 02_reproducible_training_baseline.md
@@ -436,7 +433,7 @@ BRAINSCOPE-XAI/
 │   ├── 06_validation_led_pipeline_optimization.md
 │   └── 07_final_accuracy_evaluation.md
 ├── results/
-│   ├── audit/                          # Stage 1 audit report & duplicate cluster JSON
+│   ├── audit/                          # Stage 1 audit and coarse hash groups
 │   ├── experiments/                    # Stages 2-6 manifests, training histories & summaries
 │   │   ├── experiment_ledger.csv       # Master 48-run immutable experiment ledger
 │   │   ├── validation_leaderboard.csv  # Stage 6 official validation leaderboard
@@ -510,7 +507,7 @@ python -m src.training.stage5_imbalance
 # 5. Compile Validation Leaderboard (Stage 6)
 python -m src.training.stage6_optimization
 
-# 6. Execute Final Test Set Evaluation (Stage 7)
+# Historical Stage 7 command; use archived results, not a rerun, for Phase 2.1
 python -m src.evaluation.stage7_final_test_evaluation
 ```
 
@@ -531,18 +528,18 @@ python show_results.py
 # Or manual launch via Python:
 python run_app.py
 ```
-Open your browser to `http://127.0.0.1:8000` to interact with the multi-model consensus engine, Grad-CAM overlays, and automated clinical PDF report generator.
+Open your browser to `http://127.0.0.1:8000` to run the validation-selected model, view its exploratory Grad-CAM overlay, and export a research PDF report.
 
 ---
 
-## Scientific Rigor & Ethical Disclosures (CLAIM 2024)
+## Evidence and Intended Use
 
-In compliance with the **RSNA/CAR Artificial Intelligence in Medical Imaging (CLAIM 2024)** checklist:
+These disclosures describe evidence limits, not checklist certification or regulatory clearance.
 
-1. **Pre-Consulted Holdout Status:** The 960 test scans originate from the public Kaggle Alzheimer's MRI dataset. Because earlier literature and preliminary exploratory work inspected these partitions, this cohort is formally reported as a **previously consulted internal holdout**, not a prospective external validation trial.
-2. **Slice-Leakage Risk:** As proven in our Stage 1 audit, 2D slicing of volumetric patient scans without explicit patient identifiers induces **543 cross-split perceptual duplicate groups** (*Yagis et al., Nature Sci Rep 2021*). While slice-level accuracy is 97.50%, image-level accuracy does not establish patient-level clinical efficacy without volumetric patient-level de-identification.
-3. **Statistical Resolution Limits:** With $N = 960$ test scans, a single classification decision changes accuracy by $\frac{1}{960} \approx 0.00104$ (0.104%). Claims of 99.99% accuracy are mathematically unresolvable on cohorts of this size and reflect split leakage.
-4. **Intended Use:** BrainScope-XAI is an investigational academic research system designed for computer vision benchmarking and anatomical saliency research. It is **not** an FDA-cleared diagnostic medical device and must not be used as the sole basis for clinical diagnosis.
+1. **Previously consulted internal test set:** Earlier project experiments already evaluated these 960 images. They cannot become an untouched external evaluation cohort.
+2. **Unknown Subject Overlap:** The audit found 543 cross-split groups sharing a coarse dHash value. These are unverified image-match candidates, not proven duplicates. Without subject IDs, subject overlap is unknown. Image-level accuracy does not establish performance on new people.
+3. **Resolution:** One image changes accuracy by about 0.104 percentage points. This granularity is not evidence for or against leakage.
+4. **Intended use:** Image classification and exploratory attribution research only. Not for clinical diagnosis, triage or sign-off.
 
 ---
 

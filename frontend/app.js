@@ -7,7 +7,9 @@
 let currentFile = null;
 let currentSamplePath = null;
 let currentAnalysisResult = null;
-let activeGradcamMode = "overlay"; // 'overlay' | 'heatmap' | 'preprocessed' | 'quad'
+let inputVersion = 0;
+let viewVersion = 0;
+let activeGradcamMode = "overlay"; // 'overlay' | 'heatmap' | 'preprocessed'
 
 const CLASS_COLORS = {
   "Mild Demented": "badge-mild",
@@ -17,9 +19,9 @@ const CLASS_COLORS = {
 };
 
 const BREADCRUMB_MAP = {
-  "tab-analysis": "Live MRI Analysis & Consensus",
-  "tab-gradcam": "Grad-CAM Saliency Tri-View Studio",
-  "tab-benchmarks": "Phase 1 Quantitative Benchmarks",
+  "tab-analysis": "Live MRI Analysis",
+  "tab-gradcam": "Grad-CAM comparison",
+  "tab-benchmarks": "Historical Internal Benchmarks",
   "tab-roadmap": "Literature Review & Phase 2 Roadmap"
 };
 
@@ -33,6 +35,15 @@ document.addEventListener("DOMContentLoaded", () => {
   setupDropZone();
   setupAnalyzeAction();
   setupGradcamModeToggle();
+  document.getElementById('cam-opacity').addEventListener('input', () => updateGradcamImages(currentAnalysisResult));
+  document.getElementById('image-modal').addEventListener('close', event => { event.target.style.display = 'none'; });
+  document.querySelectorAll('.panel-img').forEach(image => {
+    image.tabIndex = 0;
+    image.setAttribute('role', 'button');
+    image.addEventListener('keydown', event => {
+      if (['Enter', ' '].includes(event.key)) { event.preventDefault(); image.click(); }
+    });
+  });
   fetchSampleCohort();
   checkSystemHealth();
 });
@@ -83,6 +94,7 @@ function switchTab(tabId) {
   });
 
   // Update breadcrumb
+  document.querySelector('.workspace-content').scrollTo({top: 0, behavior: 'instant'});
   const breadcrumb = document.getElementById("breadcrumb-title");
   if (breadcrumb && BREADCRUMB_MAP[tabId]) {
     breadcrumb.textContent = BREADCRUMB_MAP[tabId];
@@ -103,20 +115,26 @@ function switchTab(tabId) {
 async function checkSystemHealth() {
   try {
     const res = await fetch("/api/health");
-    if (res.ok) {
+    if (!res.ok) throw new Error(`Health HTTP ${res.status}`);
+    {
       const data = await res.json();
+      if (!data.engine_ready || data.models_loaded.join() !== 'selected') throw new Error('Selected checkpoint unavailable');
+      document.getElementById('sb-engine-status').textContent = 'Selected ResNet-18';
       const topStatus = document.getElementById("top-status-text");
       const sbDev = document.getElementById("sb-device-status");
       const devName = data.device.toUpperCase();
 
       if (topStatus) {
-        topStatus.textContent = `${devName} • 3 Checkpoints Mounted`;
+        topStatus.textContent = `${devName} • 1 primary + ${data.reference_models_loaded?.length ?? 0} references`;
       }
       if (sbDev) {
         sbDev.textContent = `${devName} Active`;
       }
     }
   } catch (err) {
+    document.getElementById('top-status-text').textContent = 'Selected model unavailable';
+    document.getElementById('sb-device-status').textContent = 'Unavailable';
+    document.getElementById('sb-engine-status').textContent = 'Unavailable';
     console.warn("[System Health] Offline or uninitialized:", err);
   }
 }
@@ -160,9 +178,11 @@ function setupDropZone() {
 }
 
 function handleSelectedFile(file) {
+  clearIngestedScan();
+  if (file.size > 10 * 1024 * 1024) { alert('Image exceeds the 10 MiB upload limit.'); return; }
   const validTypes = ["image/jpeg", "image/png", "image/jpg"];
   if (!validTypes.includes(file.type)) {
-    alert("Invalid format: Please provide a valid axial brain MRI scan in PNG or JPEG format.");
+    alert("Unsupported format: choose a PNG or JPEG image.");
     return;
   }
 
@@ -173,8 +193,22 @@ function handleSelectedFile(file) {
   document.querySelectorAll(".sample-chip").forEach(c => c.classList.remove("active"));
 
   const reader = new FileReader();
-  reader.onload = (e) => {
+  reader.onload = async (e) => {
+    if (currentFile !== file) return;
     const imgData = e.target.result;
+    const image = new Image();
+    image.src = imgData;
+    try {
+      await image.decode();
+      if (image.naturalWidth * image.naturalHeight > 16000000) throw new Error('Image exceeds the 16 megapixel limit.');
+    } catch (error) {
+      if (currentFile === file) {
+        clearIngestedScan();
+        alert(error.name === 'EncodingError' ? 'Cannot decode image: empty or corrupted file.' : error.message);
+      }
+      return;
+    }
+    if (currentFile !== file) return;
     displayScanPreview(imgData, file.name, `${(file.size / 1024).toFixed(1)} KB`);
   };
   reader.readAsDataURL(file);
@@ -193,10 +227,17 @@ function displayScanPreview(src, filename, metaStr) {
 }
 
 function clearIngestedScan() {
+  document.querySelector('#gradcam-empty-state h3').textContent = 'No live MRI scan analyzed yet';
+  inputVersion++;
+  currentAnalysisResult = null;
+  document.getElementById('results-container').style.display = 'none';
+  document.getElementById('processing-strip').style.display = 'none';
+  document.getElementById('gradcam-empty-state').style.display = '';
+  document.getElementById('gradcam-studio-grid').style.display = 'none';
   currentFile = null;
   currentSamplePath = null;
   document.getElementById("file-input").value = "";
-  document.getElementById("preview-image").src = "";
+  document.getElementById("preview-image").removeAttribute('src');
   document.getElementById("drop-zone-idle").style.display = "flex";
   document.getElementById("drop-zone-preview").style.display = "none";
   document.getElementById("btn-analyze").disabled = true;
@@ -232,6 +273,7 @@ async function fetchSampleCohort() {
       chip.innerHTML = `<i data-lucide="scan"></i><span>${label}</span>`;
 
       chip.addEventListener("click", () => {
+        clearIngestedScan();
         document.querySelectorAll(".sample-chip").forEach(c => c.classList.remove("active"));
         chip.classList.add("active");
 
@@ -239,7 +281,7 @@ async function fetchSampleCohort() {
         currentFile = null;
 
         const thumbSrc = s.thumbnail_b64 || "";
-        displayScanPreview(thumbSrc, `${s.filename} [${s.class_name}]`, "Standard Test Cohort");
+        displayScanPreview(thumbSrc, `${s.filename} [${s.class_name}]`, "Validation Image");
       });
 
       container.appendChild(chip);
@@ -258,20 +300,24 @@ function setupAnalyzeAction() {
   const btn = document.getElementById("btn-analyze");
   btn.addEventListener("click", async () => {
     if (!currentFile && !currentSamplePath) return;
+    const version = inputVersion;
 
     const processing = document.getElementById("processing-strip");
     const results = document.getElementById("results-container");
     const statusText = document.getElementById("processing-status-detail");
 
     processing.style.display = "flex";
+    document.getElementById('gradcam-studio-grid').style.display = 'none';
+    document.getElementById('gradcam-empty-state').style.display = '';
+    document.querySelector('#gradcam-empty-state h3').textContent = 'Computing primary and reference maps…';
     results.style.display = "none";
     btn.disabled = true;
 
     // Simulated progress indicators
     const steps = [
       "Ingesting & standardizing 224x224 axial MRI slice...",
-      "Synthesizing Raw, HE, and CLAHE preprocessed modalities...",
-      "Executing feedforward inference on 3 ResNet-18 architectures...",
+      "Applying the selected raw grayscale input pipeline...",
+      "Running the validation-selected ResNet-18 checkpoint...",
       "Backpropagating gradients to layer4[-1] for Grad-CAM heatmaps..."
     ];
     let stepIdx = 0;
@@ -304,24 +350,30 @@ function setupAnalyzeAction() {
       }
 
       const data = await res.json();
+      if (version !== inputVersion) return;
       currentAnalysisResult = data;
       renderAnalysisOutput(data);
     } catch (e) {
       clearInterval(interval);
-      alert(`Pipeline execution error: ${e.message}`);
+      if (version === inputVersion) {
+        document.querySelector('#gradcam-empty-state h3').textContent = 'Analysis failed. Return to Live Analysis to retry.';
+        alert(`Analysis failed: ${e.message}`);
+      }
     } finally {
-      processing.style.display = "none";
-      btn.disabled = false;
+      if (version === inputVersion) {
+        processing.style.display = "none";
+        btn.disabled = false;
+      }
     }
   });
 }
 
-// 6. Render Full Output (Consensus, Probabilities, Grad-CAM)
+// 6. Render selected-model output and Grad-CAM
 function renderAnalysisOutput(data) {
   const resultsContainer = document.getElementById("results-container");
   resultsContainer.style.display = "block";
 
-  // A. Consensus Banner
+  // A. Selected-model result banner
   const agreement = data.agreement;
   const banner = document.getElementById("consensus-banner");
   const badge = document.getElementById("consensus-badge");
@@ -332,22 +384,11 @@ function renderAnalysisOutput(data) {
   title.textContent = agreement.status;
   summary.textContent = agreement.summary;
 
-  if (agreement.unanimous) {
-    banner.className = "consensus-banner consensus-success";
-    badge.textContent = "UNANIMOUS CONSENSUS (3/3)";
-    badge.style.color = "#047857";
-    icon.setAttribute("data-lucide", "check-circle-2");
-  } else if (agreement.level === "medium") {
-    banner.className = "consensus-banner consensus-warning";
-    badge.textContent = "MAJORITY AGREEMENT (2/3)";
-    badge.style.color = "#B45309";
-    icon.setAttribute("data-lucide", "alert-triangle");
-  } else {
-    banner.className = "consensus-banner consensus-danger";
-    badge.textContent = "DIVERGENT CLASSIFICATION";
-    badge.style.color = "#B91C1C";
-    icon.setAttribute("data-lucide", "alert-octagon");
-  }
+  banner.className = "consensus-banner";
+  badge.textContent = "SINGLE SELECTED MODEL";
+  badge.style.color = "#1d4ed8";
+  icon.setAttribute("data-lucide", "scan-line");
+  document.getElementById("consensus-icon-circle").style.color = "#2563eb";
 
   // Setup Patient PDF Download button
   const btnDownloadReport = document.getElementById("btn-download-run-report");
@@ -357,19 +398,25 @@ function renderAnalysisOutput(data) {
     };
   }
 
-  // B. Tri-Model Comparative Cards
+  // B. Selected model card
   const grid = document.getElementById("models-tri-grid");
   grid.innerHTML = "";
 
-  const modelKeys = ["baseline", "he", "clahe"];
+  const models = { ...data.models, ...data.reference_models };
+  const modelKeys = Object.keys(models);
   const classOrder = ["Mild Demented", "Moderate Demented", "Non Demented", "Very Mild Demented"];
 
   modelKeys.forEach(k => {
-    const m = data.models[k];
-    const isWinner = k === "clahe";
+    const m = models[k];
+    const isWinner = k === 'selected';
 
     const card = document.createElement("div");
     card.className = `model-stat-card ${isWinner ? 'winner' : ''}`;
+    if (m.error) {
+      card.textContent = `${m.name}: ${m.error}`;
+      grid.appendChild(card);
+      return;
+    }
 
     let badgeClass = CLASS_COLORS[m.predicted_class] || "badge-outline";
 
@@ -394,36 +441,51 @@ function renderAnalysisOutput(data) {
     card.innerHTML = `
       <div class="m-header">
         <h4>${m.name}</h4>
-        <span class="badge ${isWinner ? 'badge-success' : 'badge-outline'}">${m.preprocessing}</span>
+        <span class="badge ${isWinner ? 'badge-success' : 'badge-outline'}">${isWinner ? 'Primary' : 'Reference'}</span>
       </div>
       <div class="m-body">
         <div class="m-pred-highlight">
           <div>
-            <div style="font-size:0.68rem; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Model Diagnosis</div>
+            <div style="font-size:0.68rem; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Image-level model prediction</div>
             <span class="badge ${badgeClass}" style="margin-top:0.25rem;">${m.predicted_class}</span>
           </div>
-          <div class="m-pred-conf">${m.confidence_pct}%</div>
+          <div class="m-pred-conf">${m.confidence_pct}%<small style="display:block;font-size:0.58rem;">uncalibrated softmax</small></div>
         </div>
         <div class="prob-list">
           ${probListHtml}
         </div>
       </div>
       <div class="m-footer-stat">
-        <span>Benchmark Acc: <strong>${m.benchmark_acc}</strong></span>
-        <span>Macro-F1: <strong>${m.benchmark_macro_f1}</strong></span>
+        ${isWinner ? `<span>Val Acc: <strong>${m.benchmark_acc}</strong></span><span>Val Macro-F1: <strong>${m.benchmark_macro_f1}</strong></span>` : `<span>${m.preprocessing} · Archived checkpoint, live prediction</span>`}
       </div>
     `;
+
+    const previews = document.createElement('div');
+    previews.className = 'model-previews';
+    for (const [label, src] of [['Input', m.visualizations.preprocessed_b64], ['Grad-CAM overlay', m.visualizations.overlay_b64]]) {
+      const preview = document.createElement('button');
+      preview.type = 'button';
+      preview.title = `Inspect ${m.name}: ${label}`;
+      const image = new Image();
+      image.src = src;
+      image.alt = `${m.name}: ${label}`;
+      preview.append(image, label);
+      preview.onclick = () => openImageModal(src, `${m.name}: ${label}`, `${m.predicted_class} · ${m.confidence_pct}% uncalibrated softmax`);
+      previews.append(preview);
+    }
+    card.querySelector('.m-body').append(previews);
 
     grid.appendChild(card);
   });
 
-  // C. Tabular Comparison Matrix
+  // C. Selected model score matrix
   const tbody = document.getElementById("matrix-table-body");
   tbody.innerHTML = "";
 
   modelKeys.forEach(k => {
-    const m = data.models[k];
+    const m = models[k];
     const probs = m.probabilities;
+    if (!probs) return;
     const badgeClass = CLASS_COLORS[m.predicted_class] || "badge-outline";
 
     const tr = document.createElement("tr");
@@ -440,7 +502,7 @@ function renderAnalysisOutput(data) {
     tbody.appendChild(tr);
   });
 
-  // D. Populate Grad-CAM Tri-View Tab
+  // D. Populate Grad-CAM tab
   populateGradcamStudio(data);
 
   if (window.lucide) {
@@ -448,7 +510,9 @@ function renderAnalysisOutput(data) {
   }
 
   // Smooth scroll down to results
-  resultsContainer.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (document.getElementById('tab-analysis').classList.contains('active')) {
+    resultsContainer.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 }
 
 // 7. Grad-CAM Tri-View Studio Controller
@@ -473,66 +537,86 @@ function populateGradcamStudio(data) {
   if (emptyState) emptyState.style.display = "none";
   if (studioGrid) studioGrid.style.display = "grid";
 
-  // Fill in diagnosis badges
-  const models = data.models;
-
-  // Baseline
-  document.getElementById("xai-class-baseline").textContent = models.baseline.predicted_class;
-  document.getElementById("xai-conf-baseline").textContent = `${models.baseline.confidence_pct}%`;
-
-  // HE
-  document.getElementById("xai-class-he").textContent = models.he.predicted_class;
-  document.getElementById("xai-conf-he").textContent = `${models.he.confidence_pct}%`;
-
-  // CLAHE
-  document.getElementById("xai-class-clahe").textContent = models.clahe.predicted_class;
-  document.getElementById("xai-conf-clahe").textContent = `${models.clahe.confidence_pct}%`;
+  const selected = data.models.selected;
+  document.getElementById('cam-primary-input').src = selected.visualizations.preprocessed_b64;
+  const references = document.getElementById('cam-references');
+  references.replaceChildren();
+  for (const key of ['he', 'clahe']) {
+    const reference = data.reference_models[key];
+    const card = document.createElement('article');
+    card.className = 'gradcam-card';
+    card.innerHTML = `<header class="gradcam-card-header"><h4>Archived reference model: ${key.toUpperCase()}</h4></header>
+      <div class="cam-method">${reference.preprocessing}<code class="cam-ref-path">${reference.checkpoint}</code></div>`;
+    references.append(card);
+    if (reference.error) {
+      const error = document.createElement('p'); error.className = 'cam-method'; error.textContent = reference.error; card.append(error); continue;
+    }
+    const pair = document.createElement('div'); pair.className = 'cam-ref-pair';
+    const score = `${reference.confidence_pct}% uncalibrated softmax`;
+    for (const [label, src] of [['Filtered input', reference.visualizations.preprocessed_b64], ['Grad-CAM overlay', reference.visualizations.overlay_b64]]) {
+      const button = document.createElement('button'); button.className = 'cam-ref-image'; button.type = 'button';
+      const image = new Image(); image.src = src; image.alt = `${key.toUpperCase()} ${label}`;
+      button.title = `Enlarge ${image.alt}`; button.append(image, label);
+      button.onclick = () => openImageModal(src, image.alt, `${reference.predicted_class} · ${score}`);
+      pair.append(button);
+    }
+    card.append(pair);
+    const prediction = document.createElement('div'); prediction.className = 'xai-diagnosis-line';
+    prediction.innerHTML = `<strong class="diag-class">${reference.predicted_class}</strong><span class="diag-conf">${score}</span>`;
+    card.append(prediction);
+  }
+  document.getElementById("xai-class-baseline").textContent = selected.predicted_class;
+  document.getElementById("xai-conf-baseline").textContent = `${selected.confidence_pct}% uncalibrated softmax`;
 
   updateGradcamImages(data);
 }
 
-function updateGradcamImages(data) {
-  const models = data.models;
+async function updateGradcamImages(data) {
+  if (!data) return;
+  const version = ++viewVersion;
+  const opacity = document.getElementById('cam-opacity');
+  opacity.disabled = activeGradcamMode !== 'overlay';
+  document.getElementById('opacity-value').value = `${opacity.value}%`;
+  const selected = data.models.selected;
   const tagBaseline = document.getElementById("xai-tag-baseline");
-  const tagHE = document.getElementById("xai-tag-he");
-  const tagCLAHE = document.getElementById("xai-tag-clahe");
-
-  let imgBase, imgHE, imgCLAHE, tagLabel;
+  let imgBase, tagLabel;
 
   if (activeGradcamMode === "heatmap") {
     tagLabel = "Grad-CAM Heatmap (Jet)";
-    imgBase = models.baseline.visualizations.heatmap_b64;
-    imgHE = models.he.visualizations.heatmap_b64;
-    imgCLAHE = models.clahe.visualizations.heatmap_b64;
+    imgBase = selected.visualizations.heatmap_b64;
   } else if (activeGradcamMode === "preprocessed") {
-    tagLabel = "Filtered Slice";
-    imgBase = models.baseline.visualizations.preprocessed_b64;
-    imgHE = models.he.visualizations.preprocessed_b64;
-    imgCLAHE = models.clahe.visualizations.preprocessed_b64;
+    tagLabel = "Raw Grayscale Input";
+    imgBase = selected.visualizations.preprocessed_b64;
   } else {
-    // Default 'overlay' or 'quad'
-    tagLabel = "Overlay Blend (60/40)";
-    imgBase = models.baseline.visualizations.overlay_b64;
-    imgHE = models.he.visualizations.overlay_b64;
-    imgCLAHE = models.clahe.visualizations.overlay_b64;
+    // Default overlay
+    tagLabel = `Heatmap opacity: ${opacity.value}%`;
+    imgBase = selected.visualizations.overlay_b64;
+    if (opacity.value !== '40') {
+      const layers = [selected.visualizations.preprocessed_b64, selected.visualizations.heatmap_b64].map(src => {
+        const image = new Image(); image.src = src; return image;
+      });
+      await Promise.all(layers.map(image => image.decode()));
+      if (version !== viewVersion || currentAnalysisResult !== data) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = layers[0].width; canvas.height = layers[0].height;
+      const context = canvas.getContext('2d');
+      context.drawImage(layers[0], 0, 0); context.globalAlpha = Number(opacity.value) / 100;
+      context.drawImage(layers[1], 0, 0); imgBase = canvas.toDataURL();
+    }
   }
 
   document.getElementById("xai-img-baseline").src = imgBase;
-  document.getElementById("xai-img-he").src = imgHE;
-  document.getElementById("xai-img-clahe").src = imgCLAHE;
 
   if (tagBaseline) tagBaseline.textContent = tagLabel;
-  if (tagHE) tagHE.textContent = tagLabel;
-  if (tagCLAHE) tagCLAHE.textContent = tagLabel;
 }
 
 // 8. Modal Zoom & Inspection Dialog
 function openZoomModal(modelKey) {
   if (!currentAnalysisResult) return;
   const m = currentAnalysisResult.models[modelKey];
-  const src = m.visualizations.overlay_b64;
-  const title = `${m.name} — Grad-CAM Layer-4 Anatomical Inspection`;
-  const caption = `Predicted Stage: ${m.predicted_class} (${m.confidence_pct}% Confidence) | Preprocessing: ${m.preprocessing}`;
+  const src = document.getElementById('xai-img-baseline').src;
+  const title = `${m.name}: ${document.getElementById('xai-tag-baseline').textContent}`;
+  const caption = `Predicted dataset label: ${m.predicted_class} (${m.confidence_pct}% uncalibrated softmax) | Preprocessing: ${m.preprocessing}`;
 
   openImageModal(src, title, caption);
 }
@@ -548,6 +632,7 @@ function openImageModal(imgSrc, title, caption = "") {
   capEl.textContent = caption;
 
   modal.style.display = "flex";
+  modal.showModal();
   if (window.lucide) {
     lucide.createIcons();
   }
@@ -556,6 +641,6 @@ function openImageModal(imgSrc, title, caption = "") {
 function closeImageModal() {
   const modal = document.getElementById("image-modal");
   if (modal) {
-    modal.style.display = "none";
+    modal.close();
   }
 }

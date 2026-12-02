@@ -1,0 +1,554 @@
+{
+  "analysis_type": "descriptive archived image-level validation appendix",
+  "partition": "Phase 1 validation; also used in model selection",
+  "run_id": "raw_rot5_seed17",
+  "checkpoint": "checkpoints/resnet18_frozen_winner.pth",
+  "checkpoint_sha256": "6396b6c190afaaa775f16808f98e7cc65c62bac4c6827e0c5c2d8fd4ea305c5f",
+  "prediction_source": "results/experiments/raw_rot5_seed17/val_predictions.csv",
+  "prediction_source_sha256": "d00c96d826a34d08d0aa5b132929335912d0a182ef9b8aab5c8b2910bb42773f",
+  "run_manifest_sha256": "5b692c3765caf5a0a825deb987a021b1af1061e567382f98e5c121c7cba75d8e",
+  "split_sha256": "d11d3a62e955e4631bffd409285f6ce966059c39ecaf1f1f4bbd6d4ed0b133ab",
+  "unit": "image; no patient/exam identifiers exist",
+  "n_images": 960,
+  "class_order": [
+    "Mild Demented",
+    "Moderate Demented",
+    "Non Demented",
+    "Very Mild Demented"
+  ],
+  "predicted_column_matches_argmax": true,
+  "metrics": {
+    "unit": "row",
+    "n_observations": 960,
+    "n_groups": null,
+    "n_classes": 4,
+    "class_names": [
+      "Mild Demented",
+      "Moderate Demented",
+      "Non Demented",
+      "Very Mild Demented"
+    ],
+    "class_support": {
+      "Mild Demented": 134,
+      "Moderate Demented": 10,
+      "Non Demented": 480,
+      "Very Mild Demented": 336
+    },
+    "missing_classes": [],
+    "accuracy": 0.975,
+    "macro_f1": 0.9822914017259762,
+    "balanced_accuracy": 0.9830246090973703,
+    "confusion_matrix": [
+      [
+        132,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        10,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        466,
+        13
+      ],
+      [
+        1,
+        0,
+        7,
+        328
+      ]
+    ],
+    "per_class": [
+      {
+        "class_index": 0,
+        "class_name": "Mild Demented",
+        "support": 134,
+        "predicted_count": 134,
+        "precision": 0.9850746268656716,
+        "recall": 0.9850746268656716,
+        "f1": 0.9850746268656716,
+        "estimable": true
+      },
+      {
+        "class_index": 1,
+        "class_name": "Moderate Demented",
+        "support": 10,
+        "predicted_count": 10,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "estimable": true
+      },
+      {
+        "class_index": 2,
+        "class_name": "Non Demented",
+        "support": 480,
+        "predicted_count": 473,
+        "precision": 0.985200845665962,
+        "recall": 0.9708333333333333,
+        "f1": 0.9779643231899267,
+        "estimable": true
+      },
+      {
+        "class_index": 3,
+        "class_name": "Very Mild Demented",
+        "support": 336,
+        "predicted_count": 343,
+        "precision": 0.956268221574344,
+        "recall": 0.9761904761904762,
+        "f1": 0.9661266568483063,
+        "estimable": true
+      }
+    ],
+    "nll": 0.07106335925044739,
+    "brier_multiclass": 0.036984206053271344,
+    "zero_true_probability_count": 0,
+    "n_bins": 10,
+    "top_label_ece": 0.012256966996937997,
+    "top_label_reliability_bins": [
+      {
+        "lower": 0.0,
+        "upper": 0.1,
+        "count": 0,
+        "mean_score": null,
+        "observed_rate": null,
+        "absolute_gap": null
+      },
+      {
+        "lower": 0.1,
+        "upper": 0.2,
+        "count": 0,
+        "mean_score": null,
+        "observed_rate": null,
+        "absolute_gap": null
+      },
+      {
+        "lower": 0.2,
+        "upper": 0.3,
+        "count": 0,
+        "mean_score": null,
+        "observed_rate": null,
+        "absolute_gap": null
+      },
+      {
+        "lower": 0.3,
+        "upper": 0.4,
+        "count": 0,
+        "mean_score": null,
+        "observed_rate": null,
+        "absolute_gap": null
+      },
+      {
+        "lower": 0.4,
+        "upper": 0.5,
+        "count": 2,
+        "mean_score": 0.4862510710954666,
+        "observed_rate": 1.0,
+        "absolute_gap": 0.5137489289045334
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.6,
+        "count": 15,
+        "mean_score": 0.5440593083699544,
+        "observed_rate": 0.5333333333333333,
+        "absolute_gap": 0.010725975036621094
+      },
+      {
+        "lower": 0.6,
+        "upper": 0.7,
+        "count": 13,
+        "mean_score": 0.6580908802839426,
+        "observed_rate": 0.46153846153846156,
+        "absolute_gap": 0.19655241874548102
+      },
+      {
+        "lower": 0.7,
+        "upper": 0.8,
+        "count": 25,
+        "mean_score": 0.7451960659027099,
+        "observed_rate": 0.84,
+        "absolute_gap": 0.09480393409729004
+      },
+      {
+        "lower": 0.8,
+        "upper": 0.9,
+        "count": 25,
+        "mean_score": 0.8524151825904847,
+        "observed_rate": 0.92,
+        "absolute_gap": 0.06758481740951539
+      },
+      {
+        "lower": 0.9,
+        "upper": 1.0,
+        "count": 880,
+        "mean_score": 0.9909506811337038,
+        "observed_rate": 0.9954545454545455,
+        "absolute_gap": 0.004503864320841711
+      }
+    ],
+    "classwise": [
+      {
+        "class_name": "Mild Demented",
+        "support": 134,
+        "ece": 0.00504519776423786,
+        "bins": [
+          {
+            "lower": 0.0,
+            "upper": 0.1,
+            "count": 818,
+            "mean_score": 0.0027243269464207556,
+            "observed_rate": 0.0,
+            "absolute_gap": 0.0027243269464207556
+          },
+          {
+            "lower": 0.1,
+            "upper": 0.2,
+            "count": 2,
+            "mean_score": 0.14656562358140945,
+            "observed_rate": 0.0,
+            "absolute_gap": 0.14656562358140945
+          },
+          {
+            "lower": 0.2,
+            "upper": 0.3,
+            "count": 4,
+            "mean_score": 0.2467661201953888,
+            "observed_rate": 0.25,
+            "absolute_gap": 0.003233879804611206
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "count": 2,
+            "mean_score": 0.35135743021965027,
+            "observed_rate": 0.5,
+            "absolute_gap": 0.14864256978034973
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "count": 0,
+            "mean_score": null,
+            "observed_rate": null,
+            "absolute_gap": null
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "count": 1,
+            "mean_score": 0.5459255576133728,
+            "observed_rate": 1.0,
+            "absolute_gap": 0.4540744423866272
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "count": 0,
+            "mean_score": null,
+            "observed_rate": null,
+            "absolute_gap": null
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.8,
+            "count": 4,
+            "mean_score": 0.718591645359993,
+            "observed_rate": 0.75,
+            "absolute_gap": 0.03140835464000702
+          },
+          {
+            "lower": 0.8,
+            "upper": 0.9,
+            "count": 3,
+            "mean_score": 0.8852068980534872,
+            "observed_rate": 0.6666666666666666,
+            "absolute_gap": 0.21854023138682055
+          },
+          {
+            "lower": 0.9,
+            "upper": 1.0,
+            "count": 126,
+            "mean_score": 0.9938396035678803,
+            "observed_rate": 1.0,
+            "absolute_gap": 0.006160396432119741
+          }
+        ]
+      },
+      {
+        "class_name": "Moderate Demented",
+        "support": 10,
+        "ece": 0.0006417309093650018,
+        "bins": [
+          {
+            "lower": 0.0,
+            "upper": 0.1,
+            "count": 950,
+            "mean_score": 0.0005807707659245372,
+            "observed_rate": 0.0,
+            "absolute_gap": 0.0005807707659245372
+          },
+          {
+            "lower": 0.1,
+            "upper": 0.2,
+            "count": 0,
+            "mean_score": null,
+            "observed_rate": null,
+            "absolute_gap": null
+          },
+          {
+            "lower": 0.2,
+            "upper": 0.3,
+            "count": 0,
+            "mean_score": null,
+            "observed_rate": null,
+            "absolute_gap": null
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "count": 0,
+            "mean_score": null,
+            "observed_rate": null,
+            "absolute_gap": null
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "count": 0,
+            "mean_score": null,
+            "observed_rate": null,
+            "absolute_gap": null
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "count": 0,
+            "mean_score": null,
+            "observed_rate": null,
+            "absolute_gap": null
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "count": 0,
+            "mean_score": null,
+            "observed_rate": null,
+            "absolute_gap": null
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.8,
+            "count": 0,
+            "mean_score": null,
+            "observed_rate": null,
+            "absolute_gap": null
+          },
+          {
+            "lower": 0.8,
+            "upper": 0.9,
+            "count": 0,
+            "mean_score": null,
+            "observed_rate": null,
+            "absolute_gap": null
+          },
+          {
+            "lower": 0.9,
+            "upper": 1.0,
+            "count": 10,
+            "mean_score": 0.9935670554637909,
+            "observed_rate": 1.0,
+            "absolute_gap": 0.006432944536209129
+          }
+        ]
+      },
+      {
+        "class_name": "Non Demented",
+        "support": 480,
+        "ece": 0.013327044280828535,
+        "bins": [
+          {
+            "lower": 0.0,
+            "upper": 0.1,
+            "count": 452,
+            "mean_score": 0.005981507832183291,
+            "observed_rate": 0.011061946902654867,
+            "absolute_gap": 0.0050804390704715765
+          },
+          {
+            "lower": 0.1,
+            "upper": 0.2,
+            "count": 7,
+            "mean_score": 0.1406798522387232,
+            "observed_rate": 0.14285714285714285,
+            "absolute_gap": 0.002177290618419647
+          },
+          {
+            "lower": 0.2,
+            "upper": 0.3,
+            "count": 11,
+            "mean_score": 0.2530952583659779,
+            "observed_rate": 0.09090909090909091,
+            "absolute_gap": 0.162186167456887
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "count": 6,
+            "mean_score": 0.33785028755664825,
+            "observed_rate": 0.5,
+            "absolute_gap": 0.16214971244335175
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "count": 12,
+            "mean_score": 0.45241107046604156,
+            "observed_rate": 0.4166666666666667,
+            "absolute_gap": 0.03574440379937488
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "count": 5,
+            "mean_score": 0.5428086280822754,
+            "observed_rate": 0.4,
+            "absolute_gap": 0.14280862808227535
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "count": 4,
+            "mean_score": 0.6604544222354889,
+            "observed_rate": 0.75,
+            "absolute_gap": 0.08954557776451111
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.8,
+            "count": 10,
+            "mean_score": 0.7490878105163574,
+            "observed_rate": 0.8,
+            "absolute_gap": 0.05091218948364262
+          },
+          {
+            "lower": 0.8,
+            "upper": 0.9,
+            "count": 16,
+            "mean_score": 0.8425843492150307,
+            "observed_rate": 0.9375,
+            "absolute_gap": 0.09491565078496933
+          },
+          {
+            "lower": 0.9,
+            "upper": 1.0,
+            "count": 437,
+            "mean_score": 0.9903970565348522,
+            "observed_rate": 1.0,
+            "absolute_gap": 0.009602943465147784
+          }
+        ]
+      },
+      {
+        "class_name": "Very Mild Demented",
+        "support": 336,
+        "ece": 0.014327126365240684,
+        "bins": [
+          {
+            "lower": 0.0,
+            "upper": 0.1,
+            "count": 582,
+            "mean_score": 0.006777427790130178,
+            "observed_rate": 0.0,
+            "absolute_gap": 0.006777427790130178
+          },
+          {
+            "lower": 0.1,
+            "upper": 0.2,
+            "count": 18,
+            "mean_score": 0.15356170924173462,
+            "observed_rate": 0.1111111111111111,
+            "absolute_gap": 0.04245059813062352
+          },
+          {
+            "lower": 0.2,
+            "upper": 0.3,
+            "count": 10,
+            "mean_score": 0.2571360096335411,
+            "observed_rate": 0.3,
+            "absolute_gap": 0.04286399036645888
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "count": 2,
+            "mean_score": 0.32607871294021606,
+            "observed_rate": 0.0,
+            "absolute_gap": 0.32607871294021606
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "count": 6,
+            "mean_score": 0.44722190499305725,
+            "observed_rate": 0.6666666666666666,
+            "absolute_gap": 0.21944476167360938
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "count": 9,
+            "mean_score": 0.5445467697249519,
+            "observed_rate": 0.5555555555555556,
+            "absolute_gap": 0.011008785830603718
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "count": 9,
+            "mean_score": 0.6570404171943665,
+            "observed_rate": 0.3333333333333333,
+            "absolute_gap": 0.32370708386103314
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.8,
+            "count": 11,
+            "mean_score": 0.7513324509967457,
+            "observed_rate": 0.9090909090909091,
+            "absolute_gap": 0.15775845809416333
+          },
+          {
+            "lower": 0.8,
+            "upper": 0.9,
+            "count": 6,
+            "mean_score": 0.8622348805268606,
+            "observed_rate": 1.0,
+            "absolute_gap": 0.1377651194731394
+          },
+          {
+            "lower": 0.9,
+            "upper": 1.0,
+            "count": 307,
+            "mean_score": 0.9904678341620131,
+            "observed_rate": 0.9869706840390879,
+            "absolute_gap": 0.0034971501229251745
+          }
+        ]
+      }
+    ],
+    "uncertainty_intervals": null,
+    "interval_note": "No interval is computed; choose a resampling unit that matches the independent patient/group design."
+  },
+  "calibrator_fitted": false,
+  "threshold_selected": false,
+  "patient_level_reliability_evaluated": false,
+  "external_cohort_accessed": false,
+  "interpretation_limit": "Exploratory image-level summary from validation probabilities on a partition used in model selection; not independent patient-level calibration evidence."
+}

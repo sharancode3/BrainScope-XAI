@@ -1,5 +1,13 @@
 import os
-import glob
+import io
+import hashlib
+import re
+import threading
+from collections import deque
+from PIL import Image, UnidentifiedImageError
+import json
+from pathlib import Path
+import pandas as pd
 from typing import Optional
 from fastapi import FastAPI, UploadFile, File, HTTPException, Body
 from fastapi.responses import FileResponse, JSONResponse
@@ -7,13 +15,15 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from src.inference.pipeline import MRIAnalysisEngine, CLASS_NAMES, CHECKPOINT_CONFIGS, RUNS_DIR
+from src.inference.pipeline import MRIAnalysisEngine, CLASS_NAMES, CHECKPOINT_CONFIGS, RUNS_DIR, ROOT
 from src.inference.report_generator import generate_pdf_report
 
 app = FastAPI(
-    title="BrainX Multi-Model MRI Analysis API",
-    description="Interactive 3-Model Brain MRI Classification & Grad-CAM Explainability System",
-    version="2.0.0"
+    title="BrainX MRI Analysis API",
+    description="Validation-selected Brain MRI image classification and exploratory Grad-CAM",
+    version="2.0.0",
+    docs_url="/docs",
+    redoc_url="/redoc"
 )
 
 # Enable CORS
@@ -27,7 +37,9 @@ app.add_middleware(
 
 # Global engine and history store
 engine: Optional[MRIAnalysisEngine] = None
-history_store = []
+history_store = deque(maxlen=25)
+report_lock = threading.Lock()
+MAX_BYTES = 10 * 1024 * 1024
 
 
 @app.on_event("startup")
@@ -42,76 +54,42 @@ def startup_event():
 def health_check():
     return {
         "status": "healthy",
+        "checkout_id": hashlib.sha256(os.path.normcase(str(ROOT)).encode()).hexdigest(),
+        "pid": os.getpid(),
         "engine_ready": engine is not None,
         "device": str(engine.device) if engine else "uninitialized",
-        "models_loaded": list(CHECKPOINT_CONFIGS.keys()) if engine else []
+        "models_loaded": list(engine.models) if engine else [],
+        "reference_models_loaded": list(engine.reference_cams) if engine else [],
     }
 
 
 @app.get("/api/metrics")
 def get_research_metrics():
-    """Returns official research evaluation metrics from held-out test cohort (N=960)."""
+    """Expose the loaded model's validation metrics and test-set provenance."""
+    cfg = CHECKPOINT_CONFIGS["selected"]
     return {
-        "test_set_size": 960,
-        "total_dataset_size": 6400,
+        "dataset_size": 6400,
+        "split_counts": {"train": 4480, "validation": 960, "test": 960},
+        "test_set_status": "previously consulted internal test set",
+        "subject_overlap": "unknown; subject IDs unavailable",
         "classes": CLASS_NAMES,
-        "models": [
-            {
-                "id": "baseline",
-                "name": "Baseline ResNet18",
-                "preprocessing": "Original Unenhanced MRI",
-                "accuracy": 0.9438,
-                "macro_precision": 0.9537,
-                "macro_recall": 0.9523,
-                "macro_f1": 0.9530,
-                "weighted_f1": 0.9436,
-                "per_class_f1": {
-                    "Mild Demented": 0.9259,
-                    "Moderate Demented": 1.0000,
-                    "Non Demented": 0.9597,
-                    "Very Mild Demented": 0.9263
-                }
-            },
-            {
-                "id": "he",
-                "name": "Histogram Equalization (HE)",
-                "preprocessing": "Global EqualizeHist",
-                "accuracy": 0.7823,
-                "macro_precision": 0.7863,
-                "macro_recall": 0.8249,
-                "macro_f1": 0.7976,
-                "weighted_f1": 0.7840,
-                "per_class_f1": {
-                    "Mild Demented": 0.7284,
-                    "Moderate Demented": 0.8889,
-                    "Non Demented": 0.8180,
-                    "Very Mild Demented": 0.7551
-                }
-            },
-            {
-                "id": "clahe",
-                "name": "CLAHE ResNet18 (Top Accuracy)",
-                "preprocessing": "Adaptive Local Contrast (clipLimit=2.0)",
-                "accuracy": 0.9510,
-                "macro_precision": 0.9668,
-                "macro_recall": 0.9281,
-                "macro_f1": 0.9461,
-                "weighted_f1": 0.9511,
-                "per_class_f1": {
-                    "Mild Demented": 0.9421,
-                    "Moderate Demented": 0.9412,
-                    "Non Demented": 0.9634,
-                    "Very Mild Demented": 0.9376
-                }
-            }
-        ]
+        "selected_model": {
+            "name": cfg["name"],
+            "checkpoint": cfg["checkpoint"],
+            "preprocessing": cfg["preprocessing"],
+            "imbalance_strategy": cfg["imbalance_strategy"],
+            "validation_accuracy": cfg["validation_accuracy"],
+            "validation_macro_f1": cfg["validation_macro_f1"],
+            "validation_balanced_accuracy": cfg["validation_balanced_accuracy"],
+            "score_type": "uncalibrated_softmax",
+        },
     }
 
 
 @app.get("/api/download-phase1-report")
 def download_phase1_report():
     """Serves the master BrainScope-XAI Phase 1 Academic Report PDF."""
-    pdf_path = os.path.abspath("BrainX-XAI_Phase1.pdf")
+    pdf_path = ROOT / "BrainX-XAI_Phase1.pdf"
     if not os.path.exists(pdf_path):
         raise HTTPException(status_code=404, detail="Master Phase 1 Academic Report PDF not found.")
     return FileResponse(
@@ -123,8 +101,9 @@ def download_phase1_report():
 
 @app.get("/api/sample-images")
 def get_sample_images():
-    """Provides representative test-ready sample images across all 4 disease categories."""
-    dataset_dir = os.path.abspath("Dataset")
+    """Provides validation samples without further consulting test images."""
+    manifest = pd.read_csv(ROOT / "Dataset" / "splits" / "splits.csv")
+    validation = manifest[manifest["split"] == "validation"]
     class_folders = {
         "Mild Demented": "Mild_Demented",
         "Moderate Demented": "Moderate_Demented",
@@ -134,9 +113,8 @@ def get_sample_images():
 
     samples = []
     for c_name, folder in class_folders.items():
-        folder_path = os.path.join(dataset_dir, folder)
-        if os.path.exists(folder_path):
-            files = sorted(glob.glob(os.path.join(folder_path, "*.jpg")))[:3]
+        files = [str(ROOT / p) for p in validation[validation["class_name"] == folder]["image_path"].head(3)]
+        if files:
             for idx, f in enumerate(files):
                 fname = os.path.basename(f)
                 b64_thumb = ""
@@ -163,18 +141,23 @@ class SampleAnalysisRequest(BaseModel):
 
 @app.post("/api/analyze-sample")
 def analyze_sample(req: SampleAnalysisRequest):
-    """Analyzes a selected sample image from disk."""
-    if not os.path.exists(req.sample_path):
+    """Analyzes a fixed validation gallery sample."""
+    manifest = pd.read_csv(ROOT / "Dataset" / "splits" / "splits.csv")
+    allowed = {str((ROOT / p).resolve()) for p in manifest.loc[manifest["split"] == "validation", "image_path"]}
+    requested = str(Path(req.sample_path).resolve())
+    if requested not in allowed:
+        raise HTTPException(status_code=403, detail="Only validation gallery samples may be analyzed by path. Upload other images directly.")
+    if not os.path.exists(requested):
         raise HTTPException(status_code=404, detail="Sample image not found on disk.")
 
-    with open(req.sample_path, "rb") as f:
+    with open(requested, "rb") as f:
         image_bytes = f.read()
 
-    fname = os.path.basename(req.sample_path)
+    fname = os.path.basename(requested)
     result = engine.analyze(image_bytes, filename=fname)
 
     # Save to history
-    history_store.insert(0, {
+    history_store.appendleft({
         "run_id": result["run_id"],
         "timestamp": result["timestamp"],
         "filename": result["filename"],
@@ -188,10 +171,10 @@ def analyze_sample(req: SampleAnalysisRequest):
 
 @app.post("/api/analyze")
 async def analyze_uploaded_mri(file: UploadFile = File(...)):
-    """Receives an uploaded MRI image, validates it, and executes 3-model inference."""
+    """Validate a JPEG or PNG before selected-model inference."""
     # 1. Validate file format
     allowed_exts = {".png", ".jpg", ".jpeg"}
-    ext = os.path.splitext(file.filename)[1].lower()
+    ext = os.path.splitext(file.filename or '')[1].lower()
     if ext not in allowed_exts:
         raise HTTPException(
             status_code=400,
@@ -200,20 +183,33 @@ async def analyze_uploaded_mri(file: UploadFile = File(...)):
 
     # 2. Read bytes
     try:
-        contents = await file.read()
-        if len(contents) < 100:
-            raise ValueError("Uploaded file is empty or corrupted.")
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Failed to read file: {str(e)}")
+        contents = await file.read(MAX_BYTES + 1)
+        if len(contents) > MAX_BYTES:
+            raise HTTPException(413, 'Image exceeds the 10 MiB upload limit.')
+        with Image.open(io.BytesIO(contents)) as image:
+            if image.format not in ('PNG', 'JPEG'):
+                raise HTTPException(400, 'Image content must be PNG or JPEG.')
+            if image.width * image.height > 16000000:
+                raise HTTPException(413, 'Image exceeds the 16 megapixel limit.')
+            image.verify()
+        with Image.open(io.BytesIO(contents)) as image:
+            image.load()
+    except (UnidentifiedImageError, OSError, SyntaxError, ValueError) as exc:
+        raise HTTPException(400, 'Cannot read image: empty, unsupported or corrupted file.') from exc
+    except Image.DecompressionBombError as exc:
+        raise HTTPException(413, 'Image exceeds the 16 megapixel limit.') from exc
+    finally:
+        await file.close()
 
     # 3. Execute analysis
     try:
-        result = engine.analyze(contents, filename=file.filename)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Inference error: {str(e)}")
+        from starlette.concurrency import run_in_threadpool
+        result = await run_in_threadpool(engine.analyze, contents, filename=file.filename)
+    except ValueError as exc:
+        raise HTTPException(400, 'Cannot decode the uploaded image.') from exc
 
     # 4. Save to session history
-    history_store.insert(0, {
+    history_store.appendleft({
         "run_id": result["run_id"],
         "timestamp": result["timestamp"],
         "filename": result["filename"],
@@ -228,6 +224,8 @@ async def analyze_uploaded_mri(file: UploadFile = File(...)):
 @app.get("/api/report/{run_id}")
 def download_pdf_report(run_id: str):
     """Generates and serves a comprehensive PDF analysis report."""
+    if not re.fullmatch(r'run_\d+_[0-9a-f]+', run_id):
+        raise HTTPException(404, 'Analysis run not found.')
     run_dir = os.path.join(RUNS_DIR, run_id)
     if not os.path.exists(run_dir):
         raise HTTPException(status_code=404, detail="Analysis run not found.")
@@ -242,22 +240,19 @@ def download_pdf_report(run_id: str):
             filename=f"BrainX_Analysis_{run_id}.pdf"
         )
 
-    # Find the run in history or reconstruct basic analysis data
-    matched_run = next((item for item in history_store if item["run_id"] == run_id), None)
-    
-    # Check if raw image and heatmaps exist in run_dir to generate PDF
-    raw_img = os.path.join(run_dir, "original_raw.png")
-    if not os.path.exists(raw_img):
-        raise HTTPException(status_code=404, detail="Run assets incomplete.")
+    analysis_path = Path(run_dir) / "analysis.json"
+    if not analysis_path.is_file():
+        raise HTTPException(status_code=404, detail="Run analysis record not found.")
+    analysis_data = json.loads(analysis_path.read_text(encoding="utf-8"))
 
-    with open(raw_img, "rb") as f:
-        img_bytes = f.read()
-
-    fname = matched_run["filename"] if matched_run else "brain_mri.png"
-    analysis_data = engine.analyze(img_bytes, filename=fname)
-    analysis_data["run_dir"] = run_dir
-
-    generate_pdf_report(analysis_data, pdf_path)
+    with report_lock:
+        if not os.path.isfile(pdf_path):
+            partial = Path(pdf_path + '.tmp')
+            try:
+                generate_pdf_report(analysis_data, str(partial))
+                partial.replace(pdf_path)
+            finally:
+                partial.unlink(missing_ok=True)
 
     return FileResponse(
         pdf_path,
@@ -269,26 +264,27 @@ def download_pdf_report(run_id: str):
 @app.get("/api/history")
 def get_analysis_history():
     """Returns recent analysis runs performed in this server session."""
-    return history_store[:25]
+    return list(history_store)
 
 
 # Mount static assets for run results, evaluations, gradcam, and comparisons
+RUNS_DIR.mkdir(parents=True, exist_ok=True)
 if os.path.exists(RUNS_DIR):
     app.mount("/results/app_runs", StaticFiles(directory=RUNS_DIR), name="app_runs")
 
-comparison_dir = os.path.abspath(os.path.join("results", "comparison"))
+comparison_dir = ROOT / 'results/comparison'
 if os.path.exists(comparison_dir):
     app.mount("/results/comparison", StaticFiles(directory=comparison_dir), name="comparison")
 
-eval_dir = os.path.abspath(os.path.join("results", "evaluation"))
+eval_dir = ROOT / 'results/evaluation'
 if os.path.exists(eval_dir):
     app.mount("/results/evaluation", StaticFiles(directory=eval_dir), name="evaluation")
 
-gradcam_dir = os.path.abspath(os.path.join("results", "gradcam"))
+gradcam_dir = ROOT / 'results/gradcam'
 if os.path.exists(gradcam_dir):
     app.mount("/results/gradcam", StaticFiles(directory=gradcam_dir), name="gradcam")
 
 # Mount frontend directory
-frontend_dir = os.path.abspath("frontend")
+frontend_dir = ROOT / 'frontend'
 if os.path.exists(frontend_dir):
     app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")
