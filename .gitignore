@@ -16,6 +16,7 @@ results/app_runs/
 results/app_runs/*
 !results/app_runs/.gitkeep
 results/pdf_preview/
+results/literature_index/
 
 # Checkpoint backups
 checkpoints/backup/

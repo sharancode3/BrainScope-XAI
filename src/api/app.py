@@ -10,12 +10,12 @@ from pathlib import Path
 from typing import Optional
 
 import pandas as pd
-from fastapi import Body, FastAPI, File, HTTPException, UploadFile
+from fastapi import Body, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
 from src.inference.input_pipeline import CLASS_NAMES
@@ -45,6 +45,16 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def _no_stale_frontend_cache(request: Request, call_next):
+    response = await call_next(request)
+    path = request.url.path or "/"
+    if path == "/" or path.endswith((".html", ".js", ".css")):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+    return response
 
 engine: Optional[MRIAnalysisEngine] = None
 startup_error: Optional[str] = None
@@ -400,6 +410,43 @@ def open_run_folder(req: dict = Body(...)):
         return {"status": "success", "opened": str(target)}
     except Exception as exc:
         return {"status": "error", "detail": str(exc)}
+
+
+@app.get("/api/literature/status")
+def literature_assistant_status():
+    """Verify optional local offline Ollama + allowlisted index readiness without touching scans."""
+    try:
+        from src.literature.assistant import LiteratureAssistant
+
+        return LiteratureAssistant().get_status()
+    except Exception as exc:
+        return {
+            "available": False,
+            "runtime": "ollama_loopback",
+            "reason": f"Literature assistant module unavailable ({type(exc).__name__}: {exc}).",
+            "persistence": "none_in_memory_only",
+        }
+
+
+class LiteratureQuestionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question: str = Field(..., min_length=3, max_length=500)
+
+
+@app.post("/api/literature/ask")
+async def literature_assistant_ask(req: LiteratureQuestionRequest):
+    """Answer a text-only research question strictly from curated papers and committed records."""
+    try:
+        from src.literature.assistant import AssistantUnavailableError, LiteratureAssistant
+
+        assistant = LiteratureAssistant()
+        return await run_in_threadpool(assistant.ask, req.question)
+    except AssistantUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"Local literature assistant failed: {exc}") from exc
 
 
 RUNS_DIR.mkdir(parents=True, exist_ok=True)

@@ -3,29 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BrainScope-XAI — Clinical Neuroimaging & Visual Explainability Dashboard</title>
-
-  <!-- Typography: Outfit & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <!-- Stylesheet -->
-  <link rel="stylesheet" href="styles.css">
+  <title>BrainScope-XAI — Research &amp; Educational Prototype</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css?v=20261215c">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <!-- Application Shell -->
   <div class="app-layout">
-
-    <!-- Collapsible / Fixed Clinical Sidebar -->
-    <aside class="sidebar" id="sidebar">
+    <!-- Primary Navigation Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation drawer">
       <div class="sidebar-header">
         <div class="brand-badge">
-          <svg class="brand-custom-svg" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg class="brand-custom-svg" viewBox="0 0 40 40" fill="none" aria-hidden="true">
             <rect width="40" height="40" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
             <path d="M18 10C14.5 10 11 12.5 10 16C9 19.5 10 23 11.5 25C13 27 15 29 18 30" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round"/>
             <path d="M22 10C25.5 10 29 12.5 30 16C31 19.5 30 23 28.5 25C27 27 25 29 22 30" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round"/>
@@ -35,1029 +25,255 @@
             <circle cx="13" cy="23" r="2.2" fill="#047857"/>
             <circle cx="27" cy="23" r="2.2" fill="#047857"/>
             <circle cx="20" cy="19" r="2.5" fill="#D97706"/>
-            <line x1="14" y1="16" x2="20" y2="19" stroke="#93C5FD" stroke-width="1.2"/>
-            <line x1="26" y1="16" x2="20" y2="19" stroke="#93C5FD" stroke-width="1.2"/>
-            <line x1="13" y1="23" x2="20" y2="19" stroke="#93C5FD" stroke-width="1.2"/>
-            <line x1="27" y1="23" x2="20" y2="19" stroke="#93C5FD" stroke-width="1.2"/>
           </svg>
           <div>
-            <div class="brand-title">BRAINSCOPE-XAI</div>
-            <div class="brand-subtitle">Clinical Decision Support</div>
+            <div class="brand-title">BrainScope-XAI</div>
+            <div class="brand-subtitle">Research Prototype</div>
           </div>
         </div>
       </div>
 
-      <!-- Navigation Links -->
-      <nav class="sidebar-nav">
-        <div class="nav-group-label">CLINICAL SUITE</div>
-        <button class="nav-item active" data-tab="tab-analysis" id="nav-btn-analysis">
-          <i data-lucide="activity"></i>
-          <span>Live MRI Analysis</span>
-          <span class="nav-badge live-pulse">LIVE</span>
-        </button>
+      <nav class="sidebar-nav" aria-label="Primary sections">
+        <a href="#how-it-developed" class="nav-item active" data-dest="story" id="nav-link-story" aria-current="page">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+          <span>How the project developed</span>
+        </a>
 
-        <button class="nav-item" data-tab="tab-gradcam" id="nav-btn-gradcam">
-          <i data-lucide="layers"></i>
-          <span>Grad-CAM Tri-View</span>
-          <span class="nav-badge">XAI</span>
-        </button>
+        <a href="#final-results" class="nav-item" data-dest="results" id="nav-link-results">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span>Final results</span>
+        </a>
 
-        <div class="nav-group-label">ACADEMIC & BENCHMARKS</div>
-        <button class="nav-item" data-tab="tab-benchmarks" id="nav-btn-benchmarks">
-          <i data-lucide="bar-chart-2"></i>
-          <span>Benchmark Results</span>
-          <span class="nav-badge metric-pill">97.5%</span>
-        </button>
-
-        <button class="nav-item" data-tab="tab-roadmap" id="nav-btn-roadmap">
-          <i data-lucide="book-open"></i>
-          <span>Literature & Phase 2</span>
-        </button>
+        <a href="#analyze-mri" class="nav-item" data-dest="analyze" id="nav-link-analyze">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <span>Analyze MRI &amp; Grad-CAM</span>
+        </a>
       </nav>
 
-      <!-- Sidebar Footer / System Telemetry -->
       <div class="sidebar-footer">
-        <div class="telemetry-box">
-          <div class="telemetry-row">
-            <span class="telemetry-label">Engine:</span>
-            <span class="telemetry-val" id="sb-engine-status">ResNet-18 (x3)</span>
-          </div>
-          <div class="telemetry-row">
-            <span class="telemetry-label">Hardware:</span>
-            <span class="telemetry-val" id="sb-device-status">CUDA Active</span>
-          </div>
-          <div class="telemetry-row">
-            <span class="telemetry-label">Protocol:</span>
-            <span class="telemetry-val">CLAIM 2024</span>
-          </div>
-        </div>
-
-        <a href="/api/download-phase1-report" download="BrainX-XAI_Phase1_Academic_Report.pdf" class="btn btn-sidebar-download" id="btn-sidebar-download">
-          <i data-lucide="file-text"></i>
-          <span>Download Master PDF</span>
-        </a>
+        <p class="sidebar-boundary-note">
+          2D slice research &amp; educational prototype. Not validated for medical diagnosis, screening, or patient triage.
+        </p>
       </div>
     </aside>
 
-    <!-- Main Workspace Container -->
-    <div class="workspace-area">
+    <!-- Mobile Backdrop for Sidebar Drawer -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
 
-      <!-- Top Global Bar -->
+    <!-- Main Workspace Area -->
+    <div class="workspace-area">
       <header class="top-bar">
         <div class="top-bar-left">
-          <button class="btn-toggle-sidebar" id="btn-toggle-sidebar" title="Toggle Navigation">
-            <i data-lucide="menu"></i>
+          <button type="button" class="btn-toggle-sidebar" id="btn-toggle-sidebar" aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
           </button>
+
           <div class="breadcrumb">
             <span class="breadcrumb-root">BrainScope-XAI</span>
-            <span class="breadcrumb-separator">/</span>
-            <span class="breadcrumb-active" id="breadcrumb-title">Live MRI Analysis & Consensus</span>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <span class="breadcrumb-active" id="breadcrumb-title">How the project developed</span>
           </div>
         </div>
 
         <div class="top-bar-right">
-          <div class="status-pill status-pill-success">
-            <span class="pulse-dot"></span>
-            <span id="top-status-text">3 Models Frozen • Operational</span>
+          <span class="prototype-designation">Research Prototype</span>
+          <button type="button" class="btn btn-outline btn-xs" id="btn-theme-toggle" aria-pressed="false" title="Switch Light / Dark mode">
+            Dark mode
+          </button>
+          <div class="settings-menu-wrap">
+            <button type="button" class="btn btn-outline btn-xs" id="btn-open-settings" aria-expanded="false" aria-controls="app-settings-popover">
+              Settings
+            </button>
+            <div class="settings-popover" id="app-settings-popover" role="dialog" aria-label="Application settings" hidden>
+              <div class="settings-pop-head">
+                <strong>Preferences</strong>
+                <button type="button" class="btn btn-outline btn-xs" id="btn-close-settings" aria-label="Close settings">&times;</button>
+              </div>
+              <div class="settings-row">
+                <span>Theme</span>
+                <div class="settings-seg" role="group" aria-label="Color theme">
+                  <button type="button" class="btn btn-xs" data-set-theme="light">Light</button>
+                  <button type="button" class="btn btn-xs" data-set-theme="dark">Dark</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <span>Story speed</span>
+                <div class="settings-seg" role="group" aria-label="Auto-play speed">
+                  <button type="button" class="btn btn-xs" data-set-speed="3000">Fast</button>
+                  <button type="button" class="btn btn-xs" data-set-speed="4500">Normal</button>
+                  <button type="button" class="btn btn-xs" data-set-speed="7000">Slow</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <span>Visual motion</span>
+                <div class="settings-seg" role="group" aria-label="Visual animations">
+                  <button type="button" class="btn btn-xs" data-set-motion="auto">Auto</button>
+                  <button type="button" class="btn btn-xs" data-set-motion="reduce">Minimal</button>
+                </div>
+              </div>
+              <p class="settings-foot">Saved locally in browser only · Stage 15 3-seed local server.</p>
+            </div>
           </div>
-          <a href="/api/download-phase1-report" class="btn btn-secondary btn-sm" title="Download Official Phase 1 Academic Report">
-            <i data-lucide="download"></i>
-            <span>Phase 1 Report (PDF)</span>
-          </a>
         </div>
       </header>
 
-      <!-- Workspace Content Area (Tabs) -->
-      <main class="workspace-content">
+      <main class="workspace-content" id="main-content" tabindex="-1">
+        <!-- DESTINATION 1: HOW THE PROJECT DEVELOPED -->
+        <section class="dest-panel active" id="section-story" aria-labelledby="story-section-heading">
+          <h2 id="story-section-heading" class="sr-only" tabindex="-1">How the project developed</h2>
 
-        <!-- ======================================================== -->
-        <!-- TAB 1: LIVE MRI ANALYSIS & MULTI-MODEL CONSENSUS         -->
-        <!-- ======================================================== -->
-        <section class="tab-pane active" id="tab-analysis">
-
-          <!-- Page Intro Strip -->
-          <div class="page-intro-strip">
-            <div class="intro-left">
-              <h2>Multi-Model MRI Diagnostic Ingestion</h2>
-              <p>Execute real-time multi-modality classification across Baseline, Global HE, and CLAHE ResNet-18 networks with Layer-4 visual explainability.</p>
-            </div>
-            <div class="intro-right">
-              <span class="standard-tag"><i data-lucide="shield-check"></i> 100% Moderate Sensitivity</span>
-              <span class="standard-tag"><i data-lucide="check-check"></i> Multi-Seed Audited</span>
-            </div>
-          </div>
-
-          <!-- Upload & Analysis Grid -->
-          <div class="analysis-grid">
-
-            <!-- Left: Ingestion Card -->
-            <div class="card card-ingestion">
-              <div class="card-header">
-                <div class="card-title">
-                  <i data-lucide="upload-cloud"></i>
-                  <h3>Scan Ingestion Dock</h3>
-                </div>
-                <span class="badge badge-outline">224 x 224 px</span>
+          <section class="card story-player-card whiteboard-shell" aria-labelledby="story-scene-title">
+            <div class="story-toolbar" role="region" aria-label="Story playback controls">
+              <div class="story-controls-group">
+                <button type="button" class="btn btn-secondary btn-sm" id="story-prev">
+                  Previous
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" id="story-play-toggle" aria-label="Play story sequence">
+                  <span id="story-play-label">Play</span>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="story-next">
+                  Next
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" id="story-restart">
+                  Restart
+                </button>
               </div>
 
-              <!-- Drag and Drop Zone -->
-              <div class="drop-zone" id="drop-zone">
-                <input type="file" id="file-input" accept=".jpg,.jpeg,.png" style="display: none;">
-
-                <div class="drop-zone-idle" id="drop-zone-idle">
-                  <svg class="mri-scanner-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="32" cy="32" r="28" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5"/>
-                    <circle cx="32" cy="32" r="18" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2" stroke-dasharray="4 2"/>
-                    <rect x="18" y="38" width="28" height="6" rx="2" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>
-                    <circle cx="32" cy="28" r="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
-                    <path d="M32 23V33M27 28H37" stroke="#B45309" stroke-width="1.5" stroke-linecap="round"/>
-                    <path d="M10 24L18 28M54 24L46 28M10 40L18 36M54 40L46 36" stroke="#93C5FD" stroke-width="1.5" stroke-linecap="round"/>
-                  </svg>
-                  <h4>Drag & Drop Patient MRI Slice</h4>
-                  <p class="drop-hint">Supports axial brain MRI DICOM exports in PNG or JPEG format</p>
-                  <button class="btn btn-secondary btn-sm" onclick="document.getElementById('file-input').click()">
-                    <i data-lucide="folder-search"></i> Browse Local Scans
-                  </button>
-                </div>
-
-                <!-- Preview State -->
-                <div class="drop-zone-preview" id="drop-zone-preview" style="display: none;">
-                  <div class="preview-thumbnail-frame">
-                    <img id="preview-image" src="" alt="MRI Preview">
-                  </div>
-                  <div class="preview-details">
-                    <div class="preview-filename" id="preview-filename">scan_001.jpg</div>
-                    <div class="preview-meta" id="preview-dimensions">224 x 224 px • Loaded</div>
-                    <div class="preview-actions">
-                      <button class="btn btn-outline btn-xs" id="btn-clear-file">
-                        <i data-lucide="trash-2"></i> Clear Scan
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Quick Test Sample Scans Selector -->
-              <div class="sample-picker-block">
-                <div class="presentation-folder-hint">
-                  <i data-lucide="folder-check"></i>
-                  <span>Presentation Scans: <code>TEST_IMAGES_FOR_PRESENTATION/</code> (or click instant samples below)</span>
-                </div>
-                <div class="sample-picker-label">
-                  <i data-lucide="sparkles"></i>
-                  <span>Standard Test Cohort Samples (Quick Load):</span>
-                </div>
-                <div class="sample-chips-row" id="sample-chips-container">
-                  <div class="sample-chip-loading">Loading cohort samples...</div>
-                </div>
-              </div>
-
-              <!-- Execute Action Button -->
-              <div class="action-dock">
-                <button class="btn btn-primary btn-block btn-lg" id="btn-analyze" disabled>
-                  <i data-lucide="play-circle"></i>
-                  <span>Execute 3-Model Clinical Analysis</span>
+              <div class="story-meta-group">
+                <span class="story-counter" id="story-counter">Scene 1 of 8</span>
+                <button type="button" class="btn btn-outline btn-sm" id="story-skip-results">
+                  Skip to final results
                 </button>
               </div>
             </div>
 
-            <!-- Right: Real-Time Process Monitor / Instruction Card -->
-            <div class="card card-guide">
-              <div class="card-header">
-                <div class="card-title">
-                  <i data-lucide="cpu"></i>
-                  <h3>Inference Pipeline Telemetry</h3>
-                </div>
-                <span class="badge badge-blue">Deterministic</span>
+            <div class="story-progress-row">
+              <div
+                class="story-progress-track"
+                id="story-progress-track"
+                role="progressbar"
+                aria-label="Story step progress"
+                aria-valuemin="1"
+                aria-valuemax="8"
+                aria-valuenow="1"
+                aria-valuetext="Scene 1 of 8"
+              >
+                <div class="story-progress-fill" id="story-progress-fill"></div>
               </div>
-
-              <div class="pipeline-steps-list">
-                <div class="step-card" id="step-card-1">
-                  <div class="step-num">01</div>
-                  <div class="step-body">
-                    <div class="step-title">Axial Ingestion & ImageNet Normalization</div>
-                    <div class="step-desc">128x128 input upsampled to 224x224x3, z-score standardized (μ=[0.485, 0.456, 0.406], σ=[0.229, 0.224, 0.225]).</div>
-                  </div>
-                </div>
-
-                <div class="step-card" id="step-card-2">
-                  <div class="step-num">02</div>
-                  <div class="step-body">
-                    <div class="step-title">Parallel Filter Synthesis (Raw vs HE vs CLAHE)</div>
-                    <div class="step-desc">Applies identity unenhanced slice, global equalized histogram, and 8x8 tiled CLAHE (clip=2.0).</div>
-                  </div>
-                </div>
-
-                <div class="step-card" id="step-card-3">
-                  <div class="step-num">03</div>
-                  <div class="step-body">
-                    <div class="step-title">ResNet-18 Tri-Model Forward Pass</div>
-                    <div class="step-desc">Extracts 512-dimensional bottleneck embeddings and generates 4-class calibrated softmax distributions.</div>
-                  </div>
-                </div>
-
-                <div class="step-card" id="step-card-4">
-                  <div class="step-num">04</div>
-                  <div class="step-body">
-                    <div class="step-title">Layer-4 Grad-CAM Activation Synthesis</div>
-                    <div class="step-desc">Computes gradients ∂Yᶜ/∂Aᵏ on final convolutional block, synthesizing 60/40 anatomical overlays.</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="clinical-disclaimer-box">
-                <i data-lucide="alert-circle"></i>
-                <span>Investigational decision-support tool adhering to RSNA CLAIM 2024. For research exploration only.</span>
-              </div>
-
-              <!-- Quick Local Disk Proof Launcher -->
-              <div style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-color); display: flex; gap: 0.5rem;">
-                <button type="button" class="btn btn-secondary btn-sm" style="flex: 1; font-size: 0.72rem; justify-content: center;" onclick="fetch('/api/open-run-folder', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({})})" title="Opens results/app_runs in Windows Explorer">
-                  <i data-lucide="folder-search"></i>
-                  <span>Proof 1: Open Disk Runs</span>
-                </button>
-              </div>
+              <nav class="story-scene-dots" id="story-scene-dots" aria-label="Scene selector"></nav>
             </div>
 
-          </div>
+            <div id="story-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+            <p class="story-motion-notice" id="story-motion-notice" hidden></p>
 
-          <!-- Processing State Banner -->
-          <div class="processing-strip" id="processing-strip" style="display: none;">
-            <div class="spinner-box">
-              <div class="flat-spinner"></div>
-            </div>
-            <div class="processing-text">
-              <h4>Processing Axial MRI Across 3 Deep Neural Networks...</h4>
-              <p id="processing-status-detail">Synthesizing Layer-4 Grad-CAM activation tensors & consensus metrics...</p>
-            </div>
-          </div>
-
-          <!-- Dynamic Analysis Results Container -->
-          <div class="results-container" id="results-container" style="display: none;">
-
-            <!-- Consensus Decision Banner -->
-            <div class="consensus-banner" id="consensus-banner">
-              <div class="consensus-icon-circle" id="consensus-icon-circle">
-                <i data-lucide="check-circle-2" id="consensus-icon"></i>
+            <!-- Compact Minimal Scene Title Line -->
+            <div class="wb-header-strip">
+              <div class="story-badge-row" hidden>
+                <span class="badge badge-outline" id="story-fixture-tag" hidden>Shell Fixture</span>
               </div>
-              <div class="consensus-content">
-                <div class="consensus-status-line">
-                  <span class="consensus-tag" id="consensus-badge">CONSENSUS VERIFIED</span>
+              <h3 class="story-scene-title" id="story-scene-title"></h3>
+              <p class="story-scene-text" id="story-scene-text"></p>
+            </div>
+
+            <!-- Generous Free Whiteboard Visualization Stage -->
+            <figure class="wb-stage-figure">
+              <div class="wb-canvas" id="story-visual-host"></div>
+              <figcaption class="wb-figcaption sr-only" id="story-visual-caption"></figcaption>
+            </figure>
+
+            <!-- Compact Bottom Bar: Single Concise Caution + Collapsed Audit Sources -->
+            <div class="wb-meta-strip">
+              <p class="wb-caveat-pill" id="story-caveat-box" hidden>
+                <strong>Note:</strong> <span id="story-caveat-text"></span>
+              </p>
+              <details class="compact-disclosure wb-sources-disclosure" id="story-details">
+                <summary id="story-details-summary">Audit numbers &amp; sources</summary>
+                <div class="disclosure-body">
+                  <p class="story-evidence-line">
+                    <strong>Source:</strong> <span id="story-evidence-ref"></span>
+                  </p>
+                  <div id="story-details-body" class="mt-2"></div>
                 </div>
-                <h3 id="consensus-title">Full Consensus: 3/3 Independent Models Agree</h3>
-                <p id="consensus-summary" class="consensus-desc">
-                  All three independent ResNet-18 architectures unanimously diagnosed this scan.
-                </p>
-              </div>
-              <div class="consensus-actions">
-                <button class="btn btn-outline btn-sm" id="btn-open-run-folder" title="Open newly generated timestamped run folder on local disk (Proof 1)">
-                  <i data-lucide="folder-check"></i>
-                  <span>Verify Run Disk Folder</span>
-                </button>
-                <button class="btn btn-secondary btn-sm" id="btn-download-run-report">
-                  <i data-lucide="file-down"></i>
-                  <span>Patient PDF Report</span>
-                </button>
-                <button class="btn btn-primary btn-sm" id="btn-jump-gradcam">
-                  <i data-lucide="eye"></i>
-                  <span>Inspect Grad-CAM Tri-View</span>
-                </button>
-              </div>
+              </details>
             </div>
+          </section>
 
-            <!-- Model Predictions & Probability Meters (3 Columns) -->
-            <div class="models-tri-grid" id="models-tri-grid">
-              <!-- Populated dynamically via app.js -->
-            </div>
-
-            <!-- Tabular Comparison Strip -->
-            <div class="card card-table">
-              <div class="card-header">
-                <div class="card-title">
-                  <i data-lucide="table-2"></i>
-                  <h3>Multi-Model Diagnostic Probability Matrix</h3>
-                </div>
-                <span class="badge badge-outline">Softmax Normalized</span>
-              </div>
-              <div class="table-container">
-                <table class="clinical-table" id="matrix-table">
-                  <thead>
-                    <tr>
-                      <th>Model Architecture</th>
-                      <th>Filter Preprocessing</th>
-                      <th>Primary Diagnosis</th>
-                      <th>Confidence</th>
-                      <th>Mild Demented</th>
-                      <th>Moderate Demented</th>
-                      <th>Non Demented</th>
-                      <th>Very Mild</th>
-                    </tr>
-                  </thead>
-                  <tbody id="matrix-table-body">
-                    <!-- Dynamic -->
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-          </div>
-
+          <div id="lit-helper-host"></div>
         </section>
 
-
-        <!-- ======================================================== -->
-        <!-- TAB 2: GRAD-CAM SALIENCY TRI-VIEW STUDIO                 -->
-        <!-- ======================================================== -->
-        <section class="tab-pane" id="tab-gradcam">
-
-          <div class="page-intro-strip">
+        <!-- DESTINATION 2: FINAL RESULTS -->
+        <section class="dest-panel" id="section-results" aria-labelledby="final-results-heading" hidden>
+          <div class="page-intro-strip compact-intro">
             <div class="intro-left">
-              <h2>Grad-CAM Explainability Tri-View Studio</h2>
-              <p>Comparative visual explainability contrasting <strong>Raw Baseline</strong>, <strong>Global Histogram Equalization</strong>, and <strong>Adaptive CLAHE</strong> saliency localization on identical brain slices.</p>
-            </div>
-            <div class="intro-right">
-              <!-- View Mode Toggle -->
-              <div class="view-mode-toggle" id="gradcam-view-toggle">
-                <button class="toggle-btn active" data-mode="overlay">
-                  <i data-lucide="layers"></i> 60/40 Overlay
-                </button>
-                <button class="toggle-btn" data-mode="heatmap">
-                  <i data-lucide="flame"></i> Heatmap Only
-                </button>
-                <button class="toggle-btn" data-mode="preprocessed">
-                  <i data-lucide="sliders"></i> Preprocessed
-                </button>
-                <button class="toggle-btn" data-mode="quad">
-                  <i data-lucide="grid"></i> Full Pipeline
-                </button>
-              </div>
+              <h2 id="final-results-heading" tabindex="-1">Final results</h2>
+              <p>Stage 15 3-seed ResNet-18 ensemble &mdash; validation vs. previously consulted internal test.</p>
             </div>
           </div>
 
-          <!-- Empty State Warning if No Scan Analyzed Yet -->
-          <div class="empty-state-card" id="gradcam-empty-state">
-            <i data-lucide="image-off" class="empty-icon"></i>
-            <h3>No Live MRI Scan Analyzed Yet</h3>
-            <p>Upload a scan or choose one from the Quick Test Gallery in the Live Analysis tab to generate live 3-model Grad-CAM heatmaps.</p>
-            <button class="btn btn-primary btn-sm" onclick="switchTab('tab-analysis')">
-              <i data-lucide="arrow-left"></i> Go to Live Analysis Tab
-            </button>
+          <div id="final-results-host">
+            <noscript>
+              <div class="card">
+                <div class="card-body">
+                  <p>Enable JavaScript to inspect Stage 15 validation (956/960 = 99.58%) and Stage 18 previously consulted internal test (951/960 = 99.06%) results.</p>
+                </div>
+              </div>
+            </noscript>
           </div>
-
-          <!-- Interactive Tri-View Columns -->
-          <div class="gradcam-studio-grid" id="gradcam-studio-grid" style="display: none;">
-
-            <!-- Column 1: Raw Grayscale Baseline -->
-            <div class="gradcam-card" id="xai-card-baseline">
-              <div class="gradcam-card-header">
-                <div class="model-badge-header">
-                  <span class="model-code">A</span>
-                  <h4>Baseline ResNet-18</h4>
-                </div>
-                <span class="badge badge-subtle">Raw Grayscale</span>
-              </div>
-
-              <div class="gradcam-image-frame">
-                <img id="xai-img-baseline" src="" alt="Raw Baseline Grad-CAM">
-                <div class="image-overlay-tag" id="xai-tag-baseline">Overlay (60/40)</div>
-                <button class="btn-inspect-zoom" onclick="openZoomModal('baseline')" title="Expand View">
-                  <i data-lucide="maximize-2"></i>
-                </button>
-              </div>
-
-              <div class="xai-diagnosis-line">
-                <div class="diag-class" id="xai-class-baseline">--</div>
-                <div class="diag-conf" id="xai-conf-baseline">--%</div>
-              </div>
-
-              <div class="xai-anatomy-box">
-                <div class="anatomy-title"><i data-lucide="crosshair"></i> Saliency Characteristics:</div>
-                <p>Standard raw grayscale inputs guide attention toward coarse ventricular dilation and gross brain contours, but lack localized contrast around the hippocampus.</p>
-              </div>
-            </div>
-
-            <!-- Column 2: Global Histogram Equalization (HE) -->
-            <div class="gradcam-card" id="xai-card-he">
-              <div class="gradcam-card-header">
-                <div class="model-badge-header">
-                  <span class="model-code">B</span>
-                  <h4>Global HE ResNet-18</h4>
-                </div>
-                <span class="badge badge-warning">Global HE (Noise)</span>
-              </div>
-
-              <div class="gradcam-image-frame">
-                <img id="xai-img-he" src="" alt="Global HE Grad-CAM">
-                <div class="image-overlay-tag" id="xai-tag-he">Overlay (60/40)</div>
-                <button class="btn-inspect-zoom" onclick="openZoomModal('he')" title="Expand View">
-                  <i data-lucide="maximize-2"></i>
-                </button>
-              </div>
-
-              <div class="xai-diagnosis-line">
-                <div class="diag-class" id="xai-class-he">--</div>
-                <div class="diag-conf" id="xai-conf-he">--%</div>
-              </div>
-
-              <div class="xai-anatomy-box xai-anatomy-alert">
-                <div class="anatomy-title"><i data-lucide="alert-triangle"></i> Background Noise Blowout:</div>
-                <p>Global equalization aggressively stretches high-frequency background noise. Grad-CAM saliency scatters diffusely over non-brain air and skull margins.</p>
-              </div>
-            </div>
-
-            <!-- Column 3: CLAHE ResNet-18 (Adaptive Contrast Saliency) -->
-            <div class="gradcam-card" id="xai-card-clahe">
-              <div class="gradcam-card-header">
-                <div class="model-badge-header">
-                  <span class="model-code">C</span>
-                  <h4>CLAHE ResNet-18</h4>
-                </div>
-                <span class="badge badge-outline">Adaptive Contrast (8x8)</span>
-              </div>
-
-              <div class="gradcam-image-frame">
-                <img id="xai-img-clahe" src="" alt="CLAHE Grad-CAM">
-                <div class="image-overlay-tag" id="xai-tag-clahe">Overlay (60/40)</div>
-                <button class="btn-inspect-zoom" onclick="openZoomModal('clahe')" title="Expand View">
-                  <i data-lucide="maximize-2"></i>
-                </button>
-              </div>
-
-              <div class="xai-diagnosis-line">
-                <div class="diag-class" id="xai-class-clahe">--</div>
-                <div class="diag-conf" id="xai-conf-clahe">--%</div>
-              </div>
-
-              <div class="xai-anatomy-box xai-anatomy-success">
-                <div class="anatomy-title"><i data-lucide="check-circle-2"></i> Sharp Anatomical Focus:</div>
-                <p>Tile-based contrast limiting (8x8 tiles, clip=2.0) eliminates noise blowout while sharply focusing activation tensors onto temporal horns and periventricular atrophy.</p>
-              </div>
-            </div>
-
-          </div>
-
-          <!-- Anatomical Biomarker Interpretation Card -->
-          <div class="card card-biomarkers">
-            <div class="card-header">
-              <div class="card-title">
-                <i data-lucide="scan-line"></i>
-                <h3>Clinical Neuroanatomical Correlates & Diagnostic Signatures</h3>
-              </div>
-              <span class="badge badge-outline">Radiological Correlation</span>
-            </div>
-
-            <div class="biomarker-grid">
-              <div class="biomarker-item">
-                <div class="biomarker-indicator bi-ventricle"></div>
-                <div>
-                  <h4>Lateral Ventricular Enlargement</h4>
-                  <p>Expansion of anterior and posterior horns of the lateral ventricles due to compensatory ex-vacuo hydrocephalus following periventricular brain parenchymal loss.</p>
-                </div>
-              </div>
-
-              <div class="biomarker-item">
-                <div class="biomarker-indicator bi-hippo"></div>
-                <div>
-                  <h4>Hippocampal Complex & Temporal Atrophy</h4>
-                  <p>Volume loss in the medial temporal lobe, entorhinal cortex, and hippocampus; primary anatomical hallmark differentiating healthy aging from early MCI.</p>
-                </div>
-              </div>
-
-              <div class="biomarker-item">
-                <div class="biomarker-indicator bi-sulci"></div>
-                <div>
-                  <h4>Cortical Sulcal Prominence & Sylvian Fissure</h4>
-                  <p>Widening of cerebral sulci and Sylvian fissures reflecting progressive cortical mantle thinning across frontotemporal regions.</p>
-                </div>
-              </div>
-
-              <div class="biomarker-item">
-                <div class="biomarker-indicator bi-wm"></div>
-                <div>
-                  <h4>White-Matter / Gray-Matter Demarcation</h4>
-                  <p>Preservation of structural boundaries and attenuation of subcortical hyperintensities, critical for avoiding false positives.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
         </section>
 
-
-        <!-- ======================================================== -->
-        <!-- TAB 3: BENCHMARK RESULTS & RIGOROUS EVALUATION           -->
-        <!-- ======================================================== -->
-        <section class="tab-pane" id="tab-benchmarks">
-
-          <div class="page-intro-strip">
+        <!-- DESTINATION 3: ANALYZE AN MRI -->
+        <section class="dest-panel" id="section-analyze" aria-labelledby="analyze-mri-heading" hidden>
+          <div class="page-intro-strip compact-intro">
             <div class="intro-left">
-              <h2>Phase 1 Quantitative Benchmarks & Statistical Audits</h2>
-              <p>Rigorous holdout test evaluation (N=960 scans, 15% stratified split) across 48 multi-seed training runs. Pre-registered hypotheses evaluated with paired McNemar testing and Wilson 95% confidence intervals.</p>
-            </div>
-            <div class="intro-right">
-              <a href="/api/download-phase1-report" class="btn btn-secondary btn-sm">
-                <i data-lucide="file-text"></i> Download Full Academic PDF (9 Pages)
-              </a>
+              <h2 id="analyze-mri-heading" tabindex="-1">Analyze MRI &amp; Grad-CAM</h2>
+              <p>2D PNG / JPG / JPEG slice (100 B &ndash; 10 MiB, &le; 16 MP) &middot; Frozen Stage 15 3-seed ResNet-18 ensemble.</p>
             </div>
           </div>
 
-          <!-- Key Metrics KPI Ribbon (4 Metric Cards) -->
-          <div class="kpi-ribbon">
-            <div class="kpi-card">
-              <div class="kpi-label">Peak Test Accuracy</div>
-              <div class="kpi-value text-blue">97.50%</div>
-              <div class="kpi-subtext">936 / 960 Scans (Seed 17)</div>
-              <div class="kpi-badge badge-blue">Wilson 95% CI: [96.31%, 98.31%]</div>
-            </div>
-
-            <div class="kpi-card">
-              <div class="kpi-label">Peak Macro-Averaged F1</div>
-              <div class="kpi-value text-emerald">98.20%</div>
-              <div class="kpi-subtext">Mean: 96.58% ± 1.97% (3 Seeds)</div>
-              <div class="kpi-badge badge-emerald">Bootstrap 95% CI: [97.42%, 98.87%]</div>
-            </div>
-
-            <div class="kpi-card">
-              <div class="kpi-label">Moderate Dementia Recall</div>
-              <div class="kpi-value text-amber">100.0%</div>
-              <div class="kpi-subtext">0 False Negatives (Severe Stage)</div>
-              <div class="kpi-badge badge-amber">Class-Weighted CE Loss</div>
-            </div>
-
-            <div class="kpi-card">
-              <div class="kpi-label">Paired Statistical Significance</div>
-              <div class="kpi-value text-purple">p = 0.0015</div>
-              <div class="kpi-subtext">McNemar's Test vs Baseline Control</div>
-              <div class="kpi-badge badge-purple">χ² = 10.081 • Odds Ratio = 2.44</div>
-            </div>
+          <div id="analyze-workflow-host">
+            <noscript>
+              <div class="card">
+                <div class="card-body">
+                  <p>Enable JavaScript and serve the application through the local FastAPI backend to upload and inspect a 2D PNG, JPG, or JPEG brain-MRI slice.</p>
+                </div>
+              </div>
+            </noscript>
           </div>
-
-          <!-- Multi-Seed Experimental Leaderboard Table -->
-          <div class="card card-table mb-4">
-            <div class="card-header">
-              <div class="card-title">
-                <i data-lucide="trophy"></i>
-                <h3>Multi-Seed Test Evaluation Leaderboard (N = 960 Holdout Scans)</h3>
-              </div>
-              <span class="badge badge-outline">Audited Across Seeds 17, 42, 2026</span>
-            </div>
-
-            <div class="table-container">
-              <table class="clinical-table leaderboard-table">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>Model Pipeline</th>
-                    <th>Preprocessing</th>
-                    <th>Augmentation Policy</th>
-                    <th>Test Accuracy</th>
-                    <th>Macro-F1</th>
-                    <th>Bal. Acc</th>
-                    <th>Mod. Recall</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr class="leaderboard-winner">
-                    <td><span class="rank-badge rank-1">1</span></td>
-                    <td><strong>raw_rot5</strong></td>
-                    <td>Original Grayscale</td>
-                    <td>RandomRotation(±5°)</td>
-                    <td><strong>96.56% ± 1.20%</strong></td>
-                    <td><strong>96.58% ± 1.97%</strong></td>
-                    <td><strong>96.66% ± 2.61%</strong></td>
-                    <td><strong>96.30% ± 6.42%</strong></td>
-                    <td><span class="badge badge-success">Frozen Winner</span></td>
-                  </tr>
-                  <tr>
-                    <td><span class="rank-badge rank-2">2</span></td>
-                    <td><strong>clahe15_rot5</strong></td>
-                    <td>CLAHE (clip=1.5, 8x8)</td>
-                    <td>RandomRotation(±5°)</td>
-                    <td>95.80% ± 0.90%</td>
-                    <td>96.34% ± 0.42%</td>
-                    <td>95.92% ± 0.63%</td>
-                    <td>96.30% ± 6.42%</td>
-                    <td><span class="badge badge-subtle">Runner Up</span></td>
-                  </tr>
-                  <tr>
-                    <td><span class="rank-badge">3</span></td>
-                    <td><strong>raw_rot10</strong></td>
-                    <td>Original Grayscale</td>
-                    <td>RandomRotation(±10°) [Legacy]</td>
-                    <td>96.11% ± 1.67%</td>
-                    <td>95.38% ± 2.49%</td>
-                    <td>95.04% ± 2.56%</td>
-                    <td>92.59% ± 6.42%</td>
-                    <td><span class="badge badge-warning">High Variance</span></td>
-                  </tr>
-                  <tr>
-                    <td><span class="rank-badge">4</span></td>
-                    <td><strong>raw_no_aug</strong></td>
-                    <td>Original Grayscale</td>
-                    <td>None [Baseline Control]</td>
-                    <td>94.72% ± 0.42%</td>
-                    <td>93.97% ± 1.69%</td>
-                    <td>93.05% ± 3.55%</td>
-                    <td>88.89% ± 11.11%</td>
-                    <td><span class="badge badge-outline">Baseline</span></td>
-                  </tr>
-                  <tr>
-                    <td><span class="rank-badge">5</span></td>
-                    <td><strong>clahe20_rot5</strong></td>
-                    <td>CLAHE (clip=2.0, 8x8)</td>
-                    <td>RandomRotation(±5°)</td>
-                    <td>95.10% ± 0.81%</td>
-                    <td>94.61% ± 1.10%</td>
-                    <td>94.20% ± 1.34%</td>
-                    <td>94.12% ± 5.88%</td>
-                    <td><span class="badge badge-outline">Candidate</span></td>
-                  </tr>
-                  <tr>
-                    <td><span class="rank-badge">6</span></td>
-                    <td><strong>he_no_aug</strong></td>
-                    <td>Global EqualizeHist</td>
-                    <td>None</td>
-                    <td>78.23% ± 2.15%</td>
-                    <td>79.76% ± 2.30%</td>
-                    <td>82.49% ± 3.12%</td>
-                    <td>88.89% ± 8.00%</td>
-                    <td><span class="badge badge-danger">Noise Degraded</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Confusion Matrix & Error Topology Grid -->
-          <div class="metrics-dual-grid">
-
-            <!-- Left: Confusion Matrix Grid -->
-            <div class="card">
-              <div class="card-header">
-                <div class="card-title">
-                  <i data-lucide="grid"></i>
-                  <h3>Peak Test Confusion Matrix (Seed 17 • 936 / 960 Correct)</h3>
-                </div>
-                <span class="badge badge-blue">97.50% Diagonal Acc</span>
-              </div>
-
-              <div class="cm-table-container">
-                <table class="cm-grid-table">
-                  <thead>
-                    <tr>
-                      <th rowspan="2" class="cm-corner">True Pathology</th>
-                      <th colspan="4" class="cm-superhdr">Predicted Diagnosis (ResNet-18)</th>
-                      <th rowspan="2" class="cm-totalhdr">Class Recall</th>
-                    </tr>
-                    <tr>
-                      <th>Mild Dem.</th>
-                      <th>Mod. Dem.</th>
-                      <th>Non Dem.</th>
-                      <th>Very Mild</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td class="cm-row-label"><strong>Mild Demented</strong></td>
-                      <td class="cm-cell cm-diag">133</td>
-                      <td class="cm-cell cm-zero">0</td>
-                      <td class="cm-cell cm-err">1</td>
-                      <td class="cm-cell cm-err">1</td>
-                      <td class="cm-cell cm-stat">98.5%</td>
-                    </tr>
-                    <tr>
-                      <td class="cm-row-label"><strong>Moderate Demented</strong></td>
-                      <td class="cm-cell cm-zero">0</td>
-                      <td class="cm-cell cm-diag cm-perfect">9</td>
-                      <td class="cm-cell cm-zero">0</td>
-                      <td class="cm-cell cm-zero">0</td>
-                      <td class="cm-cell cm-stat cm-perfect-text">100.0%</td>
-                    </tr>
-                    <tr>
-                      <td class="cm-row-label"><strong>Non Demented</strong></td>
-                      <td class="cm-cell cm-err">3</td>
-                      <td class="cm-cell cm-zero">0</td>
-                      <td class="cm-cell cm-diag">466</td>
-                      <td class="cm-cell cm-err">11</td>
-                      <td class="cm-cell cm-stat">97.1%</td>
-                    </tr>
-                    <tr>
-                      <td class="cm-row-label"><strong>Very Mild Demented</strong></td>
-                      <td class="cm-cell cm-zero">0</td>
-                      <td class="cm-cell cm-zero">0</td>
-                      <td class="cm-cell cm-err">8</td>
-                      <td class="cm-cell cm-diag">328</td>
-                      <td class="cm-cell cm-stat">97.6%</td>
-                    </tr>
-                  </tbody>
-                  <tfoot>
-                    <tr class="cm-footer-row">
-                      <td><strong>Precision</strong></td>
-                      <td>97.8%</td>
-                      <td>100.0%</td>
-                      <td>98.1%</td>
-                      <td>96.5%</td>
-                      <td><strong>97.50% Acc</strong></td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-
-              <div class="cm-insights-box">
-                <div class="insight-bullet">
-                  <i data-lucide="check-check"></i>
-                  <span><strong>Zero Severe False Negatives:</strong> 100.0% sensitivity on Moderate Dementia (0 severe cases misdiagnosed as normal controls).</span>
-                </div>
-                <div class="insight-bullet">
-                  <i data-lucide="info"></i>
-                  <span><strong>Borderline Error Concentration:</strong> 19 of the 24 errors (79.2%) clustered strictly between Non-Demented and Very Mild Demented, which mirrors the documented clinical grey-zone between normal aging and Mild Cognitive Impairment (MCI).</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Right: Statistical Rigor & McNemar Tests -->
-            <div class="card">
-              <div class="card-header">
-                <div class="card-title">
-                  <i data-lucide="calculator"></i>
-                  <h3>Paired Hypothesis Testing & Odds Ratios</h3>
-                </div>
-                <span class="badge badge-purple">Edwards Continuity Correction</span>
-              </div>
-
-              <div class="stats-card-body">
-                <div class="mcnemar-stat-row">
-                  <div class="mcnemar-stat-item">
-                    <span class="mcnemar-label">McNemar Chi-Square (χ²):</span>
-                    <span class="mcnemar-val">10.081</span>
-                  </div>
-                  <div class="mcnemar-stat-item">
-                    <span class="mcnemar-label">Degrees of Freedom:</span>
-                    <span class="mcnemar-val">df = 1</span>
-                  </div>
-                  <div class="mcnemar-stat-item">
-                    <span class="mcnemar-label">Asymptotic p-value:</span>
-                    <span class="mcnemar-val text-emerald font-bold">0.001498 (p &lt; 0.01)</span>
-                  </div>
-                  <div class="mcnemar-stat-item">
-                    <span class="mcnemar-label">Odds Ratio (OR):</span>
-                    <span class="mcnemar-val">2.44 [95% CI: 1.41 - 4.23]</span>
-                  </div>
-                </div>
-
-                <div class="contingency-mini-table">
-                  <div class="contingency-title">Paired 2x2 Contingency Table (Winner vs Baseline Control):</div>
-                  <table class="clinical-table mini-table">
-                    <tr>
-                      <th>Contingency Cell</th>
-                      <th>Condition</th>
-                      <th>Count</th>
-                    </tr>
-                    <tr>
-                      <td>Both Models Correct</td>
-                      <td>Winner (Correct) &amp; Baseline (Correct)</td>
-                      <td>892 Scans</td>
-                    </tr>
-                    <tr class="highlight-green">
-                      <td>Winner Advantage (b)</td>
-                      <td>Winner (Correct) &amp; Baseline (Wrong)</td>
-                      <td><strong>44 Scans</strong></td>
-                    </tr>
-                    <tr class="highlight-red">
-                      <td>Baseline Advantage (c)</td>
-                      <td>Baseline (Correct) &amp; Winner (Wrong)</td>
-                      <td><strong>18 Scans</strong></td>
-                    </tr>
-                    <tr>
-                      <td>Both Models Incorrect</td>
-                      <td>Winner (Wrong) &amp; Baseline (Wrong)</td>
-                      <td>6 Scans</td>
-                    </tr>
-                  </table>
-                </div>
-
-                <div class="confidence-intervals-block">
-                  <div class="ci-title">Wilson Score 95% Confidence Intervals (z = 1.96):</div>
-                  <div class="ci-bar-row">
-                    <span class="ci-name">Seed 17 (97.50%):</span>
-                    <span class="ci-range">[96.31% — 98.31%]</span>
-                  </div>
-                  <div class="ci-bar-row">
-                    <span class="ci-name">Seed 42 (96.98%):</span>
-                    <span class="ci-range">[95.70% — 97.89%]</span>
-                  </div>
-                  <div class="ci-bar-row">
-                    <span class="ci-name">Seed 2026 (95.21%):</span>
-                    <span class="ci-range">[93.68% — 96.42%]</span>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-
-          </div>
-
-          <!-- Publication Visuals Section (Embedded High-Res Panels) -->
-          <div class="card mt-4">
-            <div class="card-header">
-              <div class="card-title">
-                <i data-lucide="image"></i>
-                <h3>Publication-Grade Metric Visualizations & Evaluation Panels</h3>
-              </div>
-              <span class="badge badge-outline">High-Resolution Vector / PNG</span>
-            </div>
-
-            <div class="figures-gallery-grid">
-              <div class="figure-card">
-                <div class="figure-frame">
-                  <img src="/results/comparison/model_metrics_comparison_bar.png" alt="Comparative Model Metrics Bar" class="panel-img" onclick="openImageModal(this.src, 'Stage 6 & 7 Comparative Model Metrics Bar Chart')">
-                </div>
-                <div class="figure-caption">
-                  <strong>Figure 1:</strong> Multi-Model Comparative Performance Metrics (Accuracy, Macro-F1, Precision, Recall).
-                </div>
-              </div>
-
-              <div class="figure-card">
-                <div class="figure-frame">
-                  <img src="/results/comparison/all_confusion_matrices.png" alt="Comparative Confusion Matrices" class="panel-img" onclick="openImageModal(this.src, 'Comparative Test Cohort Confusion Matrices Across All Models')">
-                </div>
-                <div class="figure-caption">
-                  <strong>Figure 2:</strong> Comparative Confusion Matrices Across Baseline, HE, and CLAHE Pipeline Arms.
-                </div>
-              </div>
-
-              <div class="figure-card">
-                <div class="figure-frame">
-                  <img src="/results/evaluation/final_test_evaluation_panel.png" alt="Final Test Evaluation Panel" class="panel-img" onclick="openImageModal(this.src, 'Stage 7 Final Test Evaluation 4-Panel Research Figure')">
-                </div>
-                <div class="figure-caption">
-                  <strong>Figure 3:</strong> Stage 7 Comprehensive 4-Panel Test Cohort Evaluation Dashboard.
-                </div>
-              </div>
-            </div>
-          </div>
-
         </section>
-
-
-        <!-- ======================================================== -->
-        <!-- TAB 4: LITERATURE REVIEW (20 PAPERS) & PHASE 2 ROADMAP   -->
-        <!-- ======================================================== -->
-        <section class="tab-pane" id="tab-roadmap">
-
-          <div class="page-intro-strip">
-            <div class="intro-left">
-              <h2>Systematic Literature Review (20 Papers) & Phase 2 Vision</h2>
-              <p>Critical forensic audit of 20 recent peer-reviewed neuroimaging publications (2020–2024), uncovering systematic methodology pitfalls and establishing our Phase 2 research blueprint.</p>
-            </div>
-            <div class="intro-right">
-              <a href="/api/download-phase1-report" class="btn btn-secondary btn-sm">
-                <i data-lucide="book-marked"></i> Read Literature Audit in Phase 1 PDF
-              </a>
-            </div>
-          </div>
-
-          <!-- Pitfalls & Defense Grid -->
-          <div class="literature-audit-grid">
-
-            <div class="card card-warning-border">
-              <div class="card-header">
-                <div class="card-title">
-                  <i data-lucide="alert-octagon" class="text-crimson"></i>
-                  <h3>Common Pitfall 1: 2D Slice-Level Data Leakage</h3>
-                </div>
-                <span class="badge badge-danger">High Severity in 14/20 Papers</span>
-              </div>
-              <div class="card-body">
-                <p>Over 70% of reviewed literature performed random train/test splits across 2D slices without grouping by patient subject ID. As proven by <em>Yagis et al. (Nature Sci Rep 2021)</em>, adjacent 2D slices from the same 3D MRI volume share <strong>543 perceptual near-duplicate clusters</strong>, inflating reported accuracies by 15%–25%.</p>
-                <div class="solution-box">
-                  <strong>BrainScope-XAI Defense:</strong> Stage 1 perceptual hashing audit, explicitly documenting split leakage boundaries and pre-registering internal holdout limits under RSNA CLAIM 2024 guidelines.
-                </div>
-              </div>
-            </div>
-
-            <div class="card card-warning-border">
-              <div class="card-header">
-                <div class="card-title">
-                  <i data-lucide="scale" class="text-amber"></i>
-                  <h3>Common Pitfall 2: Unweighted 50:1 Class Imbalance</h3>
-                </div>
-                <span class="badge badge-warning">Severe Clinical Risk in 11/20 Papers</span>
-              </div>
-              <div class="card-body">
-                <p>Standard Alzheimer datasets contain 50x fewer Moderate Demented scans than healthy controls. Papers utilizing standard unweighted cross-entropy loss report 95%+ accuracy while exhibiting <strong>under 80% recall on severe dementia</strong>—a disastrous clinical failure mode.</p>
-                <div class="solution-box">
-                  <strong>BrainScope-XAI Defense:</strong> Inverse class-frequency weighting ($w_c$) applied exclusively to training losses, guaranteeing <strong>100.0% recall on Moderate Dementia</strong> with zero false alarms.
-                </div>
-              </div>
-            </div>
-
-            <div class="card card-warning-border">
-              <div class="card-header">
-                <div class="card-title">
-                  <i data-lucide="shuffle" class="text-blue"></i>
-                  <h3>Common Pitfall 3: Single-Seed Cherry-Picking</h3>
-                </div>
-                <span class="badge badge-blue">Statistical Fragility in 17/20 Papers</span>
-              </div>
-              <div class="card-body">
-                <p>85% of surveyed studies reported a single training run with arbitrary random seeds. In our Stage 2 and Stage 4 empirical evaluations, legacy pipelines exhibited variance of ±2.26% across seeds, invalidating single-run claims.</p>
-                <div class="solution-box">
-                  <strong>BrainScope-XAI Defense:</strong> Complete multi-seed evaluation across 3 fixed seeds (`17, 42, 2026`) with formal Wilson score 95% confidence intervals and paired McNemar tests.
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          <!-- Phase 2 Architecture Blueprint -->
-          <div class="card mt-4">
-            <div class="card-header">
-              <div class="card-title">
-                <i data-lucide="compass"></i>
-                <h3>Phase 2 Technical Roadmap & Next-Generation Enhancements</h3>
-              </div>
-              <span class="badge badge-success">Approved Research Arc</span>
-            </div>
-
-            <div class="roadmap-grid">
-              <div class="roadmap-col">
-                <div class="roadmap-pillar">
-                  <div class="pillar-num">Pillar I</div>
-                  <h4>Vision Transformer (ViT) & Multi-Scale Attention</h4>
-                  <p>Transitioning from pure CNN backbones to a hybrid <strong>Swin-Transformer / ViT-B/16</strong> architecture. Self-attention mechanisms capture long-range bilateral hemisphere symmetries and ventricular dilation that localized convolutions miss.</p>
-                  <ul class="roadmap-bullets">
-                    <li>Multi-head self-attention across 16x16 visual patches</li>
-                    <li>Global bilateral ventricular feature integration</li>
-                    <li>Attention-rollout explainability alongside Grad-CAM</li>
-                  </ul>
-                </div>
-              </div>
-
-              <div class="roadmap-col">
-                <div class="roadmap-pillar">
-                  <div class="pillar-num">Pillar II</div>
-                  <h4>3D Volumetric Structural MRI Ingestion</h4>
-                  <p>Expanding the pipeline from 2D axial slices to full 3D T1-weighted volumetric MRI sequences (ADNI / OASIS cohorts) with patient-level stratification, completely eliminating 2D slice-leakage vulnerabilities.</p>
-                  <ul class="roadmap-bullets">
-                    <li>3D ResNet-50 / 3D DenseNet volumetric backbones</li>
-                    <li>Automated FreeSurfer hippocampal subfield segmentation</li>
-                    <li>Patient-level cross-validation guarantees</li>
-                  </ul>
-                </div>
-              </div>
-
-              <div class="roadmap-col">
-                <div class="roadmap-pillar">
-                  <div class="pillar-num">Pillar III</div>
-                  <h4>Bayesian Deep Learning & Radiologist Triage</h4>
-                  <p>Integrating Monte Carlo Dropout and Deep Ensembles for principled epistemic uncertainty quantification. Borderline scans automatically generate flagged referral dossiers for radiologist second-reads.</p>
-                  <ul class="roadmap-bullets">
-                    <li>Calibrated predictive entropy & uncertainty maps</li>
-                    <li>Automated DICOM export with embedded XAI overlays</li>
-                    <li>Prospective clinical validation study</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </section>
-
       </main>
 
-      <!-- Global Footer -->
       <footer class="app-footer">
         <div class="footer-left">
-          <strong>BrainScope-XAI</strong> — Rigorous Deep Learning & Visual Explainability for Alzheimer's Staging
+          <strong>BrainScope-XAI</strong> · Research &amp; Educational Prototype
         </div>
         <div class="footer-right">
-          <span>RSNA CLAIM 2024 Compliant</span> • <span>MIT License</span> • <span>Multi-Seed Audited</span>
+          <span>2D image-level prototype · Not for clinical diagnosis or patient care</span>
         </div>
       </footer>
-
     </div>
   </div>
 
-  <!-- Modal: High-Res Image Inspection / Zoom -->
-  <div class="modal-backdrop" id="image-modal" style="display: none;">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <h4 id="modal-image-title">Inspection View</h4>
-        <button class="modal-close" onclick="closeImageModal()"><i data-lucide="x"></i></button>
-      </div>
-      <div class="modal-body">
-        <img id="modal-image-display" src="" alt="Expanded View">
-      </div>
-      <div class="modal-footer">
-        <span id="modal-image-caption" class="modal-caption"></span>
-        <button class="btn btn-secondary btn-sm" onclick="closeImageModal()">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Application Logic Scripts -->
-  <script src="app.js"></script>
+  <script defer src="story_data_history.js?v=20261215c"></script>
+  <script defer src="story_data_research.js?v=20261215c"></script>
+  <script defer src="ensemble_results_data.js?v=20261215c"></script>
+  <script defer src="gradcam_panel.js?v=20261215c"></script>
+  <script defer src="analyze_workflow.js?v=20261215c"></script>
+  <script defer src="literature_assistant.js?v=20261215c"></script>
+  <script defer src="story_controller.js?v=20261215c"></script>
+  <script defer src="app.js?v=20261215c"></script>
 </body>
 </html>
