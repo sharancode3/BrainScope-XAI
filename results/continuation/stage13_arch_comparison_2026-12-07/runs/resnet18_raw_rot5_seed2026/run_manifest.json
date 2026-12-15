@@ -1,0 +1,113 @@
+{
+  "run_id": "resnet18_raw_rot5_seed2026",
+  "arch_code": "resnet18",
+  "arch_display_name": "ResNet-18 (Matched Control)",
+  "seed": 2026,
+  "test_partition_loaded": false,
+  "validation_exploratory_only": true,
+  "splits_manifest_sha256": "d11d3a62e955e4631bffd409285f6ce966059c39ecaf1f1f4bbd6d4ed0b133ab",
+  "class_index_mapping": {
+    "0": "Mild_Demented",
+    "1": "Moderate_Demented",
+    "2": "Non_Demented",
+    "3": "Very_Mild_Demented"
+  },
+  "train_count": 4480,
+  "validation_count": 960,
+  "class_weights": [
+    1.7862838915470494,
+    24.88888888888889,
+    0.5,
+    0.7142857142857143
+  ],
+  "weight_provenance": {
+    "package": "torchvision==0.21.0+cu124",
+    "weight_enum": "ResNet18_Weights.IMAGENET1K_V1",
+    "official_source": "https://download.pytorch.org/models/resnet18-f37072fd.pth",
+    "pretrained_weight_file_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
+  },
+  "param_count": 11178564,
+  "trainable_params": 11178564,
+  "config": {
+    "preprocessing": "raw_grayscale_rgb_pil_224",
+    "train_augmentation": "RandomRotation(5)",
+    "val_augmentation": "none",
+    "optimizer": "Adam",
+    "lr": 0.0001,
+    "weight_decay": 0.0,
+    "effective_batch_size": 16,
+    "physical_batch_size": 16,
+    "grad_accum_steps": 1,
+    "max_epochs": 8,
+    "patience": 5,
+    "scheduler": null,
+    "label_smoothing": 0.0
+  },
+  "environment": {
+    "python": "3.10.11",
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "cuda": "12.4",
+    "cudnn": 90100,
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "gpu_total_vram_bytes": 4294443008,
+    "peak_cuda_allocated_bytes": 642177024,
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false
+  },
+  "duration_sec": 304.98,
+  "best_epoch": 5,
+  "best_checkpoint_path": "results\\continuation\\stage13_arch_comparison_2026-12-07\\runs\\resnet18_raw_rot5_seed2026\\checkpoints\\best_model.pth",
+  "best_checkpoint_sha256": "00182fbb7e72f6830d66f18e5614e2b1327fe6c3718330732c38b9925e709ad7",
+  "best_val_accuracy": 0.95625,
+  "best_val_balanced_accuracy": 0.9651397032693674,
+  "best_val_macro_f1": 0.9665648493957555,
+  "best_val_weighted_f1": 0.956288322668586,
+  "best_val_nll": 0.11934502961190031,
+  "best_val_brier": 0.06449478034018666,
+  "best_per_class_precision": {
+    "Mild_Demented": 0.9694656488549618,
+    "Moderate_Demented": 1.0,
+    "Non_Demented": 0.9644351464435147,
+    "Very_Mild_Demented": 0.9384164222873901
+  },
+  "best_per_class_recall": {
+    "Mild_Demented": 0.9477611940298507,
+    "Moderate_Demented": 1.0,
+    "Non_Demented": 0.9604166666666667,
+    "Very_Mild_Demented": 0.9523809523809523
+  },
+  "best_per_class_f1": {
+    "Mild_Demented": 0.9584905660377359,
+    "Moderate_Demented": 1.0,
+    "Non_Demented": 0.9624217118997912,
+    "Very_Mild_Demented": 0.9453471196454948
+  },
+  "best_confusion_matrix": [
+    [
+      127,
+      0,
+      2,
+      5
+    ],
+    [
+      0,
+      10,
+      0,
+      0
+    ],
+    [
+      3,
+      0,
+      461,
+      16
+    ],
+    [
+      1,
+      0,
+      15,
+      320
+    ]
+  ]
+}

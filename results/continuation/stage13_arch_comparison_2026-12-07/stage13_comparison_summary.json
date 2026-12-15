@@ -1,0 +1,186 @@
+{
+  "stage": "Stage 13 \u2014 Bounded Pretrained Architecture Comparison",
+  "test_partition_loaded": false,
+  "splits_manifest_sha256": "d11d3a62e955e4631bffd409285f6ce966059c39ecaf1f1f4bbd6d4ed0b133ab",
+  "train_class_weights": [
+    1.7862838915470494,
+    24.88888888888889,
+    0.5,
+    0.7142857142857143
+  ],
+  "recomputed_weights_max_diff": 0.0,
+  "aggregates": {
+    "resnet18": {
+      "display_name": "ResNet-18 (Matched Control)",
+      "param_count": 11178564,
+      "val_accuracy": {
+        "mean": 0.9690972222222223,
+        "sd": 0.011138204814128756
+      },
+      "val_balanced_accuracy": {
+        "mean": 0.9768645611229566,
+        "sd": 0.010158385494883551
+      },
+      "val_macro_f1": {
+        "mean": 0.9766166224668551,
+        "sd": 0.008729242130412339
+      },
+      "val_nll": {
+        "mean": 0.08910147261838008,
+        "sd": 0.026353549358597735
+      },
+      "val_brier": {
+        "mean": 0.047232296079190376,
+        "sd": 0.015036928518244183
+      },
+      "moderate_recall_n10": {
+        "mean": 1.0,
+        "sd": 0.0
+      },
+      "verymild_recall_n336": {
+        "mean": 0.9632936507936508,
+        "sd": 0.01202813060811721
+      },
+      "peak_vram_gb_max": 0.5980739593505859
+    },
+    "efficientnet_b0": {
+      "display_name": "EfficientNet-B0",
+      "param_count": 4012672,
+      "val_accuracy": {
+        "mean": 0.9517361111111111,
+        "sd": 0.011040356316378216
+      },
+      "val_balanced_accuracy": {
+        "mean": 0.9606524668325042,
+        "sd": 0.012379141902730949
+      },
+      "val_macro_f1": {
+        "mean": 0.9643153277162176,
+        "sd": 0.008678360314206768
+      },
+      "val_nll": {
+        "mean": 0.12943990443672376,
+        "sd": 0.01783521618859046
+      },
+      "val_brier": {
+        "mean": 0.07343636681486583,
+        "sd": 0.012876026586654859
+      },
+      "moderate_recall_n10": {
+        "mean": 1.0,
+        "sd": 0.0
+      },
+      "verymild_recall_n336": {
+        "mean": 0.9166666666666666,
+        "sd": 0.0350887682218798
+      },
+      "peak_vram_gb_max": 1.5330090522766113
+    },
+    "swin_t": {
+      "display_name": "Swin-Tiny (Compact Transformer)",
+      "param_count": 27522430,
+      "val_accuracy": {
+        "mean": 0.7322916666666667,
+        "sd": 0.1006866615766182
+      },
+      "val_balanced_accuracy": {
+        "mean": 0.7367859363894812,
+        "sd": 0.03753702527624656
+      },
+      "val_macro_f1": {
+        "mean": 0.743720491453671,
+        "sd": 0.08459980711603085
+      },
+      "val_nll": {
+        "mean": 0.592913243487768,
+        "sd": 0.14233505216041473
+      },
+      "val_brier": {
+        "mean": 0.3560103957549254,
+        "sd": 0.08876945770688804
+      },
+      "moderate_recall_n10": {
+        "mean": 0.7333333333333334,
+        "sd": 0.11547005383792519
+      },
+      "verymild_recall_n336": {
+        "mean": 0.689484126984127,
+        "sd": 0.09534654044063942
+      },
+      "peak_vram_gb_max": 2.184462070465088
+    }
+  },
+  "promotion_evaluation": {
+    "reference": "resnet18",
+    "candidates": {
+      "efficientnet_b0": {
+        "candidate": "efficientnet_b0",
+        "promoted": false,
+        "macro_f1_deltas_pp": {
+          "17": -0.9676,
+          "42": -2.5691,
+          "2026": -0.1537
+        },
+        "failure_reasons": [
+          "Seed 17: Macro-F1 delta -0.97 pp (not strictly > 0)",
+          "Seed 17: Mild_Demented recall dropped -3.73 pp (< -2.0 pp)",
+          "Seed 17: Very_Mild_Demented recall dropped -2.08 pp (< -2.0 pp)",
+          "Seed 42: Macro-F1 delta -2.57 pp (not strictly > 0)",
+          "Seed 42: Mild_Demented recall dropped -8.21 pp (< -2.0 pp)",
+          "Seed 42: Mild_Demented F1 dropped -2.89 pp (< -2.0 pp)",
+          "Seed 42: Non_Demented F1 dropped -3.10 pp (< -2.0 pp)",
+          "Seed 42: Very_Mild_Demented recall dropped -5.36 pp (< -2.0 pp)",
+          "Seed 42: Very_Mild_Demented F1 dropped -4.29 pp (< -2.0 pp)",
+          "Seed 2026: Macro-F1 delta -0.15 pp (not strictly > 0)",
+          "Seed 2026: Very_Mild_Demented recall dropped -6.55 pp (< -2.0 pp)",
+          "Mean accuracy dropped -1.74 pp",
+          "Mean balanced accuracy dropped -1.62 pp"
+        ]
+      },
+      "swin_t": {
+        "candidate": "swin_t",
+        "promoted": false,
+        "macro_f1_deltas_pp": {
+          "17": -18.6048,
+          "42": -33.4866,
+          "2026": -17.7775
+        },
+        "failure_reasons": [
+          "Seed 17: Macro-F1 delta -18.60 pp (not strictly > 0)",
+          "Seed 17: Moderate recall regressed -40.00 pp",
+          "Seed 17: Mild_Demented recall dropped -12.69 pp (< -2.0 pp)",
+          "Seed 17: Mild_Demented F1 dropped -16.07 pp (< -2.0 pp)",
+          "Seed 17: Moderate_Demented recall dropped -40.00 pp (< -2.0 pp)",
+          "Seed 17: Moderate_Demented F1 dropped -25.00 pp (< -2.0 pp)",
+          "Seed 17: Non_Demented recall dropped -9.17 pp (< -2.0 pp)",
+          "Seed 17: Non_Demented F1 dropped -12.28 pp (< -2.0 pp)",
+          "Seed 17: Very_Mild_Demented recall dropped -25.89 pp (< -2.0 pp)",
+          "Seed 17: Very_Mild_Demented F1 dropped -21.06 pp (< -2.0 pp)",
+          "Seed 42: Macro-F1 delta -33.49 pp (not strictly > 0)",
+          "Seed 42: Moderate recall regressed -20.00 pp",
+          "Seed 42: Mild_Demented recall dropped -18.66 pp (< -2.0 pp)",
+          "Seed 42: Mild_Demented F1 dropped -40.35 pp (< -2.0 pp)",
+          "Seed 42: Moderate_Demented recall dropped -20.00 pp (< -2.0 pp)",
+          "Seed 42: Moderate_Demented F1 dropped -23.81 pp (< -2.0 pp)",
+          "Seed 42: Non_Demented recall dropped -38.96 pp (< -2.0 pp)",
+          "Seed 42: Non_Demented F1 dropped -28.62 pp (< -2.0 pp)",
+          "Seed 42: Very_Mild_Demented recall dropped -37.80 pp (< -2.0 pp)",
+          "Seed 42: Very_Mild_Demented F1 dropped -41.17 pp (< -2.0 pp)",
+          "Seed 2026: Macro-F1 delta -17.78 pp (not strictly > 0)",
+          "Seed 2026: Moderate recall regressed -20.00 pp",
+          "Seed 2026: Mild_Demented recall dropped -28.36 pp (< -2.0 pp)",
+          "Seed 2026: Mild_Demented F1 dropped -19.45 pp (< -2.0 pp)",
+          "Seed 2026: Moderate_Demented recall dropped -20.00 pp (< -2.0 pp)",
+          "Seed 2026: Moderate_Demented F1 dropped -11.11 pp (< -2.0 pp)",
+          "Seed 2026: Non_Demented recall dropped -18.13 pp (< -2.0 pp)",
+          "Seed 2026: Non_Demented F1 dropped -15.55 pp (< -2.0 pp)",
+          "Seed 2026: Very_Mild_Demented recall dropped -18.45 pp (< -2.0 pp)",
+          "Seed 2026: Very_Mild_Demented F1 dropped -24.99 pp (< -2.0 pp)",
+          "Mean accuracy dropped -23.68 pp",
+          "Mean balanced accuracy dropped -24.01 pp"
+        ]
+      }
+    },
+    "selected_architecture": "resnet18 (retain matched reference)"
+  }
+}

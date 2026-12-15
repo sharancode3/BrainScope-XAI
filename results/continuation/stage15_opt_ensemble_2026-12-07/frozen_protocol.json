@@ -1,0 +1,58 @@
+{
+  "stage": "Stage 15 — Tiny Predeclared Optimization & Seed-Ensemble Evaluation",
+  "protocol_date": "2026-12-07",
+  "precondition_note": "Stage 13 retained resnet18 as the sole stable reference architecture (efficientnet_b0 and swin_t rejected); Stage 14 intensity jitter failed promotion and did not advance. Stage 15 evaluates two predeclared single-factor optimization hypotheses on the retained resnet18 + raw_rot5 baseline under an explicit min val_loss epoch-selection rule, plus a single post-freeze 3-seed soft-voting ensemble check.",
+  "test_partition_policy": "Strict exclusion: split=='test' filtered out prior to image reads; zero test images read, loaded, or scored.",
+  "fixed_backbone_and_recipe": {
+    "arch": "resnet18",
+    "weights": "ResNet18_Weights.IMAGENET1K_V1 (F37072FD47E89C5E827621C5BAFFA7500819F7896BBACEC160B1A16C560E07EC)",
+    "input_recipe": "raw grayscale -> GRAY2RGB -> PIL Resize((224,224)) -> ImageNet Normalize",
+    "train_augmentation": "RandomRotation(5) (deterministic unaugmented validation)",
+    "batch_size": 16,
+    "max_epochs": 8,
+    "early_stopping_patience": 5,
+    "epoch_selection_criterion": "min_val_loss",
+    "seeds": [17, 42, 2026],
+    "loss_weights": [1.7862838915470494, 24.88888888888889, 0.5, 0.7142857142857143]
+  },
+  "arms": [
+    {
+      "code": "ctrl_valloss",
+      "role": "Matched Control under min val_loss epoch rule",
+      "optimizer": "Adam(lr=1e-4, weight_decay=0.0)",
+      "scheduler": null,
+      "label_smoothing": 0.0
+    },
+    {
+      "code": "armA_adamw_cosine",
+      "role": "Candidate A — Decoupled AdamW + 1-epoch linear warmup + cosine schedule",
+      "optimizer": "AdamW(lr=1e-4, weight_decay=0.01)",
+      "scheduler": "SequentialLR(LinearLR(0.1->1.0, 280 steps), CosineAnnealingLR(1960 steps, eta_min=1e-6))",
+      "label_smoothing": 0.0
+    },
+    {
+      "code": "armB_ls005",
+      "role": "Candidate B — Small label smoothing 0.05 (control optimizer/schedule unchanged)",
+      "optimizer": "Adam(lr=1e-4, weight_decay=0.0)",
+      "scheduler": null,
+      "label_smoothing": 0.05
+    }
+  ],
+  "single_model_promotion_rule": {
+    "primary_metric": "val_macro_f1",
+    "require_macro_f1_strict_gain_every_seed": true,
+    "require_no_mean_accuracy_or_bal_acc_drop": true,
+    "max_per_class_recall_or_f1_drop_pp": 2.0,
+    "require_zero_moderate_recall_regression_every_seed": true
+  },
+  "post_freeze_ensemble_rule": {
+    "method": "Equal-weighted 1/3 soft-voting average of saved validation probabilities from seeds [17, 42, 2026] of the frozen winning single-model arm (with logit average logged for transparency; no weight tuning).",
+    "comparator": "Best individual seed of the same frozen winning arm on the identical n=960 validation split.",
+    "keep_only_if": [
+      "ensemble val_macro_f1 > best_single_seed val_macro_f1",
+      "ensemble val_accuracy >= best_single_seed val_accuracy and ensemble val_balanced_accuracy >= best_single_seed val_balanced_accuracy",
+      "zero Moderate recall regression and no class recall/F1 drop > 2.0 pp vs best single seed"
+    ],
+    "exploratory_note": "Validation set has been reused; ensemble agreement is NOT independent confirmation and scores remain uncalibrated softmax."
+  }
+}

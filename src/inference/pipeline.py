@@ -714,3 +714,228 @@ class MRIAnalysisEngine:
             raise
 
         return response_payload
+
+    @staticmethod
+    def _pearson_corr(a: np.ndarray, b: np.ndarray) -> float | None:
+        va = np.asarray(a, dtype=np.float64).ravel()
+        vb = np.asarray(b, dtype=np.float64).ravel()
+        if va.size == 0 or va.size != vb.size:
+            return None
+        sa = float(np.std(va))
+        sb = float(np.std(vb))
+        if sa < 1e-12 or sb < 1e-12:
+            return None
+        r = float(np.mean(((va - va.mean()) / sa) * ((vb - vb.mean()) / sb)))
+        return round(r, 4) if np.isfinite(r) else None
+
+    @staticmethod
+    def _hist_16bins(gray_arr: np.ndarray) -> dict:
+        counts, _ = np.histogram(gray_arr, bins=16, range=(0, 256))
+        total = max(1, int(counts.sum()))
+        pct = [round(float(c) * 100.0 / total, 2) for c in counts]
+        cdf = []
+        acc = 0.0
+        for p in pct:
+            acc = min(100.0, acc + p)
+            cdf.append(round(acc, 1))
+        return {"bins_pct": pct, "cdf_pct": cdf}
+
+    def _encode_cam_pair(self, prep_rgb: np.ndarray, cam: np.ndarray) -> tuple[str, str]:
+        heat_uint8 = np.uint8(255 * np.clip(cam, 0.0, 1.0))
+        heat_bgr = cv2.applyColorMap(heat_uint8, cv2.COLORMAP_JET)
+        heat_rgb = cv2.cvtColor(heat_bgr, cv2.COLOR_BGR2RGB)
+        over_rgb = cv2.addWeighted(prep_rgb, 0.6, heat_rgb, 0.4, 0)
+        return self.encode_image_base64(heat_rgb), self.encode_image_base64(over_rgb)
+
+    def inspect_deep_xai(self, raw_image_bytes: bytes, run_id: str = "") -> dict:
+        """Read-only deep XAI introspection: per-seed CAMs, 4-class counterfactuals, & HE/CLAHE drift."""
+        if not self.ensemble_loaded or len(self.ensemble_models) != 3:
+            raise RuntimeError(
+                self.ensemble_error
+                or "Stage 15 3-seed ensemble unavailable; single-model fallback is prohibited."
+            )
+
+        gray = decode_grayscale(raw_image_bytes)
+        raw_tensor, raw_rgb = raw_image_to_tensor(gray)
+        input_batch = raw_tensor.unsqueeze(0).to(self.device)
+        raw_gray_224 = raw_rgb[:, :, 0]
+
+        with self.lock:
+            seed_probs: dict[int, np.ndarray] = {}
+            seed_logits: dict[int, np.ndarray] = {}
+            with torch.no_grad():
+                for seed in ENSEMBLE_SEEDS:
+                    logits_t = self.ensemble_models[seed](input_batch)
+                    probs_t = torch.softmax(logits_t, dim=1)
+                    seed_logits[seed] = logits_t[0].detach().cpu().numpy().astype(np.float64)
+                    seed_probs[seed] = probs_t[0].detach().cpu().numpy().astype(np.float64)
+
+            mean_probs = (seed_probs[17] + seed_probs[42] + seed_probs[2026]) / 3.0
+            mean_logits = (seed_logits[17] + seed_logits[42] + seed_logits[2026]) / 3.0
+            pred_idx = int(np.argmax(mean_probs))
+            pred_class = CLASS_NAMES[pred_idx]
+
+            # 1. Per-seed Grad-CAMs targeting the ensemble predicted class
+            per_seed_cams: dict[int, np.ndarray] = {}
+            seed_entries = []
+            for seed in ENSEMBLE_SEEDS:
+                gcam = self.ensemble_gradcams[seed]
+                cam_s, _ = gcam.generate(input_batch, target_class=pred_idx)
+                per_seed_cams[seed] = cam_s
+                act_l2 = float(torch.norm(gcam.activations).item()) if gcam.activations is not None else 0.0
+                grad_l2 = float(torch.norm(gcam.gradients).item()) if gcam.gradients is not None else 0.0
+                h_b64, o_b64 = self._encode_cam_pair(raw_rgb, cam_s)
+                s_pred_idx = int(np.argmax(seed_probs[seed]))
+                seed_entries.append({
+                    "seed": seed,
+                    "sha256_prefix": self.verified_checkpoint_hashes[str(seed)][:12],
+                    "predicted_class": CLASS_NAMES[s_pred_idx],
+                    "top_prob_pct": round(float(seed_probs[seed][s_pred_idx]) * 100.0, 2),
+                    "target_class_prob_pct": round(float(seed_probs[seed][pred_idx]) * 100.0, 2),
+                    "act_l2_norm": round(act_l2, 2),
+                    "grad_l2_norm": round(grad_l2, 6),
+                    "heatmap_b64": h_b64,
+                    "overlay_b64": o_b64,
+                })
+
+            primary_cam = np.mean([per_seed_cams[s] for s in ENSEMBLE_SEEDS], axis=0)
+            primary_cam = (primary_cam - float(primary_cam.min())) / (float(primary_cam.max()) + 1e-8)
+
+            pair_correlations = {
+                "seed17_vs_42": self._pearson_corr(per_seed_cams[17], per_seed_cams[42]),
+                "seed42_vs_2026": self._pearson_corr(per_seed_cams[42], per_seed_cams[2026]),
+                "seed17_vs_2026": self._pearson_corr(per_seed_cams[17], per_seed_cams[2026]),
+            }
+            valid_pairs = [v for v in pair_correlations.values() if v is not None]
+            pair_correlations["mean_inter_seed_r"] = round(float(np.mean(valid_pairs)), 4) if valid_pairs else None
+
+            # 2. All-4 Counterfactual Target Class Ensemble Grad-CAMs
+            counterfactuals = []
+            for c_idx, c_name in enumerate(CLASS_NAMES):
+                if c_idx == pred_idx:
+                    c_cam = primary_cam
+                    r_vs_top = 1.0
+                else:
+                    c_cams = [self.ensemble_gradcams[s].generate(input_batch, target_class=c_idx)[0] for s in ENSEMBLE_SEEDS]
+                    c_cam = np.mean(c_cams, axis=0)
+                    c_cam = (c_cam - float(c_cam.min())) / (float(c_cam.max()) + 1e-8)
+                    r_vs_top = self._pearson_corr(primary_cam, c_cam)
+                ch_b64, co_b64 = self._encode_cam_pair(raw_rgb, c_cam)
+                counterfactuals.append({
+                    "class_index": c_idx,
+                    "class_name": c_name,
+                    "is_predicted": c_idx == pred_idx,
+                    "mean_logit": round(float(mean_logits[c_idx]), 4),
+                    "mean_softmax_pct": round(float(mean_probs[c_idx]) * 100.0, 2),
+                    "pearson_r_vs_predicted": r_vs_top,
+                    "heatmap_b64": ch_b64,
+                    "overlay_b64": co_b64,
+                })
+
+            # 3. Preprocessing Intensity Histograms & Non-Voting CAM Drift (Raw vs HE vs CLAHE)
+            prep_entries = [
+                {
+                    "key": "raw",
+                    "label": "Raw Grayscale (Stage 15 Ensemble)",
+                    "role": "Primary Ensemble (Voting)",
+                    "predicted_class": pred_class,
+                    "confidence_pct": round(float(mean_probs[pred_idx]) * 100.0, 2),
+                    "pearson_r_vs_raw_cam": 1.0,
+                    "hist": self._hist_16bins(raw_gray_224),
+                    "preprocessed_b64": self.encode_image_base64(raw_rgb),
+                    "overlay_b64": self._encode_cam_pair(raw_rgb, primary_cam)[1],
+                }
+            ]
+            for r_key, r_title in (("he", "Global HE (EqualizeHist)"), ("clahe", "CLAHE (clip 2.0, 8x8)")):
+                filtered = self._filter_grayscale(gray, r_key)
+                r_tensor, r_rgb = raw_image_to_tensor(filtered)
+                r_gray_224 = r_rgb[:, :, 0]
+                if r_key in self.reference_cams and r_key not in self.reference_errors:
+                    r_cam, r_logits = self.reference_cams[r_key].generate(r_tensor.unsqueeze(0).to(self.device))
+                    r_probs = torch.softmax(r_logits, dim=1)[0].detach().cpu().numpy().astype(np.float64)
+                    r_pred_idx = int(np.argmax(r_probs))
+                    _, r_over_b64 = self._encode_cam_pair(r_rgb, r_cam)
+                    r_corr = self._pearson_corr(primary_cam, r_cam)
+                    r_pred_cls = CLASS_NAMES[r_pred_idx]
+                    r_conf = round(float(r_probs[r_pred_idx]) * 100.0, 2)
+                else:
+                    r_over_b64 = self.encode_image_base64(r_rgb)
+                    r_corr = None
+                    r_pred_cls = "Unavailable"
+                    r_conf = 0.0
+                prep_entries.append({
+                    "key": r_key,
+                    "label": r_title,
+                    "role": "Non-Voting Phase 1 Reference",
+                    "predicted_class": r_pred_cls,
+                    "confidence_pct": r_conf,
+                    "pearson_r_vs_raw_cam": r_corr,
+                    "hist": self._hist_16bins(r_gray_224),
+                    "preprocessed_b64": self.encode_image_base64(r_rgb),
+                    "overlay_b64": r_over_b64,
+                })
+
+        # 4. SHAP-Style Regional Occlusion Sensitivity (5 non-overlapping geometric zones, 1 batched forward pass)
+        baseline_pct = float(mean_probs[pred_idx]) * 100.0
+        yy, xx = np.ogrid[:224, :224]
+        center_mask = (yy >= 56) & (yy < 168) & (xx >= 64) & (xx < 160)
+        zone_defs = [
+            ("center_midline", "Central Midline Zone", "Inner vertical/midline core (y 56-168, x 64-160)", center_mask, [64, 56, 96, 112]),
+            ("upper_left", "Upper-Left Quadrant", "Top-left outer quadrant outside midline core", (yy < 112) & (xx < 112) & (~center_mask), [0, 0, 112, 112]),
+            ("upper_right", "Upper-Right Quadrant", "Top-right outer quadrant outside midline core", (yy < 112) & (xx >= 112) & (~center_mask), [112, 0, 112, 112]),
+            ("lower_left", "Lower-Left Quadrant", "Bottom-left outer quadrant outside midline core", (yy >= 112) & (xx < 112) & (~center_mask), [0, 112, 112, 112]),
+            ("lower_right", "Lower-Right Quadrant", "Bottom-right outer quadrant outside midline core", (yy >= 112) & (xx >= 112) & (~center_mask), [112, 112, 112, 112]),
+        ]
+        black_norm = torch.tensor(
+            [-0.485 / 0.229, -0.456 / 0.224, -0.406 / 0.225],
+            dtype=input_batch.dtype,
+            device=input_batch.device,
+        ).view(1, 3, 1, 1)
+
+        with self.lock:
+            occ_batch = input_batch.repeat(len(zone_defs), 1, 1, 1)
+            for idx_z, (_, _, _, mask_np, _) in enumerate(zone_defs):
+                m_t = torch.from_numpy(mask_np).to(input_batch.device)
+                occ_batch[idx_z, :, m_t] = black_norm.view(3, 1)
+
+            occ_probs_accum = np.zeros((len(zone_defs), 4), dtype=np.float64)
+            with torch.no_grad():
+                for seed in ENSEMBLE_SEEDS:
+                    occ_logits = self.ensemble_models[seed](occ_batch)
+                    occ_probs_accum += torch.softmax(occ_logits, dim=1).detach().cpu().numpy().astype(np.float64)
+            occ_mean_probs = occ_probs_accum / float(len(ENSEMBLE_SEEDS))
+
+        regional_occlusion = []
+        for idx_z, (z_id, z_label, z_desc, mask_np, rect) in enumerate(zone_defs):
+            p_vec = occ_mean_probs[idx_z]
+            occ_target_pct = float(p_vec[pred_idx]) * 100.0
+            drop_pp = round(baseline_pct - occ_target_pct, 2)
+            occ_pred_idx = int(np.argmax(p_vec))
+            cam_zone_mean = float(np.mean(primary_cam[mask_np])) * 100.0
+            regional_occlusion.append({
+                "zone_id": z_id,
+                "label": z_label,
+                "description": z_desc,
+                "rect": rect,
+                "baseline_prob_pct": round(baseline_pct, 2),
+                "occluded_prob_pct": round(occ_target_pct, 2),
+                "importance_drop_pp": drop_pp,
+                "flipped_prediction": occ_pred_idx != pred_idx,
+                "occluded_predicted_class": CLASS_NAMES[occ_pred_idx],
+                "gradcam_mean_energy_pct": round(cam_zone_mean, 1),
+            })
+        regional_occlusion.sort(key=lambda item: item["importance_drop_pp"], reverse=True)
+
+        return {
+            "run_id": run_id,
+            "predicted_class": pred_class,
+            "predicted_index": pred_idx,
+            "mean_softmax_pct": round(float(mean_probs[pred_idx]) * 100.0, 2),
+            "calibrated": False,
+            "target_layer": "layer4[-1] (7x7x512)",
+            "per_seed_cams": seed_entries,
+            "inter_seed_spatial_r": pair_correlations,
+            "counterfactual_cams": counterfactuals,
+            "preprocessing_xai": prep_entries,
+            "regional_occlusion": regional_occlusion,
+        }

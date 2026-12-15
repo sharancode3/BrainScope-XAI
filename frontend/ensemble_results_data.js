@@ -102,14 +102,14 @@
       '    <text x="75" y="133" text-anchor="middle" font-size="10" fill="var(--text-secondary)">Prepared Raw Slice</text>',
       '    <text x="75" y="150" text-anchor="middle" font-size="9" fill="var(--action-blue)">AdamW Cos Recipe</text>',
       '    <rect x="244" y="20" width="192" height="58" rx="10" fill="var(--bg-surface)" stroke="var(--border-blue)" stroke-width="1.8"/>',
-      '    <text x="340" y="43" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--text-primary)">Seed 17 · ep 8 → 99.27%</text>',
-      '    <text x="340" y="61" text-anchor="middle" font-size="10" fill="var(--action-blue)">953/960 Val · p1 softmax</text>',
+      '    <text x="340" y="43" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--text-primary)">Seed 17 &middot; ep 8 &rarr; 99.27%</text>',
+      '    <text x="340" y="61" text-anchor="middle" font-size="10" fill="var(--action-blue)">953/960 (7 err) &middot; p1 softmax</text>',
       '    <rect x="244" y="93" width="192" height="58" rx="10" fill="var(--bg-surface)" stroke="var(--border-blue)" stroke-width="1.8"/>',
-      '    <text x="340" y="116" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--text-primary)">Seed 42 · ep 7 → 98.75%</text>',
-      '    <text x="340" y="134" text-anchor="middle" font-size="10" fill="var(--action-blue)">948/960 Val · p2 softmax</text>',
+      '    <text x="340" y="116" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--text-primary)">Seed 42 &middot; ep 7 &rarr; 98.75%</text>',
+      '    <text x="340" y="134" text-anchor="middle" font-size="10" fill="var(--action-blue)">948/960 (12 err) &middot; p2 softmax</text>',
       '    <rect x="244" y="166" width="192" height="58" rx="10" fill="var(--bg-surface)" stroke="var(--border-blue)" stroke-width="1.8"/>',
-      '    <text x="340" y="189" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--text-primary)">Seed 2026 · ep 8 → 98.54%</text>',
-      '    <text x="340" y="207" text-anchor="middle" font-size="10" fill="var(--action-blue)">946/960 Val · p3 softmax</text>',
+      '    <text x="340" y="189" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--text-primary)">Seed 2026 &middot; ep 8 &rarr; 98.54%</text>',
+      '    <text x="340" y="207" text-anchor="middle" font-size="10" fill="var(--action-blue)">946/960 (14 err) &middot; p3 softmax</text>',
       '    <text x="340" y="246" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text-muted)">Single-seed Val mean: 98.85% ± 0.38pp (2,847 / 2,880)</text>',
       '    <circle cx="569" cy="122" r="54" fill="var(--surface-purple)" stroke="#7C3AED" stroke-width="2.5"/>',
       '    <text x="569" y="116" text-anchor="middle" font-size="12" font-weight="800" fill="var(--accent-purple)">(p1+p2+p3)/3</text>',
@@ -136,7 +136,7 @@
     descriptiveText: "Animated 3-seed neural ensemble combining ResNet-18 seeds 17, 42, 2026 via mean softmax probabilities.",
     caveat: "Internal test was consulted in Phase 0/1; Moderate test support is 9 slices; scores remain uncalibrated.",
     renderVisual: buildScene7Visual,
-    detailsHtml: '<table class="hist-detail-table"><thead><tr><th>Split</th><th>Correct / Total</th><th>Acc</th><th>Bal-Acc</th><th>Macro-F1</th></tr></thead><tbody><tr><td>Stage 15 Val</td><td>956 / 960</td><td>99.58%</td><td>99.61%</td><td>99.69%</td></tr><tr><td>Stage 18 PC-Test</td><td>951 / 960</td><td>99.06%</td><td>99.06%</td><td>97.80%</td></tr></tbody></table>'
+    detailsHtml: '<table class="hist-detail-table"><thead><tr><th>Split</th><th>Correct / Total</th><th>Accuracy</th><th>Balanced Acc</th><th>Macro-F1</th></tr></thead><tbody><tr><td>Stage 15 Validation (Reused)</td><td>956 / 960</td><td>99.58%</td><td>99.61%</td><td>99.69%</td></tr><tr><td>Stage 18 Internal Test (Previously Consulted)</td><td>951 / 960</td><td>99.06%</td><td>99.06%</td><td>97.80%</td></tr></tbody></table>'
   });
 
   function buildRingSvg(pctVal, ringColor) {
@@ -167,7 +167,7 @@
       '  <div class="card-body res-hero-body">',
       '    <div class="res-ring-wrap">' + buildRingSvg(ratio, color) + '<div class="res-ring-center"><strong>' + escapeHtml(accPct) + "</strong><span>" + splitData.correct + "/" + splitData.total + "</span></div></div>",
       '    <div class="res-hero-metrics">',
-      '      <div class="res-pill-row"><span class="res-mini-pill">Bal Acc <strong>' + escapeHtml(balPct) + '</strong></span><span class="res-mini-pill">Macro-F1 <strong>' + escapeHtml(f1Pct) + '</strong></span><span class="res-mini-pill">Errors <strong>' + splitData.errors + "</strong></span></div>",
+      '      <div class="res-pill-row"><span class="res-mini-pill">Balanced Acc <strong>' + escapeHtml(balPct) + '</strong></span><span class="res-mini-pill">Macro-F1 <strong>' + escapeHtml(f1Pct) + '</strong></span><span class="res-mini-pill">Errors <strong>' + splitData.errors + "</strong></span></div>",
       '      <div class="res-ci-chip">' + escapeHtml(ciText) + "</div>",
       '      <p class="res-short-scope">' + escapeHtml(splitData.scopeSummary) + "</p>",
       "    </div>",
@@ -246,11 +246,12 @@
       "      <summary>Checkpoints, uncalibrated NLL/Brier &amp; Phase 1 history (97.50%)</summary>",
       '      <div class="disclosure-body">',
       '        <p><strong>Formula:</strong> <code>' + escapeHtml(ENSEMBLE_EVIDENCE.aggregationFormula) + "</code> · Class order: <code>[" + escapeHtml(CLASS_ORDER.join(", ")) + "]</code></p>",
-      '        <p class="mt-2"><strong>Uncalibrated NLL / Brier:</strong> Val <code>0.0358 / 0.0137</code> · Internal Test <code>0.0406 / 0.0162</code> · Note: <code>pipeline.py:30</code> keeps historical metadata wording.</p>',
+      '        <p class="mt-2"><strong>Uncalibrated NLL / Brier:</strong> Val <code>0.0358 / 0.0137</code> · Internal Test <code>0.0406 / 0.0162</code> · Note: Validation results reflect exploratory development reuse.</p>',
       '        <div class="ens-table-scroll mt-2"><table class="hist-detail-table" aria-label="Checkpoint hashes"><thead><tr><th>Seed</th><th>Epoch</th><th>SHA-256 Prefix</th></tr></thead><tbody>' + seedRows + "</tbody></table></div>",
       '        <div class="res-cross-links mt-2">',
-      '          <button type="button" class="btn btn-secondary btn-xs" id="btn-res-to-phase1">Phase 1 Staircase (Scene 4 · 97.50% historic)</button>',
+      '          <button type="button" class="btn btn-secondary btn-xs" id="btn-res-to-phase1">Phase 1 Staircase (Scene 4 &middot; 97.50% historic)</button>',
       '          <button type="button" class="btn btn-outline btn-xs" id="btn-res-to-ensemble-scene">Ensemble Flow (Scene 8)</button>',
+      '          <button type="button" class="btn btn-primary btn-xs" id="btn-res-to-xai">Explainable AI &amp; Stage 08 Sanity</button>',
       "        </div>",
       "      </div>",
       "    </details>",
@@ -262,6 +263,8 @@
     if (p1) p1.addEventListener("click", function () { if (hooks && hooks.onGoToStoryScene) hooks.onGoToStoryScene(3); });
     var es = container.querySelector("#btn-res-to-ensemble-scene");
     if (es) es.addEventListener("click", function () { if (hooks && hooks.onGoToStoryScene) hooks.onGoToStoryScene(7); });
+    var xi = container.querySelector("#btn-res-to-xai");
+    if (xi) xi.addEventListener("click", function () { if (hooks && hooks.onGoToXai) hooks.onGoToXai(); });
   }
 
   global.BrainScopeEnsembleEvidence = ENSEMBLE_EVIDENCE;

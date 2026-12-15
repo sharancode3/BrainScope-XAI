@@ -2,6 +2,7 @@ import base64
 import hashlib
 import io
 import json
+import math
 import os
 import re
 import threading
@@ -12,7 +13,7 @@ from typing import Optional
 import pandas as pd
 from fastapi import Body, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, Field
@@ -359,9 +360,9 @@ def download_pdf_report(run_id: str):
     if not str(run_dir).startswith(str(RUNS_DIR.resolve())) or not run_dir.is_dir():
         raise HTTPException(status_code=404, detail="Analysis run not found.")
 
-    pdf_path = run_dir / f"{run_id}_report.pdf"
+    pdf_path = run_dir / f"{run_id}_onepage_v2.pdf"
     if pdf_path.is_file():
-        return FileResponse(str(pdf_path), media_type="application/pdf", filename=f"BrainX_Analysis_{run_id}.pdf")
+        return FileResponse(str(pdf_path), media_type="application/pdf", filename=f"BrainScope_Report_{run_id}.pdf")
 
     analysis_path = run_dir / "analysis.json"
     if analysis_path.is_file():
@@ -385,7 +386,7 @@ def download_pdf_report(run_id: str):
             finally:
                 partial.unlink(missing_ok=True)
 
-    return FileResponse(str(pdf_path), media_type="application/pdf", filename=f"BrainX_Analysis_{run_id}.pdf")
+    return FileResponse(str(pdf_path), media_type="application/pdf", filename=f"BrainScope_Report_{run_id}.pdf")
 
 
 @app.get("/api/history")
@@ -447,6 +448,141 @@ async def literature_assistant_ask(req: LiteratureQuestionRequest):
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"Local literature assistant failed: {exc}") from exc
+
+
+STAGE08_DIR = ROOT / "results" / "continuation" / "stage08_gradcam_validation_2026-12-07"
+STAGE08_ROW_BOUNDS = {
+    "VAL_MOD_OK_1": (0, 40, 474),
+    "VAL_MILD_OK_1": (1, 478, 918),
+    "VAL_NON_OK_1": (2, 922, 1362),
+    "VAL_VM_OK_1": (3, 1366, 1808),
+    "VAL_MILD_DIFF": (4, 1810, 2249),
+    "VAL_VM_DIFF": (5, 2252, 2695),
+    "VAL_VM_ERR": (6, 2697, 3139),
+    "VAL_NON_ERR": (7, 3141, 3580),
+}
+_stage08_strip_cache: dict[str, bytes] = {}
+
+
+def _sanitize_json_numbers(obj):
+    if isinstance(obj, float):
+        return None if not math.isfinite(obj) else obj
+    if isinstance(obj, list):
+        return [_sanitize_json_numbers(x) for x in obj]
+    if isinstance(obj, dict):
+        return {k: _sanitize_json_numbers(v) for k, v in obj.items()}
+    return obj
+
+
+STAGE08_HUMAN_META = {
+    "VAL_MOD_OK_1": {
+        "display_title": "Case 1 · Moderate Dementia Slice",
+        "category_label": "Both Models Correct",
+        "plain_summary": "High confidence (100% uncalibrated). Switching target from Moderate to Non-Demented flips the heatmap away (r = -0.467), proving class sensitivity.",
+    },
+    "VAL_MILD_OK_1": {
+        "display_title": "Case 2 · Mild Dementia Slice",
+        "category_label": "Both Models Correct",
+        "plain_summary": "Predicted Mild Demented (99.7%). Randomizing all model weights makes Grad-CAM go blank (NaN), confirming dependence on learned parameters.",
+    },
+    "VAL_NON_OK_1": {
+        "display_title": "Case 3 · Healthy / Non-Demented Slice",
+        "category_label": "Both Models Correct",
+        "plain_summary": "Predicted Non-Demented (93.9%). Breaking the final layer drops heatmap correlation near zero (r = -0.018).",
+    },
+    "VAL_VM_OK_1": {
+        "display_title": "Case 4 · Very Mild Dementia Slice",
+        "category_label": "Both Models Correct",
+        "plain_summary": "Predicted Very Mild (93.3%). Partial overlap after final-layer randomization (r = 0.519) reflects coarse 7x7 early-edge anatomy.",
+    },
+    "VAL_MILD_DIFF": {
+        "display_title": "Case 5 · Mild Dementia Fixed by ±5° Tilt",
+        "category_label": "Augmentation Fixed Error",
+        "plain_summary": "Unrotated baseline misclassified this Mild slice as Non-Demented, whereas the ±5° rotated model shifted attention (r = 0.257) and predicted Mild correctly.",
+    },
+    "VAL_VM_DIFF": {
+        "display_title": "Case 6 · Very Mild Fixed by ±5° Tilt",
+        "category_label": "Augmentation Fixed Error",
+        "plain_summary": "Unrotated model predicted Non-Demented, whereas ±5° rotated model reversed its focus map (r = -0.215) to classify Very Mild accurately (99.98%).",
+    },
+    "VAL_VM_ERR": {
+        "display_title": "Case 7 · Borderline Very Mild Error Case",
+        "category_label": "Selected Model Misclassified",
+        "plain_summary": "True Very Mild was mispredicted as Mild (72.5%). Asking Grad-CAM for Very Mild reverses the focus pattern (r = -0.541), showing competing class cues.",
+    },
+    "VAL_NON_ERR": {
+        "display_title": "Case 8 · Borderline Non-Demented Error Case",
+        "category_label": "Both Models Misclassified",
+        "plain_summary": "Shared Stage 1 mistake where both unrotated and ±5° models predicted Very Mild (94.6%), illustrating Non-Demented vs. Very Mild stage overlap.",
+    },
+}
+
+
+@app.get("/api/xai/stage08")
+def get_xai_stage08_audit():
+    """Return sanitized Stage 08 Grad-CAM sanity & Adebayo audit records (validation split only)."""
+    results_file = STAGE08_DIR / "gradcam_sanity_results.json"
+    if not results_file.is_file():
+        raise HTTPException(status_code=404, detail="Stage 08 Grad-CAM audit JSON not found.")
+    raw_text = results_file.read_text(encoding="utf-8")
+    parsed = json.loads(raw_text)
+    clean = _sanitize_json_numbers(parsed)
+    for rec in clean.get("records", []):
+        sid = str(rec.get("sample_id", ""))
+        meta = STAGE08_HUMAN_META.get(sid, {})
+        rec["display_title"] = meta.get("display_title", sid)
+        rec["category_label"] = meta.get("category_label", rec.get("category", ""))
+        rec["plain_summary"] = meta.get("plain_summary", "")
+        rec["has_visual_strip"] = sid in STAGE08_ROW_BOUNDS
+        rec["strip_url"] = f"/api/xai/stage08-strip/{sid}" if sid in STAGE08_ROW_BOUNDS else None
+    clean["panel_available"] = (STAGE08_DIR / "gradcam_sanity_panel.png").is_file()
+    return clean
+
+
+@app.get("/api/xai/stage08-strip/{sample_id}")
+def get_xai_stage08_strip(sample_id: str):
+    """Serve clean header+row visual crop from Stage 08 panel for interactive case explorer."""
+    if sample_id not in STAGE08_ROW_BOUNDS:
+        raise HTTPException(status_code=404, detail="Unknown Stage 08 case ID.")
+    cached = _stage08_strip_cache.get(sample_id)
+    if cached is not None:
+        return Response(content=cached, media_type="image/jpeg")
+
+    panel_path = STAGE08_DIR / "gradcam_sanity_panel.png"
+    if not panel_path.is_file():
+        raise HTTPException(status_code=404, detail="Stage 08 visualization panel missing.")
+
+    _, y0, y1 = STAGE08_ROW_BOUNDS[sample_id]
+    with Image.open(panel_path) as panel_img:
+        w, h = panel_img.size
+        hdr = panel_img.crop((0, 4, w, min(42, h)))
+        row = panel_img.crop((0, max(0, y0), w, min(h, y1)))
+        pad = 6
+        stitched = Image.new("RGB", (w, hdr.height + pad + row.height), (255, 255, 255))
+        stitched.paste(hdr.convert("RGB"), (0, 0))
+        stitched.paste(row.convert("RGB"), (0, hdr.height + pad))
+        buf = io.BytesIO()
+        stitched.save(buf, format="JPEG", quality=91)
+        data = buf.getvalue()
+
+    _stage08_strip_cache[sample_id] = data
+    return Response(content=data, media_type="image/jpeg")
+
+
+@app.post("/api/xai/deep-inspect/{run_id}")
+async def inspect_live_run_xai(run_id: str):
+    """Run read-only per-seed, counterfactual 4-class, and HE/CLAHE XAI breakdown for a saved run."""
+    if not re.fullmatch(r"run_\d+_[0-9a-f]+", run_id):
+        raise HTTPException(status_code=404, detail="Analysis run not found.")
+    run_dir = (RUNS_DIR / run_id).resolve()
+    if not str(run_dir).startswith(str(RUNS_DIR.resolve())) or not run_dir.is_dir():
+        raise HTTPException(status_code=404, detail="Analysis run not found.")
+    raw_img = run_dir / "original_raw.png"
+    if not raw_img.is_file():
+        raise HTTPException(status_code=404, detail="Original scan artifact missing for this run.")
+
+    active_engine = _require_verified_ensemble_engine()
+    return await run_in_threadpool(active_engine.inspect_deep_xai, raw_img.read_bytes(), run_id)
 
 
 RUNS_DIR.mkdir(parents=True, exist_ok=True)

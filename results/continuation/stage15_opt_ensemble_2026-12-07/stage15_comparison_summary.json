@@ -1,0 +1,246 @@
+{
+  "stage": "Stage 15 \u2014 Tiny Predeclared Optimization & Seed-Ensemble Evaluation",
+  "test_partition_loaded": false,
+  "epoch_selection_criterion": "min_val_loss",
+  "aggregates": {
+    "ctrl_valloss": {
+      "val_loss": {
+        "mean": 0.07571415402667804,
+        "sd": 0.026346298250206592
+      },
+      "val_accuracy": {
+        "mean": 0.9677083333333333,
+        "sd": 0.0135416666666667
+      },
+      "val_balanced_accuracy": {
+        "mean": 0.9763263296612177,
+        "sd": 0.0110902631765676
+      },
+      "val_macro_f1": {
+        "mean": 0.9612809179614733,
+        "sd": 0.035273279276545014
+      },
+      "val_nll": {
+        "mean": 0.08906847783508134,
+        "sd": 0.02629675247888358
+      },
+      "val_brier": {
+        "mean": 0.04832047354463265,
+        "sd": 0.016911994233761392
+      },
+      "moderate_recall_n10": {
+        "mean": 1.0,
+        "sd": 0.0
+      }
+    },
+    "armA_adamw_cosine": {
+      "val_loss": {
+        "mean": 0.04073495713140195,
+        "sd": 0.010643379225072915
+      },
+      "val_accuracy": {
+        "mean": 0.9885416666666667,
+        "sd": 0.003755782578608278
+      },
+      "val_balanced_accuracy": {
+        "mean": 0.9906882995735607,
+        "sd": 0.0028775861665763574
+      },
+      "val_macro_f1": {
+        "mean": 0.987396890535123,
+        "sd": 0.009098518481212963
+      },
+      "val_nll": {
+        "mean": 0.04223867478045361,
+        "sd": 0.010762746975704477
+      },
+      "val_brier": {
+        "mean": 0.01949517845345441,
+        "sd": 0.005786260168819541
+      },
+      "moderate_recall_n10": {
+        "mean": 1.0,
+        "sd": 0.0
+      }
+    },
+    "armB_ls005": {
+      "val_loss": {
+        "mean": 0.9673127449221082,
+        "sd": 0.012181018627169056
+      },
+      "val_accuracy": {
+        "mean": 0.9413194444444444,
+        "sd": 0.0101172238085649
+      },
+      "val_balanced_accuracy": {
+        "mean": 0.9633513977730396,
+        "sd": 0.007322395166137555
+      },
+      "val_macro_f1": {
+        "mean": 0.8079919764003028,
+        "sd": 0.006920744028307126
+      },
+      "val_nll": {
+        "mean": 0.5207836087367629,
+        "sd": 0.010540514683191558
+      },
+      "val_brier": {
+        "mean": 0.2820911637438875,
+        "sd": 0.012672896944800484
+      },
+      "moderate_recall_n10": {
+        "mean": 1.0,
+        "sd": 0.0
+      }
+    }
+  },
+  "single_model_promotion": {
+    "armA_adamw_cosine": {
+      "candidate": "armA_adamw_cosine",
+      "promoted": true,
+      "macro_f1_deltas_pp": {
+        "17": 1.2151,
+        "42": 0.963,
+        "2026": 5.6567
+      },
+      "failure_reasons": []
+    },
+    "armB_ls005": {
+      "candidate": "armB_ls005",
+      "promoted": false,
+      "macro_f1_deltas_pp": {
+        "17": -17.625,
+        "42": -17.8738,
+        "2026": -10.4879
+      },
+      "failure_reasons": [
+        "Seed 17: Macro-F1 delta -17.63 pp (not strictly > 0)",
+        "Seed 17: Mild_Demented recall dropped -2.24 pp (< -2.0 pp)",
+        "Seed 17: Moderate_Demented F1 dropped -66.67 pp (< -2.0 pp)",
+        "Seed 17: Very_Mild_Demented recall dropped -7.44 pp (< -2.0 pp)",
+        "Seed 17: Very_Mild_Demented F1 dropped -2.37 pp (< -2.0 pp)",
+        "Seed 42: Macro-F1 delta -17.87 pp (not strictly > 0)",
+        "Seed 42: Moderate_Demented F1 dropped -66.67 pp (< -2.0 pp)",
+        "Seed 42: Non_Demented recall dropped -11.25 pp (< -2.0 pp)",
+        "Seed 42: Non_Demented F1 dropped -5.03 pp (< -2.0 pp)",
+        "Seed 2026: Macro-F1 delta -10.49 pp (not strictly > 0)",
+        "Seed 2026: Moderate_Demented F1 dropped -46.97 pp (< -2.0 pp)",
+        "Seed 2026: Non_Demented recall dropped -6.88 pp (< -2.0 pp)",
+        "Mean accuracy dropped -2.64 pp",
+        "Mean balanced accuracy dropped -1.30 pp"
+      ]
+    },
+    "frozen_selected_arm": "armA_adamw_cosine",
+    "single_model_promoted_over_control": true
+  },
+  "ensemble_evaluation": {
+    "arm_ensembled": "armA_adamw_cosine",
+    "best_single_seed": "armA_adamw_cosine_seed17",
+    "soft_voting_prob_avg": {
+      "val_accuracy": 0.9958333333333333,
+      "val_balanced_accuracy": 0.9961253997867804,
+      "val_macro_f1": 0.9969064346481918,
+      "val_nll": 0.035788791143964986,
+      "val_brier": 0.013674250941953492,
+      "per_class_precision": {
+        "Mild_Demented": 1.0,
+        "Moderate_Demented": 1.0,
+        "Non_Demented": 0.9937759336099585,
+        "Very_Mild_Demented": 0.9970149253731343
+      },
+      "per_class_recall": {
+        "Mild_Demented": 0.9925373134328358,
+        "Moderate_Demented": 1.0,
+        "Non_Demented": 0.9979166666666667,
+        "Very_Mild_Demented": 0.9940476190476191
+      },
+      "per_class_f1": {
+        "Mild_Demented": 0.9962546816479401,
+        "Moderate_Demented": 1.0,
+        "Non_Demented": 0.9958419958419958,
+        "Very_Mild_Demented": 0.9955290611028316
+      },
+      "confusion_matrix": [
+        [
+          133,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          479,
+          1
+        ],
+        [
+          0,
+          0,
+          2,
+          334
+        ]
+      ]
+    },
+    "logit_avg_reference": {
+      "val_accuracy": 0.9958333333333333,
+      "val_balanced_accuracy": 0.9961253997867804,
+      "val_macro_f1": 0.9969064346481918,
+      "val_nll": 0.025531551774994717,
+      "val_brier": 0.010530870603236398,
+      "per_class_precision": {
+        "Mild_Demented": 1.0,
+        "Moderate_Demented": 1.0,
+        "Non_Demented": 0.9937759336099585,
+        "Very_Mild_Demented": 0.9970149253731343
+      },
+      "per_class_recall": {
+        "Mild_Demented": 0.9925373134328358,
+        "Moderate_Demented": 1.0,
+        "Non_Demented": 0.9979166666666667,
+        "Very_Mild_Demented": 0.9940476190476191
+      },
+      "per_class_f1": {
+        "Mild_Demented": 0.9962546816479401,
+        "Moderate_Demented": 1.0,
+        "Non_Demented": 0.9958419958419958,
+        "Very_Mild_Demented": 0.9955290611028316
+      },
+      "confusion_matrix": [
+        [
+          133,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          10,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          479,
+          1
+        ],
+        [
+          0,
+          0,
+          2,
+          334
+        ]
+      ]
+    },
+    "promoted": true,
+    "failure_reasons": [],
+    "independent_confirmation": false,
+    "calibrated": false
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "stage": "Stage 18 \u2014 Frozen Stage 15 Ensemble One-Time Internal Test Evaluation",
+  "timestamp_utc": "2026-12-07T13:41:48.801341+00:00",
+  "test_partition_loaded": true,
+  "training_performed": false,
+  "model_selection_performed": false,
+  "previously_consulted_internal_test": true,
+  "independent_confirmation": false,
+  "calibrated": false,
+  "no_seed_selection_or_comparison_performed": true,
+  "interpretation_label": "previously consulted internal test-set performance (image-level slices; not untouched, external, clinical, or patient-level accuracy)",
+  "prechecks": {
+    "protocol_path": "results/continuation/stage17_ensemble_freeze_2026-12-07/stage18_test_protocol.json",
+    "protocol_sha256": "5b4232bdba8bf5dd4f0d207c2f7a9628a058a4c515cae904fce22c99cdd892bb",
+    "splits_manifest_sha256": "d11d3a62e955e4631bffd409285f6ce966059c39ecaf1f1f4bbd6d4ed0b133ab",
+    "checkpoint_verifications": [
+      {
+        "seed": 17,
+        "run_id": "armA_adamw_cosine_seed17",
+        "checkpoint_path": "results/continuation/stage15_opt_ensemble_2026-12-07/runs/armA_adamw_cosine_seed17/checkpoints/best_model.pth",
+        "checkpoint_sha256": "acc928d2c604b67fdf5a658ed79733eee339b49d15a1be347a9bd4d41c55f343",
+        "sha256_verified": true
+      },
+      {
+        "seed": 42,
+        "run_id": "armA_adamw_cosine_seed42",
+        "checkpoint_path": "results/continuation/stage15_opt_ensemble_2026-12-07/runs/armA_adamw_cosine_seed42/checkpoints/best_model.pth",
+        "checkpoint_sha256": "1d21e2a46ed9215e8a369caab7dbe4a04ea78d0eb2b4914359dc375f10189e4f",
+        "sha256_verified": true
+      },
+      {
+        "seed": 2026,
+        "run_id": "armA_adamw_cosine_seed2026",
+        "checkpoint_path": "results/continuation/stage15_opt_ensemble_2026-12-07/runs/armA_adamw_cosine_seed2026/checkpoints/best_model.pth",
+        "checkpoint_sha256": "f1400738c605dff7462a0ce6a1cc4eb52fbf55c60e9ec09c126de7b84e88b92d",
+        "sha256_verified": true
+      }
+    ],
+    "test_row_count_verified": 960,
+    "test_class_counts_verified": {
+      "Mild_Demented": 135,
+      "Moderate_Demented": 9,
+      "Non_Demented": 480,
+      "Very_Mild_Demented": 336
+    },
+    "all_test_paths_unique": true,
+    "all_test_paths_exist_on_disk": true,
+    "zero_train_or_val_overlap": true,
+    "test_path_list_sha256": "b63c808725d35593aca68c80aeabba87b6ae266a216d211b8bf3698a32e65576"
+  },
+  "transform_contract": {
+    "device_independent": true,
+    "decode": "cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)",
+    "color_conversion": "cv2.cvtColor(gray, cv2.COLOR_GRAY2RGB) -> PIL.Image.fromarray(rgb)",
+    "transforms": [
+      "torchvision.transforms.Resize((224, 224)) [default BILINEAR]",
+      "torchvision.transforms.ToTensor() [scales uint8 [0,255] -> float32 [0.0,1.0]]",
+      "torchvision.transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])"
+    ],
+    "inference_mode": "model.eval() with torch.no_grad(), batch_size=16, shuffle=False, no augmentation"
+  },
+  "ensemble_method": {
+    "name": "mean of softmax probabilities",
+    "formula": "p_ens(x) = (1/3) * (softmax(f_17(x)) + softmax(f_42(x)) + softmax(f_2026(x))); y_pred(x) = argmax_c p_ens(x)_c",
+    "logit_averaging_allowed": false,
+    "majority_voting_allowed": false,
+    "test_time_augmentation": false,
+    "threshold_tuning": false
+  },
+  "class_order": [
+    "Mild Demented",
+    "Moderate Demented",
+    "Non Demented",
+    "Very Mild Demented"
+  ],
+  "class_index_mapping": {
+    "0": "Mild_Demented",
+    "1": "Moderate_Demented",
+    "2": "Non_Demented",
+    "3": "Very_Mild_Demented"
+  },
+  "environment": {
+    "python": "3.10.11",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "opencv": "5.0.0",
+    "pillow": "12.2.0",
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false
+  },
+  "metrics": {
+    "total_count": 960,
+    "correct_count": 951,
+    "error_count": 9,
+    "accuracy_ratio": "951/960",
+    "accuracy": 0.990625,
+    "wilson_95_ci": [
+      0.9822791090735729,
+      0.995060049124272
+    ],
+    "balanced_accuracy": 0.9906498015873015,
+    "macro_f1": 0.9779729926230977,
+    "weighted_f1": 0.9906499871664189,
+    "uncalibrated_nll": 0.04057400616215214,
+    "uncalibrated_brier": 0.016152921147591485,
+    "confusion_matrix": [
+      [
+        132,
+        1,
+        2,
+        0
+      ],
+      [
+        0,
+        9,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        477,
+        1
+      ],
+      [
+        1,
+        0,
+        2,
+        333
+      ]
+    ],
+    "per_class": {
+      "Mild_Demented": {
+        "display_name": "Mild Demented",
+        "tp_count": 132,
+        "actual_support": 135,
+        "predicted_support": 135,
+        "precision_ratio": "132/135",
+        "precision": 0.9777777777777777,
+        "recall_ratio": "132/135",
+        "recall": 0.9777777777777777,
+        "f1": 0.9777777777777777
+      },
+      "Moderate_Demented": {
+        "display_name": "Moderate Demented",
+        "tp_count": 9,
+        "actual_support": 9,
+        "predicted_support": 10,
+        "precision_ratio": "9/10",
+        "precision": 0.9,
+        "recall_ratio": "9/9",
+        "recall": 1.0,
+        "f1": 0.9473684210526315
+      },
+      "Non_Demented": {
+        "display_name": "Non Demented",
+        "tp_count": 477,
+        "actual_support": 480,
+        "predicted_support": 481,
+        "precision_ratio": "477/481",
+        "precision": 0.9916839916839917,
+        "recall_ratio": "477/480",
+        "recall": 0.99375,
+        "f1": 0.9927159209157128
+      },
+      "Very_Mild_Demented": {
+        "display_name": "Very Mild Demented",
+        "tp_count": 333,
+        "actual_support": 336,
+        "predicted_support": 334,
+        "precision_ratio": "333/334",
+        "precision": 0.9970059880239521,
+        "recall_ratio": "333/336",
+        "recall": 0.9910714285714286,
+        "f1": 0.9940298507462687
+      }
+    }
+  },
+  "secondary_frozen_seed_logs_no_selection": {
+    "17": {
+      "correct_count": 950,
+      "total_count": 960,
+      "accuracy": 0.9895833333333334,
+      "moderate_recall_tp_over_9": "9/9"
+    },
+    "42": {
+      "correct_count": 943,
+      "total_count": 960,
+      "accuracy": 0.9822916666666667,
+      "moderate_recall_tp_over_9": "9/9"
+    },
+    "2026": {
+      "correct_count": 949,
+      "total_count": 960,
+      "accuracy": 0.9885416666666667,
+      "moderate_recall_tp_over_9": "8/9"
+    }
+  },
+  "artifacts": {
+    "test_predictions_csv": "results/continuation/stage18_ensemble_test_eval_2026-12-07/test_predictions.csv",
+    "test_predictions_csv_sha256": "0225be89654896da3328b1c636ac52b93ce157216aaada7db527a3eb59904717"
+  }
+}

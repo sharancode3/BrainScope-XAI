@@ -1,0 +1,195 @@
+{
+  "stage": "Stage 17 \u2014 Freeze and Verify Validation-Winning Ensemble",
+  "test_partition_loaded": false,
+  "test_images_read": 0,
+  "device_used_for_val_check": "cuda",
+  "pytorch_version": "2.6.0+cu124",
+  "splits_manifest_path": "Dataset/splits/splits.csv",
+  "splits_manifest_sha256": "d11d3a62e955e4631bffd409285f6ce966059c39ecaf1f1f4bbd6d4ed0b133ab",
+  "split_row_counts_from_manifest": {
+    "train": 4480,
+    "validation": 960,
+    "test": 960
+  },
+  "validation_class_counts_from_manifest": {
+    "Mild_Demented": 134,
+    "Moderate_Demented": 10,
+    "Non_Demented": 480,
+    "Very_Mild_Demented": 336
+  },
+  "test_class_counts_from_manifest": {
+    "Mild_Demented": 135,
+    "Moderate_Demented": 9,
+    "Non_Demented": 480,
+    "Very_Mild_Demented": 336
+  },
+  "class_order_manifest": [
+    "Mild_Demented",
+    "Moderate_Demented",
+    "Non_Demented",
+    "Very_Mild_Demented"
+  ],
+  "class_order_display": [
+    "Mild Demented",
+    "Moderate Demented",
+    "Non Demented",
+    "Very Mild Demented"
+  ],
+  "seed_checkpoint_checks": [
+    {
+      "check_item": "armA_adamw_cosine_seed17",
+      "seed": 17,
+      "checkpoint_path": "results/continuation/stage15_opt_ensemble_2026-12-07/runs/armA_adamw_cosine_seed17/checkpoints/best_model.pth",
+      "exists": true,
+      "manifest_sha256": "acc928d2c604b67fdf5a658ed79733eee339b49d15a1be347a9bd4d41c55f343",
+      "actual_sha256": "acc928d2c604b67fdf5a658ed79733eee339b49d15a1be347a9bd4d41c55f343",
+      "sha256_match": true,
+      "arch_code": "resnet18",
+      "param_count": 11178564,
+      "head_fc_weight_shape": [
+        4,
+        512
+      ],
+      "head_fc_bias_shape": [
+        4
+      ],
+      "strict_load_ok": true,
+      "label_order_match": true,
+      "best_epoch": 8,
+      "training_config": {
+        "optimizer": "AdamW(weight_decay=0.01)",
+        "scheduler": "LinearWarmup(1ep)+Cosine(7ep,eta_min=1e-6)",
+        "label_smoothing": 0.0,
+        "lr": 0.0001,
+        "batch_size": 16,
+        "max_epochs": 8,
+        "patience": 5
+      },
+      "val_rows_checked": 960,
+      "val_correct": 953,
+      "val_accuracy": 0.9927083333333333,
+      "live_vs_saved_max_prob_abs_diff": 1.1102230246251565e-16,
+      "live_vs_saved_mean_prob_abs_diff": 3.50584782739721e-17,
+      "live_vs_saved_pred_mismatches": 0,
+      "status": "PASS"
+    },
+    {
+      "check_item": "armA_adamw_cosine_seed42",
+      "seed": 42,
+      "checkpoint_path": "results/continuation/stage15_opt_ensemble_2026-12-07/runs/armA_adamw_cosine_seed42/checkpoints/best_model.pth",
+      "exists": true,
+      "manifest_sha256": "1d21e2a46ed9215e8a369caab7dbe4a04ea78d0eb2b4914359dc375f10189e4f",
+      "actual_sha256": "1d21e2a46ed9215e8a369caab7dbe4a04ea78d0eb2b4914359dc375f10189e4f",
+      "sha256_match": true,
+      "arch_code": "resnet18",
+      "param_count": 11178564,
+      "head_fc_weight_shape": [
+        4,
+        512
+      ],
+      "head_fc_bias_shape": [
+        4
+      ],
+      "strict_load_ok": true,
+      "label_order_match": true,
+      "best_epoch": 7,
+      "training_config": {
+        "optimizer": "AdamW(weight_decay=0.01)",
+        "scheduler": "LinearWarmup(1ep)+Cosine(7ep,eta_min=1e-6)",
+        "label_smoothing": 0.0,
+        "lr": 0.0001,
+        "batch_size": 16,
+        "max_epochs": 8,
+        "patience": 5
+      },
+      "val_rows_checked": 960,
+      "val_correct": 948,
+      "val_accuracy": 0.9875,
+      "live_vs_saved_max_prob_abs_diff": 1.1102230246251565e-16,
+      "live_vs_saved_mean_prob_abs_diff": 3.8553138464297107e-17,
+      "live_vs_saved_pred_mismatches": 0,
+      "status": "PASS"
+    },
+    {
+      "check_item": "armA_adamw_cosine_seed2026",
+      "seed": 2026,
+      "checkpoint_path": "results/continuation/stage15_opt_ensemble_2026-12-07/runs/armA_adamw_cosine_seed2026/checkpoints/best_model.pth",
+      "exists": true,
+      "manifest_sha256": "f1400738c605dff7462a0ce6a1cc4eb52fbf55c60e9ec09c126de7b84e88b92d",
+      "actual_sha256": "f1400738c605dff7462a0ce6a1cc4eb52fbf55c60e9ec09c126de7b84e88b92d",
+      "sha256_match": true,
+      "arch_code": "resnet18",
+      "param_count": 11178564,
+      "head_fc_weight_shape": [
+        4,
+        512
+      ],
+      "head_fc_bias_shape": [
+        4
+      ],
+      "strict_load_ok": true,
+      "label_order_match": true,
+      "best_epoch": 8,
+      "training_config": {
+        "optimizer": "AdamW(weight_decay=0.01)",
+        "scheduler": "LinearWarmup(1ep)+Cosine(7ep,eta_min=1e-6)",
+        "label_smoothing": 0.0,
+        "lr": 0.0001,
+        "batch_size": 16,
+        "max_epochs": 8,
+        "patience": 5
+      },
+      "val_rows_checked": 960,
+      "val_correct": 946,
+      "val_accuracy": 0.9854166666666667,
+      "live_vs_saved_max_prob_abs_diff": 1.1102230246251565e-16,
+      "live_vs_saved_mean_prob_abs_diff": 3.708610643073025e-17,
+      "live_vs_saved_pred_mismatches": 0,
+      "status": "PASS"
+    }
+  ],
+  "saved_validation_ensemble_check": {
+    "check_item": "armA_adamw_cosine_3seed_softmax_mean_val_ensemble",
+    "saved_ensemble_csv": "results/continuation/stage15_opt_ensemble_2026-12-07/armA_adamw_cosine_seed_ensemble_val_predictions.csv",
+    "saved_ensemble_csv_sha256": "7ca229b986d9e7e4149884ccd417b7decb5ce2145a662409708db8c4fe2a30c1",
+    "val_rows": 960,
+    "val_correct": 956,
+    "val_errors": 4,
+    "val_accuracy": 0.9958333333333333,
+    "val_balanced_accuracy": 0.9961253997867804,
+    "val_macro_f1": 0.9969064346481918,
+    "val_nll": 0.035788791143964986,
+    "confusion_matrix": [
+      [
+        133,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        10,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        479,
+        1
+      ],
+      [
+        0,
+        0,
+        2,
+        334
+      ]
+    ],
+    "recomputed_from_seed_csvs_vs_saved_ensemble_max_prob_abs_diff": 1.1102230246251565e-16,
+    "recomputed_from_seed_csvs_vs_saved_ensemble_pred_mismatches": 0,
+    "live_3ckpt_forward_vs_saved_ensemble_max_prob_abs_diff": 7.947285984855057e-08,
+    "live_3ckpt_forward_vs_saved_ensemble_pred_mismatches": 0,
+    "status": "PASS"
+  },
+  "all_integrity_checks_passed": true
+}

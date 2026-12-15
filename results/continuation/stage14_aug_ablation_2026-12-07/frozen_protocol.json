@@ -1,0 +1,54 @@
+{
+  "stage": "Stage 14 — Justified Training-Only Intensity Augmentation Ablation",
+  "protocol_date": "2026-12-07",
+  "prerequisite_stage13_selected_architecture": "resnet18",
+  "matched_control_reference": "results/continuation/stage13_arch_comparison_2026-12-07/runs/resnet18_raw_rot5_seed{17,42,2026}",
+  "rerun_control": false,
+  "rerun_control_rationale": "Stage 13 just executed matched resnet18_raw_rot5 across seeds 17, 42, 2026 in the identical environment and reproduced historical seed-17 checkpoints byte-for-byte; Stage 14 forbids rerunning completed controls without a reproducibility defect.",
+  "test_partition_policy": "Strict exclusion: split=='test' filtered out prior to reading images; zero test images accessed.",
+  "train_intensity_audit_n4480": {
+    "whole_image_mean": 70.973,
+    "whole_image_std": 7.090,
+    "foreground_gt10_mean": 140.793,
+    "foreground_gt10_mean_iqr": [132.799, 150.565],
+    "foreground_gt10_mean_median": 141.137,
+    "foreground_gt10_std_median": 61.864,
+    "foreground_gt10_std_iqr": [58.236, 65.274],
+    "iqr_to_median_ratios": [0.941, 1.067]
+  },
+  "candidates": [
+    {
+      "arm": "Candidate A — resnet18_raw_rot5_bcg06",
+      "status": "FROZEN_TO_RUN",
+      "justification": "Training-only foreground intensity/contrast IQR spans 0.941x–1.067x around median with within-class exposure variance (std 10.6–14.5) overlapping cross-class mean differences; supported in MRI literature by [8] P17 (p. 8) brightness/contrast and [15] R18 (p. 7) gamma jitter.",
+      "training_only_transform": "Resize((224,224)) -> RandomRotation(5) -> LowMagnitudeBCGJitter(brightness=(0.94,1.06), contrast=(0.94,1.06), gamma=(0.94,1.06), p=0.5 per op) -> ToTensor -> ImageNet Normalize",
+      "validation_transform": "Resize((224,224)) -> ToTensor -> ImageNet Normalize (strictly deterministic, unaugmented)",
+      "orientation_preserving": true
+    },
+    {
+      "arm": "Candidate B — Optional Low-Alpha MixUp",
+      "status": "EXCLUDED_BY_STAGE14_GATE",
+      "justification": "Stage 02 literature review (twenty_paper_evidence_table.md) contains 0 verified studies supporting MixUp on AD MRI slices; [2] P04 (pp. 9-10) explicitly notes pixel-mixing CutMix may constrain generalization across anatomical variations."
+    }
+  ],
+  "fixed_recipe": {
+    "arch": "resnet18",
+    "weights": "ResNet18_Weights.IMAGENET1K_V1",
+    "optimizer": "Adam",
+    "lr": 0.0001,
+    "weight_decay": 0.0,
+    "batch_size": 16,
+    "max_epochs": 8,
+    "patience": 5,
+    "seeds": [17, 42, 2026],
+    "loss": "CrossEntropyLoss(weight=train_inverse_frequency_class_weights)"
+  },
+  "selection_rule": {
+    "primary_metric": "val_macro_f1",
+    "require_macro_f1_strict_gain_every_seed": true,
+    "require_no_mean_accuracy_or_bal_acc_drop": true,
+    "max_per_class_recall_or_f1_drop_pp": 2.0,
+    "require_zero_moderate_recall_regression_every_seed": true,
+    "exploratory_caveat": "Small Moderate support (n=10) and repeated validation reuse make all results exploratory."
+  }
+}

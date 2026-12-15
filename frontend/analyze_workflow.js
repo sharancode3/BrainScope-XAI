@@ -124,6 +124,9 @@
     var opts = options || {};
     var host = opts.host;
     if (!host) return null;
+    var onAnalysisComplete = typeof opts.onAnalysisComplete === "function" ? opts.onAnalysisComplete : function () {};
+    var onClearResult = typeof opts.onClearResult === "function" ? opts.onClearResult : function () {};
+    var onOpenXaiLab = typeof opts.onOpenXaiLab === "function" ? opts.onOpenXaiLab : function () {};
     var gradCamPanel =
       global.BrainScopeGradCamPanel && typeof global.BrainScopeGradCamPanel.create === "function"
         ? global.BrainScopeGradCamPanel.create()
@@ -184,6 +187,7 @@
       revokePreviewUrl();
       state.selectedFile = null;
       state.fileDims = null;
+      onClearResult();
       state.validationError = "";
       state.requestErrorTitle = "";
       state.requestErrorDetail = "";
@@ -282,6 +286,7 @@
           }
           state.lastResult = body;
           state.uiState = "success";
+          onAnalysisComplete(body);
           render();
         })
         .catch(function (err) {
@@ -583,6 +588,7 @@
 
           state.lastResult = body;
           state.uiState = "success";
+          onAnalysisComplete(body);
           render();
         })
         .catch(function (err) {
@@ -677,7 +683,7 @@
             (isBusy ? "Analyzing..." : state.uiState === "success" ? "Analysis complete" : "Analyze image") +
             "</button>",
           '    <button type="button" class="btn btn-secondary btn-sm" id="btn-alz-change"' + (isBusy ? " disabled" : "") + ">Change image</button>",
-          '    <button type="button" class="btn btn-outline btn-sm" id="btn-alz-clear">' +
+          '    <button type="button" class="btn btn-outline btn-sm" id="btn-alz-clear" data-alz-clear="1">' +
             (isBusy ? "Cancel &amp; clear" : "Remove / clear") +
             "</button>",
           "  </div>",
@@ -834,9 +840,15 @@
         '<section class="card alz-result-card" aria-labelledby="alz-result-heading">',
         '  <div class="card-header">',
         '    <div class="card-title"><h3 id="alz-result-heading">Ensemble Prediction</h3></div>',
-        '    <div class="alz-head-actions"><span class="badge badge-outline">Uncalibrated Softmax</span><button type="button" class="btn btn-outline btn-xs" id="btn-alz-clear">Clear</button></div>',
+        '    <div class="alz-head-actions">',
+        '      <span class="badge badge-outline">Uncalibrated Softmax</span>',
+        '      <button type="button" class="btn btn-primary btn-xs" id="btn-alz-download-pdf">Download 1-Page PDF</button>',
+        '      <button type="button" class="btn btn-secondary btn-xs" id="btn-alz-open-xai">Deep XAI Lab</button>',
+        '      <button type="button" class="btn btn-outline btn-xs" data-alz-clear="1">Clear</button>',
+        "    </div>",
         "  </div>",
         '  <div class="card-body">',
+        '    <div id="alz-pdf-feedback" class="alz-pdf-feedback" hidden></div>',
         '    <div class="alz-assoc-strip">',
         '      <span>File: <strong id="alz-result-filename"></strong></span>',
         "      <span>Size: <code>" + escapeHtml(data.image_dimensions || "N/A") + "</code></span>",
@@ -958,10 +970,63 @@
         retryBtn.addEventListener("click", submitAnalysis);
       }
 
-      var clearBtn = host.querySelector("#btn-alz-clear");
-      if (clearBtn) {
+      host.querySelectorAll("[data-alz-clear]").forEach(function (clearBtn) {
         clearBtn.addEventListener("click", function () {
           clearSelectionAndResult();
+        });
+      });
+
+      var pdfBtn = host.querySelector("#btn-alz-download-pdf");
+      if (pdfBtn && state.lastResult && state.lastResult.run_id) {
+        pdfBtn.addEventListener("click", function () {
+          var runId = String(state.lastResult.run_id);
+          var fb = host.querySelector("#alz-pdf-feedback");
+          pdfBtn.disabled = true;
+          pdfBtn.textContent = "Generating 1-Page PDF...";
+          if (fb) {
+            fb.hidden = true;
+            fb.textContent = "";
+          }
+          fetch("/api/report/" + encodeURIComponent(runId), { method: "GET" })
+            .then(function (resp) {
+              if (!resp.ok) {
+                throw new Error("Report generation failed (HTTP " + resp.status + ").");
+              }
+              return resp.blob();
+            })
+            .then(function (blob) {
+              var objUrl = URL.createObjectURL(blob);
+              var a = document.createElement("a");
+              a.href = objUrl;
+              a.download = "BrainScope_Report_" + runId + ".pdf";
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(objUrl); }, 2500);
+              if (fb) {
+                fb.hidden = false;
+                fb.className = "alz-pdf-feedback is-ok";
+                fb.textContent = "1-Page Grad-CAM PDF generated and downloaded (BrainScope_Report_" + runId + ".pdf).";
+              }
+            })
+            .catch(function (err) {
+              if (fb) {
+                fb.hidden = false;
+                fb.className = "alz-pdf-feedback is-err";
+                fb.textContent = (err && err.message) || "Could not download 1-page PDF report.";
+              }
+            })
+            .finally(function () {
+              pdfBtn.disabled = false;
+              pdfBtn.textContent = "Download 1-Page PDF";
+            });
+        });
+      }
+
+      var openXaiBtn = host.querySelector("#btn-alz-open-xai");
+      if (openXaiBtn && state.lastResult) {
+        openXaiBtn.addEventListener("click", function () {
+          onOpenXaiLab(state.lastResult);
         });
       }
 

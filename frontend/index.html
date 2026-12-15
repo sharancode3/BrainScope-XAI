@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BrainScope-XAI — Research &amp; Educational Prototype</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=20261215c">
+  <link rel="stylesheet" href="styles.css?v=20261215g">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -31,6 +31,7 @@
             <div class="brand-subtitle">Research Prototype</div>
           </div>
         </div>
+        <button type="button" class="btn-close-sidebar" id="btn-close-sidebar" aria-label="Close navigation menu">&times;</button>
       </div>
 
       <nav class="sidebar-nav" aria-label="Primary sections">
@@ -57,6 +58,14 @@
             <line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
           <span>Analyze MRI &amp; Grad-CAM</span>
+        </a>
+
+        <a href="#explainable-ai" class="nav-item" data-dest="xai" id="nav-link-xai">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2a7 7 0 0 1 7 7c0 2.7-1.5 5-3.8 6.2L15 18H9l-.2-2.8C6.5 14 5 11.7 5 9a7 7 0 0 1 7-7z"/>
+            <line x1="9" y1="21" x2="15" y2="21"/>
+          </svg>
+          <span>Explainable AI</span>
         </a>
       </nav>
 
@@ -254,6 +263,26 @@
             </noscript>
           </div>
         </section>
+
+        <!-- DESTINATION 4: EXPLAINABLE AI (XAI LAB) -->
+        <section class="dest-panel" id="section-xai" aria-labelledby="xai-section-heading" hidden>
+          <div class="page-intro-strip compact-intro">
+            <div class="intro-left">
+              <h2 id="xai-section-heading" tabindex="-1">Explainable AI (Grad-CAM &amp; Attribution Tables)</h2>
+              <p>Live 5-zone SHAP-style confidence drop tables, 3-seed focus agreement, contrast drift, and project trial-and-error attribution.</p>
+            </div>
+          </div>
+
+          <div id="xai-lab-host">
+            <noscript>
+              <div class="card">
+                <div class="card-body">
+                  <p>Enable JavaScript and serve BrainScope-XAI over FastAPI to inspect Explainable AI maps.</p>
+                </div>
+              </div>
+            </noscript>
+          </div>
+        </section>
       </main>
 
       <footer class="app-footer">
@@ -267,13 +296,14 @@
     </div>
   </div>
 
-  <script defer src="story_data_history.js?v=20261215c"></script>
-  <script defer src="story_data_research.js?v=20261215c"></script>
-  <script defer src="ensemble_results_data.js?v=20261215c"></script>
-  <script defer src="gradcam_panel.js?v=20261215c"></script>
-  <script defer src="analyze_workflow.js?v=20261215c"></script>
-  <script defer src="literature_assistant.js?v=20261215c"></script>
-  <script defer src="story_controller.js?v=20261215c"></script>
-  <script defer src="app.js?v=20261215c"></script>
+  <script defer src="story_data_history.js?v=20261215g"></script>
+  <script defer src="story_data_research.js?v=20261215g"></script>
+  <script defer src="ensemble_results_data.js?v=20261215g"></script>
+  <script defer src="gradcam_panel.js?v=20261215g"></script>
+  <script defer src="analyze_workflow.js?v=20261215g"></script>
+  <script defer src="xai_lab.js?v=20261215g"></script>
+  <script defer src="literature_assistant.js?v=20261215g"></script>
+  <script defer src="story_controller.js?v=20261215g"></script>
+  <script defer src="app.js?v=20261215g"></script>
 </body>
 </html>

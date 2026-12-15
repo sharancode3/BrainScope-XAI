@@ -1,0 +1,101 @@
+{
+  "stage": "Stage 14 \u2014 Justified Training-Only Intensity Augmentation Ablation",
+  "test_partition_loaded": false,
+  "control_arm": "resnet18_raw_rot5 (completed in Stage 13)",
+  "candidate_a": {
+    "val_accuracy": {
+      "mean": 0.9704861111111112,
+      "sd": 0.002168402082777205
+    },
+    "val_balanced_accuracy": {
+      "mean": 0.9761397624970386,
+      "sd": 0.004749617823812633
+    },
+    "val_macro_f1": {
+      "mean": 0.9741802333025888,
+      "sd": 0.009381895394758448
+    },
+    "val_nll": {
+      "mean": 0.08399294183780745,
+      "sd": 0.010987166000892742
+    },
+    "val_brier": {
+      "mean": 0.044564989428365426,
+      "sd": 0.0061020862220733055
+    },
+    "moderate_recall_n10": {
+      "mean": 1.0,
+      "sd": 0.0
+    }
+  },
+  "control_summary": {
+    "val_accuracy": {
+      "mean": 0.9690972222222223,
+      "sd": 0.011138204814128756
+    },
+    "val_balanced_accuracy": {
+      "mean": 0.9768645611229566,
+      "sd": 0.010158385494883551
+    },
+    "val_macro_f1": {
+      "mean": 0.9766166224668551,
+      "sd": 0.008729242130412339
+    },
+    "val_nll": {
+      "mean": 0.08910147261838008,
+      "sd": 0.026353549358597735
+    },
+    "val_brier": {
+      "mean": 0.047232296079190376,
+      "sd": 0.015036928518244183
+    },
+    "moderate_recall_n10": {
+      "mean": 1.0,
+      "sd": 0.0
+    }
+  },
+  "paired_mcnemar_vs_control": {
+    "17": {
+      "n": 960,
+      "both_correct": 913,
+      "cand_right_ctrl_wrong": 18,
+      "ctrl_right_cand_wrong": 23,
+      "both_wrong": 6,
+      "edwards_chi2": 0.3902
+    },
+    "42": {
+      "n": 960,
+      "both_correct": 916,
+      "cand_right_ctrl_wrong": 14,
+      "ctrl_right_cand_wrong": 21,
+      "both_wrong": 9,
+      "edwards_chi2": 1.0286
+    },
+    "2026": {
+      "n": 960,
+      "both_correct": 899,
+      "cand_right_ctrl_wrong": 35,
+      "ctrl_right_cand_wrong": 19,
+      "both_wrong": 7,
+      "edwards_chi2": 4.1667
+    }
+  },
+  "promotion_evaluation": {
+    "candidate": "resnet18_raw_rot5_bcg06",
+    "promoted": false,
+    "macro_f1_deltas_pp": {
+      "17": -0.3637,
+      "42": -1.7595,
+      "2026": 1.3923
+    },
+    "failure_reasons": [
+      "Seed 17: Macro-F1 delta -0.36 pp (not strictly > 0)",
+      "Seed 17: Very_Mild_Demented recall dropped -2.68 pp (< -2.0 pp)",
+      "Seed 42: Macro-F1 delta -1.76 pp (not strictly > 0)",
+      "Seed 42: Mild_Demented recall dropped -3.73 pp (< -2.0 pp)",
+      "Seed 42: Moderate_Demented F1 dropped -4.76 pp (< -2.0 pp)",
+      "Mean balanced accuracy dropped -0.07 pp"
+    ]
+  },
+  "candidate_b_mixup": "EXCLUDED_NOT_SUPPORTED_BY_LITERATURE_REVIEW"
+}

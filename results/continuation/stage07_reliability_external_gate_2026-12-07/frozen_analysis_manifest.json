@@ -1,0 +1,67 @@
+{
+  "manifest_version": "1.0",
+  "audit_date": "2026-12-07",
+  "gate_status": "NOT_READY_BLOCKED",
+  "calibration_gate_passed": false,
+  "external_evaluation_gate_passed": false,
+  "calibrator_fitted": false,
+  "candidate_calibrator_if_unlocked": "temperature_scaling_or_prespecified_alternative_on_reserved_calibration_patients_only",
+  "threshold_selected": false,
+  "deferral_policy_deployed": false,
+  "external_cohort_accessed": false,
+  "score_label_required": "uncalibrated softmax",
+  "prerequisites_missing": [
+    "patient_linked_cohort_and_governance_approval (Stage 05 Gates 1-3)",
+    "explicitly_reserved_calibration_patient_group (Stage 05 Gate 5)",
+    "separate_locked_external_evaluation_cohort_with_independent_custodian (Stage 05 Gate 5)",
+    "approved_clinical_harm_margins_and_review_capacity_protocol (Stage 05 Gate 7)"
+  ],
+  "frozen_model_specification": {
+    "checkpoint_path": "checkpoints/resnet18_frozen_winner.pth",
+    "checkpoint_sha256": "6396b6c190afaaa775f16808f98e7cc65c62bac4c6827e0c5c2d8fd4ea305c5f",
+    "architecture": "torchvision ResNet-18 (4-class linear head)",
+    "label_order": [
+      "Mild Demented",
+      "Moderate Demented",
+      "Non Demented",
+      "Very Mild Demented"
+    ],
+    "preprocessing": "cv2 IMREAD_GRAYSCALE -> GRAY2RGB -> PIL Resize((224, 224)) bilinear -> ToTensor -> ImageNet Normalize(mean=[0.485,0.456,0.406], std=[0.229,0.224,0.225])",
+    "inference_augmentation": "none",
+    "patient_exam_aggregation_rule": "one prespecified index exam per patient_key (unresolved pending clinical lead sign-off)",
+    "reference_models_non_voting": [
+      "checkpoints/resnet18_he.pth",
+      "checkpoints/resnet18_clahe.pth"
+    ]
+  },
+  "prespecified_evaluation_contract_when_unlocked": {
+    "primary_classification_endpoint": "patient_level_macro_f1",
+    "secondary_classification_metrics": [
+      "patient_level_balanced_accuracy",
+      "patient_level_accuracy",
+      "per_class_precision_recall_f1_with_denominators",
+      "confusion_matrix",
+      "site_stratified_metrics"
+    ],
+    "calibration_metrics": [
+      "multiclass_nll",
+      "multiclass_brier_score",
+      "fixed_10_bin_top_label_ece",
+      "classwise_one_vs_rest_reliability_diagrams"
+    ],
+    "resampling_unit": "patient_key (site-stratified bootstrap 95% CI where site count permits)",
+    "absent_class_policy": "report as not_estimable; never report 0 errors on zero support as 100% performance",
+    "single_pass_lockbox_rule": "zero calibrator refitting, zero hyperparameter changes, and zero threshold selection after accessing locked external cohort"
+  },
+  "archived_exploratory_validation_appendix_reference": {
+    "source": "origin/phase2:results/continuation/phase2_7_uncertainty_20261127/phase1_validation_reliability.json",
+    "split": "Phase 1 validation (n=960 images; used for model selection; NOT patient-level or independent calibration)",
+    "accuracy": 0.975,
+    "macro_f1": 0.9822914017259762,
+    "balanced_accuracy": 0.9830246090973703,
+    "nll": 0.07106335925044739,
+    "brier_multiclass": 0.036984206053271344,
+    "top_label_ece_10bin": 0.012256966996937997,
+    "moderate_support_images": 10
+  }
+}

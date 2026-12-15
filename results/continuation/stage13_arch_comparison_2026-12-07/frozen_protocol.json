@@ -1,0 +1,108 @@
+{
+  "stage": "Stage 13 — Bounded Pretrained Architecture Comparison",
+  "protocol_date": "2026-12-07",
+  "study_scope": "Image-level exploratory benchmark on the fixed 6,400 Kaggle JPEG manifest; NOT clinical or patient-level validation.",
+  "test_partition_policy": "Strict exclusion: split=='test' filtered out before any image loading; zero test images read, scored, or visualized.",
+  "manifest": {
+    "path": "Dataset/splits/splits.csv",
+    "sha256": "d11d3a62e955e4631bffd409285f6ce966059c39ecaf1f1f4bbd6d4ed0b133ab",
+    "train_count": 4480,
+    "validation_count": 960,
+    "test_count_excluded": 960,
+    "class_index_mapping": {
+      "0": "Mild_Demented",
+      "1": "Moderate_Demented",
+      "2": "Non_Demented",
+      "3": "Very_Mild_Demented"
+    },
+    "validation_class_support": {
+      "Mild_Demented": 134,
+      "Moderate_Demented": 10,
+      "Non_Demented": 480,
+      "Very_Mild_Demented": 336
+    },
+    "train_inverse_frequency_class_weights": [
+      1.7862838915470494,
+      24.88888888888889,
+      0.5,
+      0.7142857142857143
+    ]
+  },
+  "environment_pinned": {
+    "python": "3.10.11",
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "cuda": "12.4",
+    "cudnn": 90100,
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "vram_gb": 4.0,
+    "timm_installed": false,
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false
+  },
+  "matched_training_recipe": {
+    "preprocessing": "cv2 IMREAD_GRAYSCALE -> GRAY2RGB -> PIL Image",
+    "train_transform": "Resize((224,224)) -> RandomRotation(5) -> ToTensor -> ImageNet Normalize([0.485,0.456,0.406],[0.229,0.224,0.225])",
+    "val_transform": "Resize((224,224)) -> ToTensor -> ImageNet Normalize (deterministic, zero augmentation)",
+    "optimizer": "Adam",
+    "lr": 0.0001,
+    "weight_decay": 0.0,
+    "loss": "CrossEntropyLoss(weight=train_inverse_frequency_class_weights)",
+    "effective_batch_size": 16,
+    "physical_batch_size": 16,
+    "grad_accum_steps": 1,
+    "max_epochs": 8,
+    "early_stopping_patience": 5,
+    "checkpoint_selection_metric": "val_macro_f1",
+    "seeds": [17, 42, 2026],
+    "scheduler": null,
+    "label_smoothing": 0.0,
+    "head_warmup": false
+  },
+  "candidates": [
+    {
+      "code": "resnet18",
+      "role": "matched_reference_control",
+      "package": "torchvision==0.21.0+cu124",
+      "weight_enum": "ResNet18_Weights.IMAGENET1K_V1",
+      "official_source": "https://download.pytorch.org/models/resnet18-f37072fd.pth",
+      "cached_file_sha256": "F37072FD47E89C5E827621C5BAFFA7500819F7896BBACEC160B1A16C560E07EC",
+      "head_replacement": "model.fc = nn.Linear(512, 4)"
+    },
+    {
+      "code": "efficientnet_b0",
+      "role": "candidate_1_compact_cnn",
+      "package": "torchvision==0.21.0+cu124",
+      "weight_enum": "EfficientNet_B0_Weights.IMAGENET1K_V1",
+      "official_source": "https://download.pytorch.org/models/efficientnet_b0_rwightman-7f5810bc.pth",
+      "cached_file_sha256": "7F5810BC96DEF8F7552D5B7E68D53C4786F81167D28291B21C0D90E1FCA14934",
+      "head_replacement": "model.classifier[1] = nn.Linear(1280, 4)"
+    },
+    {
+      "code": "swin_t",
+      "role": "candidate_2_compact_transformer",
+      "package": "torchvision==0.21.0+cu124",
+      "weight_enum": "Swin_T_Weights.IMAGENET1K_V1",
+      "official_source": "https://download.pytorch.org/models/swin_t-704ceda3.pth",
+      "cached_file_sha256": "704CEDA373461B0A224FCDDDD75CD2A5E9F8064512ED47ADBDDEF7F343FD147B",
+      "head_replacement": "model.head = nn.Linear(768, 4)",
+      "selection_rationale": "Compact 224x224 hierarchical transformer natively present in installed torchvision 0.21.0+cu124 (timm/DeiT-Tiny/ViT-Tiny not installed; vit_b_16 excluded as large ViT)."
+    }
+  ],
+  "planned_metrics": [
+    "val_accuracy",
+    "val_macro_f1",
+    "val_balanced_accuracy",
+    "per_class_precision_recall_f1",
+    "confusion_matrix",
+    "uncalibrated_multiclass_nll",
+    "uncalibrated_multiclass_brier"
+  ],
+  "promotion_rule": {
+    "primary_metric": "val_macro_f1",
+    "require_macro_f1_strict_gain_every_seed": true,
+    "require_no_mean_accuracy_or_bal_acc_drop": true,
+    "max_per_class_recall_or_f1_drop_pp": 2.0,
+    "require_zero_moderate_recall_regression_every_seed": true
+  }
+}

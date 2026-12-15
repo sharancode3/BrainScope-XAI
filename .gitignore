@@ -23,6 +23,10 @@ checkpoints/backup/
 
 # Experiment binary checkpoints (keep locally; track reports, CSVs, JSONs in git)
 results/experiments/**/checkpoints/
+results/continuation/**/checkpoints/
+results/continuation/**/stage04_uncommitted_src.patch
+results/continuation/**/test_predictions.csv
+results/continuation/**/runs/**/val_predictions.csv
 
 # IDE & OS
 .vscode/

@@ -1,0 +1,97 @@
+{
+  "run_id": "armB_ls005_seed42",
+  "arm": "armB_ls005",
+  "arch_code": "resnet18",
+  "seed": 42,
+  "test_partition_loaded": false,
+  "validation_exploratory_only": true,
+  "epoch_selection_criterion": "min_val_loss",
+  "splits_manifest_sha256": "d11d3a62e955e4631bffd409285f6ce966059c39ecaf1f1f4bbd6d4ed0b133ab",
+  "class_index_mapping": {
+    "0": "Mild_Demented",
+    "1": "Moderate_Demented",
+    "2": "Non_Demented",
+    "3": "Very_Mild_Demented"
+  },
+  "train_count": 4480,
+  "validation_count": 960,
+  "class_weights": [
+    1.7862838915470494,
+    24.88888888888889,
+    0.5,
+    0.7142857142857143
+  ],
+  "config": {
+    "optimizer": "Adam(weight_decay=0.0)",
+    "scheduler": null,
+    "label_smoothing": 0.05,
+    "lr": 0.0001,
+    "batch_size": 16,
+    "max_epochs": 8,
+    "patience": 5
+  },
+  "environment": {
+    "python": "3.10.11",
+    "torch": "2.6.0+cu124",
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "peak_cuda_allocated_bytes": 552705024,
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false
+  },
+  "duration_sec": 338.57,
+  "best_epoch": 8,
+  "best_val_loss": 0.9746471837162971,
+  "best_checkpoint_path": "results\\continuation\\stage15_opt_ensemble_2026-12-07\\runs\\armB_ls005_seed42\\checkpoints\\best_model.pth",
+  "best_checkpoint_sha256": "da4384c0f8484ea911732782803ac542074568da22f5ca6a698c90431640e0a2",
+  "best_val_accuracy": 0.9302083333333333,
+  "best_val_balanced_accuracy": 0.9606232231698649,
+  "best_val_macro_f1": 0.8022558845081369,
+  "best_val_weighted_f1": 0.9423549401625304,
+  "best_val_nll": 0.5139678764858381,
+  "best_val_brier": 0.26953097288954325,
+  "best_per_class_precision": {
+    "Mild_Demented": 0.9924242424242424,
+    "Moderate_Demented": 0.2,
+    "Non_Demented": 1.0,
+    "Very_Mild_Demented": 0.9277777777777778
+  },
+  "best_per_class_recall": {
+    "Mild_Demented": 0.9776119402985075,
+    "Moderate_Demented": 1.0,
+    "Non_Demented": 0.8708333333333333,
+    "Very_Mild_Demented": 0.9940476190476191
+  },
+  "best_per_class_f1": {
+    "Mild_Demented": 0.9849624060150376,
+    "Moderate_Demented": 0.3333333333333333,
+    "Non_Demented": 0.9309576837416481,
+    "Very_Mild_Demented": 0.9597701149425287
+  },
+  "best_confusion_matrix": [
+    [
+      131,
+      0,
+      0,
+      3
+    ],
+    [
+      0,
+      10,
+      0,
+      0
+    ],
+    [
+      1,
+      38,
+      418,
+      23
+    ],
+    [
+      0,
+      2,
+      0,
+      334
+    ]
+  ]
+}

@@ -27,12 +27,19 @@
       headingId: "analyze-mri-heading",
       label: "Analyze MRI & Grad-CAM",
       hash: "#analyze-mri"
+    },
+    xai: {
+      sectionId: "section-xai",
+      headingId: "xai-section-heading",
+      label: "Explainable AI",
+      hash: "#explainable-ai"
     }
   });
 
   var currentDestination = "story";
   var storyController = null;
   var analyzeController = null;
+  var xaiController = null;
   var litController = null;
 
   var PREFS_KEY = "brainscope_ui_prefs_v1";
@@ -234,6 +241,9 @@
     if (destKey === "analyze" && analyzeController && typeof analyzeController.onSectionActivated === "function") {
       analyzeController.onSectionActivated();
     }
+    if (destKey === "xai" && xaiController && typeof xaiController.onSectionActivated === "function") {
+      xaiController.onSectionActivated();
+    }
 
     if (opts.focusHeading) {
       var heading = document.getElementById(cfg.headingId);
@@ -261,6 +271,7 @@
     });
 
     var toggleBtn = document.getElementById("btn-toggle-sidebar");
+    var closeBtn = document.getElementById("btn-close-sidebar");
     var backdrop = document.getElementById("sidebar-backdrop");
 
     if (toggleBtn) {
@@ -268,6 +279,13 @@
         var sidebar = document.getElementById("sidebar");
         var isOpen = Boolean(sidebar && sidebar.classList.contains("open"));
         setSidebarOpen(!isOpen);
+      });
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", function () {
+        setSidebarOpen(false);
+        if (toggleBtn) toggleBtn.focus();
       });
     }
 
@@ -322,6 +340,19 @@
           if (storyController && typeof storyController.goToScene === "function") {
             storyController.goToScene(sceneIndex);
           }
+        },
+        onGoToXai: function () {
+          switchDestination("xai", { focusHeading: true });
+        }
+      });
+    }
+
+    var xaiHost = document.getElementById("xai-lab-host");
+    if (xaiHost && global.BrainScopeXaiLab && typeof global.BrainScopeXaiLab.create === "function") {
+      xaiController = global.BrainScopeXaiLab.create({
+        host: xaiHost,
+        onGoToAnalyze: function () {
+          switchDestination("analyze", { focusHeading: true });
         }
       });
     }
@@ -329,7 +360,23 @@
     var analyzeHost = document.getElementById("analyze-workflow-host");
     if (analyzeHost && global.BrainScopeAnalyzeWorkflow && typeof global.BrainScopeAnalyzeWorkflow.create === "function") {
       analyzeController = global.BrainScopeAnalyzeWorkflow.create({
-        host: analyzeHost
+        host: analyzeHost,
+        onAnalysisComplete: function (resultPayload) {
+          if (xaiController && typeof xaiController.setLatestRun === "function") {
+            xaiController.setLatestRun(resultPayload);
+          }
+        },
+        onClearResult: function () {
+          if (xaiController && typeof xaiController.clearRun === "function") {
+            xaiController.clearRun();
+          }
+        },
+        onOpenXaiLab: function (resultPayload) {
+          switchDestination("xai", { focusHeading: true });
+          if (xaiController && resultPayload && resultPayload.run_id && typeof xaiController.inspectRun === "function") {
+            xaiController.inspectRun(resultPayload.run_id, resultPayload.filename);
+          }
+        }
       });
       if (global.location && (global.location.protocol === "http:" || global.location.protocol === "https:")) {
         analyzeController.onSectionActivated();
@@ -356,6 +403,9 @@
       },
       getAnalyzeController: function () {
         return analyzeController;
+      },
+      getXaiController: function () {
+        return xaiController;
       },
       getLiteratureController: function () {
         return litController;

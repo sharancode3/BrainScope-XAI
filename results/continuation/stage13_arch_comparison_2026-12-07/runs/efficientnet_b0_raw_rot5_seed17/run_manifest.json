@@ -1,0 +1,113 @@
+{
+  "run_id": "efficientnet_b0_raw_rot5_seed17",
+  "arch_code": "efficientnet_b0",
+  "arch_display_name": "EfficientNet-B0",
+  "seed": 17,
+  "test_partition_loaded": false,
+  "validation_exploratory_only": true,
+  "splits_manifest_sha256": "d11d3a62e955e4631bffd409285f6ce966059c39ecaf1f1f4bbd6d4ed0b133ab",
+  "class_index_mapping": {
+    "0": "Mild_Demented",
+    "1": "Moderate_Demented",
+    "2": "Non_Demented",
+    "3": "Very_Mild_Demented"
+  },
+  "train_count": 4480,
+  "validation_count": 960,
+  "class_weights": [
+    1.7862838915470494,
+    24.88888888888889,
+    0.5,
+    0.7142857142857143
+  ],
+  "weight_provenance": {
+    "package": "torchvision==0.21.0+cu124",
+    "weight_enum": "EfficientNet_B0_Weights.IMAGENET1K_V1",
+    "official_source": "https://download.pytorch.org/models/efficientnet_b0_rwightman-7f5810bc.pth",
+    "pretrained_weight_file_sha256": "7f5810bc96def8f7552d5b7e68d53c4786f81167d28291b21c0d90e1fca14934"
+  },
+  "param_count": 4012672,
+  "trainable_params": 4012672,
+  "config": {
+    "preprocessing": "raw_grayscale_rgb_pil_224",
+    "train_augmentation": "RandomRotation(5)",
+    "val_augmentation": "none",
+    "optimizer": "Adam",
+    "lr": 0.0001,
+    "weight_decay": 0.0,
+    "effective_batch_size": 16,
+    "physical_batch_size": 16,
+    "grad_accum_steps": 1,
+    "max_epochs": 8,
+    "patience": 5,
+    "scheduler": null,
+    "label_smoothing": 0.0
+  },
+  "environment": {
+    "python": "3.10.11",
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "cuda": "12.4",
+    "cudnn": 90100,
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "gpu_total_vram_bytes": 4294443008,
+    "peak_cuda_allocated_bytes": 1612347904,
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false
+  },
+  "duration_sec": 420.17,
+  "best_epoch": 8,
+  "best_checkpoint_path": "results\\continuation\\stage13_arch_comparison_2026-12-07\\runs\\efficientnet_b0_raw_rot5_seed17\\checkpoints\\best_model.pth",
+  "best_checkpoint_sha256": "0042fd75db1bde328ff56308528ca6e3a01eda2593ba546df38ed8eda01556e2",
+  "best_val_accuracy": 0.9635416666666666,
+  "best_val_balanced_accuracy": 0.969008750888415,
+  "best_val_macro_f1": 0.972615633397541,
+  "best_val_weighted_f1": 0.9635696891869396,
+  "best_val_nll": 0.11167501740036616,
+  "best_val_brier": 0.05999675166141945,
+  "best_per_class_precision": {
+    "Mild_Demented": 0.9921875,
+    "Moderate_Demented": 1.0,
+    "Non_Demented": 0.9668737060041408,
+    "Very_Mild_Demented": 0.9469026548672567
+  },
+  "best_per_class_recall": {
+    "Mild_Demented": 0.9477611940298507,
+    "Moderate_Demented": 1.0,
+    "Non_Demented": 0.9729166666666667,
+    "Very_Mild_Demented": 0.9553571428571429
+  },
+  "best_per_class_f1": {
+    "Mild_Demented": 0.9694656488549618,
+    "Moderate_Demented": 1.0,
+    "Non_Demented": 0.9698857736240913,
+    "Very_Mild_Demented": 0.9511111111111111
+  },
+  "best_confusion_matrix": [
+    [
+      127,
+      0,
+      2,
+      5
+    ],
+    [
+      0,
+      10,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      467,
+      13
+    ],
+    [
+      1,
+      0,
+      14,
+      321
+    ]
+  ]
+}

@@ -2,11 +2,11 @@
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch 2.6](https://img.shields.io/badge/PyTorch-2.6.0+cu124-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![Branch: main](https://img.shields.io/badge/Branch-main_(Stage_20_%2B_Phase_3_UI)-0969DA?style=flat-square)](docs/project_handoff/PHASE0_TO_PHASE3_PROJECT_HANDOFF.md)
+[![Branch: final-main](https://img.shields.io/badge/Branch-final--main_(Stage_20_%2B_Phase_3_XAI_UI)-0969DA?style=flat-square)](docs/project_handoff/PHASE0_TO_PHASE3_PROJECT_HANDOFF.md)
 [![Compliance: RSNA CLAIM 2024](https://img.shields.io/badge/Reporting-RSNA_CLAIM_2024-2EA043?style=flat-square)](https://pubs.rsna.org/doi/10.1148/ryai.240300)
 
-> **Important Research & Clean-Clone Notice (`main`):**  
-> This branch integrates the **Stage 20 fail-closed backend** (serving the frozen **Stage 15 3-seed ResNet-18 softmax ensemble**), the **Phase 3 interactive web UI (`frontend/`)**, and the complete **Phase 0–3 evidence handoff**.  
+> **Important Research & Clean-Clone Notice (`final-main`):**  
+> This branch delivers the **Stage 20 fail-closed backend** (serving the frozen **Stage 15 3-seed ResNet-18 softmax ensemble**), the **4-destination Phase 3 interactive web UI + Explainable AI Lab (`frontend/`)**, **1-page US Letter Grad-CAM PDF export**, terminal metric tools (`show_results_2.py`), and the complete **Phase 0–3 evidence handoff**.  
 > 1. **Research & Educational Prototype Only:** Not clinically validated, not calibrated (`calibrator_fitted = false`), zero external cohorts (`0` external scans), and `0` patient/exam identifiers in the 2D Kaggle slice dataset.  
 > 2. **Clean Clones Cannot Run the Ensemble Out of the Box:** The three required Stage 15 `.pth` checkpoint weights (`acc928d2...`, `1d21e2a4...`, `f1400738...`) are **not** committed to Git. Startup (`python run_app.py`) fails closed with `FileNotFoundError` / `HTTP 503` until those verified checkpoints are provisioned locally. Use `python run_app.py` (legacy `START_BRAINX.bat` / `launcher.py` still check older single-model `.pth` paths).
 
@@ -16,7 +16,7 @@
 
 - **[Phase 0 to Phase 3 Project Handoff](docs/project_handoff/PHASE0_TO_PHASE3_PROJECT_HANDOFF.md)** — Full chronology across Phase 0, Phase 1, `origin/phase2`, Continuation Stages 01–20, all quantitative benchmarks, 20-paper literature gap matrix, and Phase 3 application plan.
 - **[Claim Traceability Appendix](docs/project_handoff/CLAIM_TRACEABILITY_APPENDIX.md)** — 1-to-1 evidence mapping (`CT-01`–`CT-12`), SHA-256 digests, historical errata (`ERR-01`–`ERR-04`), and verified limitations.
-- **[Application Claim Ledger](docs/project_handoff/application_story/claim_ledger.md)** — Evidence ledger (`CLM-01`–`CLM-29`) backing every UI visual scene, metric, and paper comparison.
+- **[Application Story & Acceptance Docs](docs/project_handoff/application_story/final_acceptance_report.md)** — Verified UI storyboard ([`approved_storyboard.md`](docs/project_handoff/application_story/approved_storyboard.md)), evidence ledger ([`claim_ledger.md`](docs/project_handoff/application_story/claim_ledger.md)), API & Grad-CAM contracts ([`stage06_api_contract.md`](docs/project_handoff/application_story/stage06_api_contract.md), [`stage07_gradcam_contract.md`](docs/project_handoff/application_story/stage07_gradcam_contract.md)), and Stage 08 Ollama inventory.
 - **[Codebase Structure Audit & Safe Reorganization Plan](docs/project_handoff/CODEBASE_STRUCTURE_AUDIT.md)** — Audit of root layout, path couplings, packaging gaps, and non-breaking cleanup recommendations.
 - **[Stage 20 Backend Implementation Report](results/continuation/stage20_ensemble_backend_2026-12-07/stage20_implementation_report.md)** — Detailed API, parity (`960/960` validation), fail-closed behavior, and `6/6` contract-test specification.
 
@@ -49,7 +49,7 @@ Very_Mild_Demented      1     0     2        333     336    99.1%
 
 ---
 
-## System Architecture (`main` Stage 20 Backend & Phase 3 UI)
+## System Architecture (`final-main` Stage 20 Backend & Phase 3 XAI UI)
 
 ```mermaid
 flowchart LR
@@ -62,7 +62,7 @@ flowchart LR
     D2 --> E["Softmax Vector p_42"]
     D3 --> E["Softmax Vector p_2026"]
     E --> F["Arithmetic Mean Softmax\n(p_17 + p_42 + p_2026) / 3"]
-    F --> G["Predicted Class & Uncalibrated Softmax\n+ Hook-Safe Layer-4 Grad-CAM"]
+    F --> G["Predicted Class & Uncalibrated Softmax\n+ Hook-Safe Layer-4 Grad-CAM + 5-Zone XAI"]
     C -. "Non-voting reference only" .-> H["Legacy HE / CLAHE\n(accuracy = None)"]
 ```
 
@@ -70,13 +70,13 @@ flowchart LR
 - **Input Transform (`src/inference/input_pipeline.py`):** OpenCV grayscale decode -> `cv2.cvtColor(..., COLOR_GRAY2RGB)` -> `PIL.Image.fromarray` -> `transforms.Resize((224, 224))` -> `ToTensor()` -> ImageNet normalization. Exact class order: `["Mild Demented", "Moderate Demented", "Non Demented", "Very Mild Demented"]`.
 - **Stage 15 Optimization:** Three seeds (`17, 42, 2026`) of `torchvision.models.resnet18` (`11,178,564` params), training-only `RandomRotation(5)` (`±5°`), train-only inverse-frequency class-weighted Cross-Entropy (`w_c = [1.7863, 24.8889, 0.5000, 0.7143]`), `AdamW(lr=1e-4, weight_decay=0.01)`, 1-epoch linear warm-up (`0.1× → 1.0×`) + 7-epoch cosine decay (`eta_min = 1e-6`), selecting checkpoints by **minimum `validation` loss** (epochs `8 / 7 / 8`).
 - **Fail-Closed Verification (`src/inference/pipeline.py`):** Pre-load SHA-256 verification guards every checkpoint before `torch.load`; missing/mismatched weights fail startup or return `HTTP 503` (`ensemble_unavailable`) with **no single-model fallback**.
-- **Layer-4 Grad-CAM (`src/explainability/gradcam.py`):** Uses `try/finally hook.remove()` to prevent hook leaks and outputs coarse `7×7` upsampled exploratory visualizations (no ground-truth radiological ROI masks exist).
+- **Layer-4 Grad-CAM & Deep XAI (`src/explainability/gradcam.py`, `inspect_deep_xai()`):** Uses `try/finally hook.remove()` to prevent hook leaks, outputs coarse `7×7` upsampled exploratory visualizations (no ground-truth radiological ROI masks exist), and computes live batched 5-zone regional zero-masking sensitivity drops inside `torch.no_grad()`.
 
 ---
 
 ## Interactive Web Application (`frontend/`)
 
-Served directly by FastAPI (`python run_app.py`) in static HTML/CSS/JS with zero build steps, Light/Dark themes, playback speed & reduced-motion controls, and `Cache-Control: no-store` response headers:
+Served directly by FastAPI (`python run_app.py`) in static HTML/CSS/JS across **9 modular scripts** with zero build steps, Light/Dark themes, playback speed & reduced-motion controls, and `Cache-Control: no-store` response headers:
 
 1. **How the project developed** (`#how-it-developed`) — 8-scene animated whiteboard with zero nested button traps:
    - **Scene 1:** `6,400` slice dataset (`50:1` class imbalance) & `70/15/15` split streams (`4,480 / 960 / 960`).
@@ -88,8 +88,12 @@ Served directly by FastAPI (`python run_app.py`) in static HTML/CSS/JS with zero
    - **Scene 7:** **Six Methodological Gaps** status cards (`Addressed vs. Partly Addressed vs. Not Addressed / Not Assessable`).
    - **Scene 8:** **Final 3-Seed Stage 15 Ensemble Flow** combining Seed 17 (`99.27%`), Seed 42 (`98.75%`), and Seed 2026 (`98.54%`) via `(p₁ + p₂ + p₃) / 3` → `99.58%` Val / `99.06%` Internal Test.
 2. **Final results** (`#final-results`) — Dual animated score rings (`956/960 = 99.58%` Val vs. `951/960 = 99.06%` Stage 18 Internal Test, 95% Wilson CI `98.23%–99.51%`), prominent `n=9` Moderate test support banner (`9/9 recall`, `9/10 precision`), `4×4` confusion matrices, uncalibrated NLL/Brier scores, and Story scene jump links.
-3. **Analyze MRI & Grad-CAM** (`#analyze-mri`) — Upload any compatible 2D `PNG`/`JPG`/`JPEG` slice (`100 B–10 MiB`, `≤16 MP`) or pick one of `4` **Validation Split Only** quick demo samples (`POST /api/analyze-sample`, `403` on test split). Displays uncalibrated 4-class softmax probabilities, a synchronized 3-panel **Layer-4 Grad-CAM Workbench** (`Original`, `224×224 Prepared`, `Ensemble Grad-CAM Overlay / Heatmap Only` with opacity slider and zoom/pan), and always-visible side-by-side **Global HE vs. CLAHE (`8×8`) Preprocessing & Grad-CAM Reference Cards** (`Non-Voting Reference Only`).
-4. **Optional Offline Literature Helper (`src/literature/`)** — Fail-closed secondary panel inside `How the project developed` wired to `GET /api/literature/status` and `POST /api/literature/ask` (loopback Ollama only; stays disabled unless a local index and Ollama models exist).
+3. **Analyze MRI & Grad-CAM** (`#analyze-mri`) — Upload any compatible 2D `PNG`/`JPG`/`JPEG` slice (`100 B–10 MiB`, `≤16 MP`) or pick one of `4` **Validation Split Only** quick demo samples (`POST /api/analyze-sample`, `403` on test split). Displays uncalibrated 4-class softmax probabilities, a **Download 1-Page PDF** button (`GET /api/report/{run_id}` generating a compact single-page US Letter summary with class probability chart, Seed 17/42/2026 table, 1:1 Grad-CAM strip, non-voting HE/CLAHE thumbnails, and CLAIM 2024 disclosures), a **Deep XAI Lab** jump trigger, a synchronized 3-panel **Layer-4 Grad-CAM Workbench** (`Original`, `224×224 Prepared`, `Ensemble Grad-CAM Overlay / Heatmap Only`), and always-visible **Global HE vs. CLAHE (`8×8`) Reference Cards** (`Non-Voting Reference Only`).
+4. **Explainable AI** (`#explainable-ai`, `frontend/xai_lab.js`) — Interactive quantitative attribution workspace with three sub-tabs:
+   - **Tab 1 (`Live Scan SHAP-Style Table & Seeds`):** Calls `POST /api/xai/deep-inspect/{run_id}` to zero-mask five MRI regions (`Central Midline Zone` + `4` quadrants) and report exact probability drops (`Δ%`), spatial Grad-CAM agreement across Seeds `17 / 42 / 2026`, `4`-class counterfactual maps, and 16-bin Raw/HE/CLAHE brightness curves (explaining why 2D pixel masking substitutes for tabular clinical SHAP).
+   - **Tab 2 (`Trial & Error Impact Table`):** Ten-step attribution summary quantifying validation accuracy deltas from the unrotated `95.49%` baseline down to the frozen `99.58%` Val / `99.06%` Test ensemble.
+   - **Tab 3 (`8 Real Sanity Verification Cases`):** Calls `GET /api/xai/stage08` and `GET /api/xai/stage08-strip/{sample_id}` to render all eight validation-only Stage 08 Adebayo weight-randomization & target-swap cases with human-readable titles and correlation cards.
+5. **Optional Offline Literature Helper (`src/literature/`)** — Fail-closed secondary panel inside `How the project developed` wired to `GET /api/literature/status` and `POST /api/literature/ask` (loopback Ollama only; stays disabled unless a local index and Ollama models exist).
 
 ---
 
@@ -124,7 +128,7 @@ The 6,400 axial JPEGs contain **zero patient, exam, or scan-series identifiers**
 
 ---
 
-## Repository Structure (`main`)
+## Repository Structure (`final-main`)
 
 > Note: No legacy files have been moved yet; see [Codebase Structure Audit](docs/project_handoff/CODEBASE_STRUCTURE_AUDIT.md) for optional cleanup recommendations.
 
@@ -135,34 +139,47 @@ BrainScope-XAI/
 │       ├── PHASE0_TO_PHASE3_PROJECT_HANDOFF.md
 │       ├── CLAIM_TRACEABILITY_APPENDIX.md
 │       ├── CODEBASE_STRUCTURE_AUDIT.md
-│       └── application_story/claim_ledger.md     # Evidence ledger (CLM-01..29)
+│       └── application_story/
+│           ├── approved_storyboard.md            # UI simulation scene specs
+│           ├── claim_ledger.md                   # Evidence ledger (CLM-01..29)
+│           ├── final_acceptance_report.md        # Regression & privacy checks
+│           └── {stage06_api,stage07_gradcam,stage08_literature}_*.md
 ├── src/
-│   ├── api/app.py                                # Stage 20 FastAPI backend + no-store + optional literature routes
+│   ├── api/app.py                                # Stage 20 FastAPI backend + XAI (/api/xai/*) + literature routes
 │   ├── data/{create_splits,dataset,inspect_dataset,test_dataset}.py
 │   ├── evaluation/
 │   │   ├── test_stage20_ensemble_contract.py     # 6/6 Stage 20 API, SHA-256 & fail-closed tests
 │   │   ├── verify_stage20_ensemble.py            # 960/960 validation ensemble parity verifier
-│   │   └── {stage7_final_test_evaluation,evaluate,evaluate_he,evaluate_clahe}.py
+│   │   ├── stage18_frozen_ensemble_test_eval.py  # One-pass Stage 18 internal test evaluator
+│   │   ├── validate_gradcam_sanity.py            # Stage 08 Adebayo weight-randomization checks
+│   │   ├── test_stage08_literature_assistant.py  # Offline literature assistant unit tests
+│   │   └── {stage7_final_test_evaluation,evaluate,evaluate_he,evaluate_clahe,verify_selected_checkpoint}.py
 │   ├── explainability/{gradcam,visualize_gradcam}.py
 │   ├── inference/
 │   │   ├── input_pipeline.py                     # Shared PIL 224x224 grayscale->RGB transform & class order
-│   │   ├── pipeline.py                           # MRIAnalysisEngine (3-seed softmax average + HE/CLAHE refs)
-│   │   └── report_generator.py                   # Uncalibrated PDF summary export
+│   │   ├── pipeline.py                           # MRIAnalysisEngine + inspect_deep_xai() 5-zone masking
+│   │   └── report_generator.py                   # Compact 1-page US Letter PDF summary exporter
 │   ├── literature/                               # Fail-closed optional offline paper assistant (Ollama loopback)
 │   │   └── {source_manifest,indexer,assistant}.py
 │   ├── models/resnet.py
 │   ├── preprocessing/compare_preprocessing.py
-│   └── training/{stage2..6_*.py, train, train_he, train_clahe}.py
+│   └── training/
+│       ├── stage13_arch_benchmark.py             # ResNet-18 vs EfficientNet-B0 vs Swin-Tiny
+│       ├── stage14_aug_benchmark.py              # Photometric jitter ablation
+│       ├── stage15_opt_benchmark.py              # AdamW warm-up + cosine annealing & 3-seed ensemble
+│       └── {stage2..6_*.py, train, train_he, train_clahe}.py
 ├── frontend/
-│   ├── index.html / styles.css / app.js          # 3-destination responsive shell, Light/Dark & Settings
+│   ├── index.html / styles.css / app.js          # 4-destination responsive shell, Light/Dark & Settings
 │   ├── story_data_history.js                     # Scenes 1–5 (Dataset, Preprocessing, Augs, Ph0->1, ResNet-18)
 │   ├── story_data_research.js                    # Scenes 6–7 (Stage 13–15, P07, Six Methodological Gaps)
 │   ├── ensemble_results_data.js                  # Scene 8 + Final Results rings & confusion matrices
-│   ├── gradcam_panel.js / analyze_workflow.js    # MRI upload, 4 Val demo chips, 3-panel & HE/CLAHE Grad-CAM
+│   ├── gradcam_panel.js / analyze_workflow.js    # MRI upload, 4 Val demo chips, 3-panel & 1-page PDF trigger
+│   ├── xai_lab.js                                # Explainable AI Lab (5-zone masking, 10-step impact, Stage 08)
 │   └── story_controller.js / literature_assistant.js
 ├── Dataset/                                      # 6,400 JPEGs + immutable splits/splits.csv
 ├── checkpoints/                                  # Legacy Phase 0/1 .pth files (Stage 15 weights excluded from Git)
-├── results/                                      # Tracked experiment metrics/reports (binary runs gitignored)
+├── results/                                      # Tracked experiment metrics/reports & Stage 08 panel (checkpoints gitignored)
+├── show_results.py / show_results_2.py           # Terminal metric & internal-test summary tables
 ├── run_app.py / stop.py                          # Direct Stage 20 app launcher & shutdown scripts
 └── START_TENSOR_MONITOR.bat                      # Optional terminal tensor stream viewer
 ```
@@ -210,7 +227,10 @@ python -m unittest src.evaluation.test_stage20_ensemble_contract
 # Verify 960/960 validation-split prediction parity against archived Stage 15 ensemble CSV (no test split access)
 python -m src.evaluation.verify_stage20_ensemble
 
-# Launch Uvicorn web API & integrated Phase 3 frontend directly on http://127.0.0.1:8000
+# Print concise frozen ensemble metrics, internal test breakdown & branch limits
+python show_results_2.py
+
+# Launch Uvicorn web API & integrated 4-destination Phase 3 UI directly on http://127.0.0.1:8000
 python run_app.py
 
 # Optional Windows terminal stream of logits/activations/Grad-CAM math:
