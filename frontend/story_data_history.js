@@ -19,7 +19,7 @@
     ].join("");
   }
 
-  /* Scene 1: Dataset Mosaic + Detailed 70/15/15 Split Flows */
+  /* Scene 1: Dataset Mosaic + Detailed 70/15/15 Split Flows (Staggered Sequential Flow) */
   function buildScene1Visual() {
     var groups = [
       { cls: "is-non", count: 50 },
@@ -28,17 +28,22 @@
       { cls: "is-mod is-highlighted", count: 1 }
     ];
     var tiles = [];
+    var idx = 0;
     groups.forEach(function (g) {
       for (var i = 0; i < g.count; i += 1) {
-        tiles.push('<span class="wb-tile ' + g.cls + '"></span>');
+        var row = Math.floor(idx / 10);
+        var col = idx % 10;
+        var delay = 60 + row * 40 + col * 28;
+        tiles.push('<span class="wb-tile ' + g.cls + '" style="--wb-delay:' + delay + 'ms"></span>');
+        idx += 1;
       }
     });
 
     return [
       '<div class="wb-board wb-board-split" data-wb="dataset-split">',
       '  <div class="wb-pane">',
-      '    <div class="wb-tile-grid" role="img" aria-label="10 by 10 grid: 50% Non, 35% Very Mild, 14% Mild, 1% Moderate">' + tiles.join("") + "</div>",
-      '    <div class="wb-legend">',
+      '    <div class="wb-tile-grid wb-3d-plate" role="img" aria-label="10 by 10 grid: 50% Non, 35% Very Mild, 14% Mild, 1% Moderate">' + tiles.join("") + "</div>",
+      '    <div class="wb-legend wb-seq" style="--wb-delay:520ms">',
       '      <span><i class="wb-dot is-non"></i>Non 3,200 (50%)</span>',
       '      <span><i class="wb-dot is-vm"></i>V.Mild 2,240 (35%)</span>',
       '      <span><i class="wb-dot is-mild"></i>Mild 896 (14%)</span>',
@@ -46,37 +51,47 @@
       "    </div>",
       "  </div>",
       '  <div class="wb-pane">',
-      '    <svg class="wb-svg-wide" viewBox="0 0 600 272" role="img" aria-label="Stratified 70/15/15 split flow: 4480 train, 960 val, 960 internal test with per-class counts">',
-      '      <rect x="6" y="78" width="128" height="112" rx="12" fill="var(--surface-blue)" stroke="var(--action-blue)" stroke-width="2"/>',
-      '      <text x="70" y="112" text-anchor="middle" font-size="22" font-weight="800" fill="var(--action-blue)">6,400</text>',
-      '      <text x="70" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">128&sup2; Gray JPEGs</text>',
-      '      <text x="70" y="149" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">0 Patient IDs</text>',
-      '      <text x="70" y="164" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">543 dHash Pairs</text>',
-      '      <path class="wb-flow-line is-blue" d="M 134 106 C 184 106, 190 44, 238 44" fill="none" stroke="#2563EB" stroke-width="3"/>',
-      '      <path class="wb-flow-line is-violet" d="M 134 134 L 238 134" fill="none" stroke="#7C3AED" stroke-width="3"/>',
-      '      <path class="wb-flow-line is-amber" d="M 134 162 C 184 162, 190 226, 238 226" fill="none" stroke="#D97706" stroke-width="3"/>',
-      '      <rect x="240" y="8" width="352" height="74" rx="10" fill="var(--bg-surface)" stroke="var(--border-blue)" stroke-width="1.6"/>',
-      '      <text x="254" y="28" font-size="12" font-weight="800" fill="var(--text-primary)">Train &middot; 4,480 (70%)</text>',
-      '      <text x="254" y="45" font-size="10" font-weight="700" fill="var(--action-blue)">Mild 627 &middot; Mod 45 &middot; Non 2,240 &middot; Very Mild 1,568</text>',
-      '      <rect class="wb-grow-rect" x="254" y="56" width="224" height="9" rx="4.5" fill="#2563EB" style="--wb-rect-w:224px"/>',
-      '      <text x="488" y="64" font-size="9.2" fill="var(--text-muted)">&plusmn;5&deg; Aug</text>',
-      '      <rect x="240" y="96" width="352" height="74" rx="10" fill="var(--bg-surface)" stroke="var(--border-purple)" stroke-width="1.6"/>',
-      '      <text x="254" y="116" font-size="12" font-weight="800" fill="var(--text-primary)">Validation &middot; 960 (15%)</text>',
-      '      <text x="254" y="133" font-size="10" font-weight="700" fill="var(--accent-purple)">Mild 134 &middot; Mod 10 &middot; Non 480 &middot; Very Mild 336</text>',
-      '      <rect class="wb-grow-rect" x="254" y="144" width="48" height="9" rx="4.5" fill="#7C3AED" style="--wb-rect-w:48px"/>',
-      '      <text x="312" y="152" font-size="9.2" fill="var(--text-muted)">Reused across 80+ development runs</text>',
-      '      <rect x="240" y="184" width="352" height="78" rx="10" fill="var(--surface-amber)" stroke="#F59E0B" stroke-width="1.6"/>',
-      '      <text x="254" y="204" font-size="12" font-weight="800" fill="var(--text-primary)">Internal Test &middot; 960 (15%)</text>',
-      '      <text x="254" y="221" font-size="10" font-weight="700" fill="var(--warning-amber)">Mild 135 &middot; Mod 9 &middot; Non 480 &middot; Very Mild 336</text>',
-      '      <rect class="wb-grow-rect" x="254" y="233" width="48" height="9" rx="4.5" fill="#D97706" style="--wb-rect-w:48px"/>',
-      '      <text x="312" y="241" font-size="9.5" font-weight="700" fill="var(--warning-amber)">Consulted Ph 0/1 &middot; 1 Mod slice = &plusmn;11.1 pp</text>',
+      '    <svg class="wb-svg-wide" viewBox="0 0 680 288" role="img" aria-label="Stratified 70/15/15 split flow: 4480 train, 960 val, 960 internal test with per-class counts">',
+      '      <g class="wb-seq" style="--wb-delay:280ms">',
+      '        <polygon points="10,82 20,74 166,74 156,82" fill="#DBEAFE" stroke="var(--action-blue)" stroke-width="1.2"/>',
+      '        <polygon points="156,82 166,74 166,192 156,200" fill="#93C5FD" stroke="var(--action-blue)" stroke-width="1.2"/>',
+      '        <rect x="10" y="82" width="146" height="118" rx="10" fill="var(--surface-blue)" stroke="var(--action-blue)" stroke-width="2"/>',
+      '        <text x="83" y="118" text-anchor="middle" font-size="25" font-weight="800" fill="var(--action-blue)">6,400</text>',
+      '        <text x="83" y="141" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">128&sup2; Gray JPEGs</text>',
+      '        <text x="83" y="161" text-anchor="middle" font-size="11" fill="var(--text-secondary)">0 Patient IDs</text>',
+      '        <text x="83" y="179" text-anchor="middle" font-size="11" fill="var(--text-secondary)">543 dHash Pairs</text>',
+      "      </g>",
+      '      <path class="wb-flow-line wb-seq-path is-blue" style="--wb-delay:620ms" d="M 166 112 C 214 112, 222 46, 268 46" fill="none" stroke="#2563EB" stroke-width="3.2"/>',
+      '      <path class="wb-flow-line wb-seq-path is-violet" style="--wb-delay:780ms" d="M 166 142 L 268 142" fill="none" stroke="#7C3AED" stroke-width="3.2"/>',
+      '      <path class="wb-flow-line wb-seq-path is-amber" style="--wb-delay:940ms" d="M 166 172 C 214 172, 222 238, 268 238" fill="none" stroke="#D97706" stroke-width="3.2"/>',
+      '      <g class="wb-seq" style="--wb-delay:900ms">',
+      '        <rect x="272" y="8" width="400" height="78" rx="10" fill="var(--bg-surface)" stroke="var(--border-blue)" stroke-width="1.8"/>',
+      '        <text x="288" y="30" font-size="13.5" font-weight="800" fill="var(--text-primary)">Train &middot; 4,480 Slices (70%)</text>',
+      '        <text x="288" y="49" font-size="11.2" font-weight="700" fill="var(--action-blue)">Mild 627 &middot; Mod 45 &middot; Non 2,240 &middot; Very Mild 1,568</text>',
+      '        <rect class="wb-grow-rect" x="288" y="61" width="248" height="10" rx="5" fill="#2563EB" style="--wb-rect-w:248px;--wb-delay:1100ms"/>',
+      '        <text x="546" y="70" font-size="10.8" fill="var(--text-muted)">&plusmn;5&deg; Train Aug</text>',
+      "      </g>",
+      '      <g class="wb-seq" style="--wb-delay:1320ms">',
+      '        <rect x="272" y="102" width="400" height="78" rx="10" fill="var(--bg-surface)" stroke="var(--border-purple)" stroke-width="1.8"/>',
+      '        <text x="288" y="124" font-size="13.5" font-weight="800" fill="var(--text-primary)">Validation &middot; 960 Slices (15%)</text>',
+      '        <text x="288" y="143" font-size="11.2" font-weight="700" fill="var(--accent-purple)">Mild 134 &middot; Mod 10 &middot; Non 480 &middot; Very Mild 336</text>',
+      '        <rect class="wb-grow-rect" x="288" y="155" width="54" height="10" rx="5" fill="#7C3AED" style="--wb-rect-w:54px;--wb-delay:1520ms"/>',
+      '        <text x="352" y="164" font-size="10.8" fill="var(--text-muted)">Model selection (80+ runs)</text>',
+      "      </g>",
+      '      <g class="wb-seq" style="--wb-delay:1740ms">',
+      '        <rect x="272" y="196" width="400" height="82" rx="10" fill="var(--surface-amber)" stroke="#F59E0B" stroke-width="1.8"/>',
+      '        <text x="288" y="218" font-size="13.5" font-weight="800" fill="var(--text-primary)">Internal Test &middot; 960 Slices (15%)</text>',
+      '        <text x="288" y="237" font-size="11.2" font-weight="700" fill="var(--warning-amber)">Mild 135 &middot; Mod 9 &middot; Non 480 &middot; Very Mild 336</text>',
+      '        <rect class="wb-grow-rect" x="288" y="250" width="54" height="10" rx="5" fill="#D97706" style="--wb-rect-w:54px;--wb-delay:1940ms"/>',
+      '        <text x="352" y="259" font-size="10.8" font-weight="700" fill="var(--warning-amber)">Consulted Ph 0/1 &middot; 1 Mod = &plusmn;11.1 pp</text>',
+      "      </g>",
       "    </svg>",
       "  </div>",
       "</div>"
     ].join("");
   }
 
-  /* Scene 2: Preprocessing Deep Dive — Clean Controlled 0° vs Combined ±5° Outcomes + LUT Curve */
+  /* Scene 2: Preprocessing Deep Dive — Sequential Card Reveal + Histogram & Tone Curve Draw */
   function buildScene2PreprocVisual() {
     var cols = [
       {
@@ -125,18 +140,20 @@
 
     var cardsHtml = cols.map(function (c, cIdx) {
       var colHex = cIdx === 0 ? "#2563EB" : cIdx === 1 ? "#D97706" : "#0D9488";
+      var cardDelay = 120 + cIdx * 580;
       var hBars = c.histBars.map(function (bh, i) {
-        return '<rect class="wb-hcol" x="' + (12 + i * 16) + '" y="' + (48 - bh) + '" width="12" height="' + bh + '" rx="2" fill="' + colHex + '" opacity="0.72"/>';
+        var bDelay = cardDelay + 240 + i * 45;
+        return '<rect class="wb-hcol" style="--wb-delay:' + bDelay + 'ms" x="' + (12 + i * 16) + '" y="' + (48 - bh) + '" width="12" height="' + bh + '" rx="2" fill="' + colHex + '" opacity="0.76"/>';
       }).join("");
       var gridLines = c.tileGrid
-        ? '<line x1="25" y1="6" x2="25" y2="64" stroke="#38BDF8" stroke-width="0.8" opacity="0.55"/><line x1="45" y1="6" x2="45" y2="64" stroke="#38BDF8" stroke-width="0.8" opacity="0.55"/><line x1="6" y1="25" x2="64" y2="25" stroke="#38BDF8" stroke-width="0.8" opacity="0.55"/><line x1="6" y1="45" x2="64" y2="45" stroke="#38BDF8" stroke-width="0.8" opacity="0.55"/>'
+        ? '<line x1="25" y1="6" x2="25" y2="64" stroke="#38BDF8" stroke-width="0.9" opacity="0.65"/><line x1="45" y1="6" x2="45" y2="64" stroke="#38BDF8" stroke-width="0.9" opacity="0.65"/><line x1="6" y1="25" x2="64" y2="25" stroke="#38BDF8" stroke-width="0.9" opacity="0.65"/><line x1="6" y1="45" x2="64" y2="45" stroke="#38BDF8" stroke-width="0.9" opacity="0.65"/>'
         : "";
       var noiseDots = c.bgNoise
         ? '<circle cx="14" cy="14" r="1.7" fill="#E2E8F0"/><circle cx="55" cy="18" r="1.8" fill="#E2E8F0"/><circle cx="16" cy="54" r="1.6" fill="#E2E8F0"/><circle cx="56" cy="52" r="1.6" fill="#E2E8F0"/><circle cx="12" cy="36" r="1.2" fill="#CBD5E1"/><circle cx="58" cy="34" r="1.2" fill="#CBD5E1"/>'
         : "";
 
       return [
-        '<div class="wb-method-card ' + c.cls + '">',
+        '<div class="wb-method-card wb-seq ' + c.cls + '" style="--wb-delay:' + cardDelay + 'ms">',
         '  <div class="wb-method-head"><strong>' + c.title + '</strong><span class="wb-chip ' + (cIdx === 0 ? "is-blue" : cIdx === 1 ? "is-amber" : "") + '">' + c.badge + "</span></div>",
         '  <div class="wb-method-viz">',
         '    <svg viewBox="0 0 70 70" class="wb-slice-icon" aria-hidden="true">',
@@ -150,8 +167,8 @@
         '    <svg viewBox="0 0 180 56" class="wb-hist-svg" aria-hidden="true">',
         '      <line x1="8" y1="48" x2="174" y2="48" stroke="var(--border-dark)" stroke-width="1.2"/>',
         hBars,
-        '      <polyline points="' + c.lutPts + '" fill="none" stroke="var(--text-primary)" stroke-width="1.8" stroke-dasharray="3 2"/>',
-        '      <text x="90" y="10" text-anchor="middle" font-size="8.2" font-weight="700" fill="var(--text-muted)">Pixel Histogram + Dashed Tone Curve</text>',
+        '      <polyline class="wb-seq-path" style="--wb-delay:' + (cardDelay + 320) + 'ms;--wb-dur:720ms" points="' + c.lutPts + '" fill="none" stroke="var(--text-primary)" stroke-width="2" stroke-dasharray="4 2"/>',
+        '      <text x="90" y="10" text-anchor="middle" font-size="8.6" font-weight="700" fill="var(--text-muted)">Pixel Histogram + Dashed Tone Curve</text>',
         "    </svg>",
         "  </div>",
         '  <div class="wb-method-score"><strong>' + c.val + "</strong><span>" + c.sub + "</span></div>",
@@ -163,33 +180,34 @@
     return '<div class="wb-board" data-wb="preprocessing"><div class="wb-method-grid">' + cardsHtml + "</div></div>";
   }
 
-  /* Scene 3: Augmentation & Class Weighting — Uniform Accuracy + Guardrails */
+  /* Scene 3: Augmentation & Class Weighting — Sequential 5-Card Entry + 24.89x Scale Reveal */
   function buildScene3AugVisual() {
     var augs = [
-      { name: "0° Clean Baseline", val: "95.49% Acc", mod: "30/30 Mod", col: "#64748B", deg: 0, scale: 1, tag: "Control (0 Aug)" },
-      { name: "±5° Rotate (Winner)", val: "96.91% Acc", mod: "30/30 Mod", col: "#2563EB", deg: 5, scale: 1, tag: "Selected (97.66% F1)", tilt: true },
-      { name: "±10° Over-Rotation", val: "96.15% Acc", mod: "29/30 Mod!", col: "#D97706", deg: 12, scale: 1, tag: "Seed 42 Mod Drop" },
-      { name: "Affine (±5° + Scale)", val: "94.31% Acc", mod: "30/30 Mod", col: "#DC2626", deg: -6, scale: 0.82, tag: "Geometry Distorted" },
-      { name: "Intensity Jitter (±6%)", val: "97.05% Acc", mod: "Mod F1 -4.76pp", col: "#B91C1C", deg: 0, scale: 1, tag: "Rejected (Lower F1)" }
+      { name: "0° Clean Baseline", val: "95.49% Acc", mod: "30/30 Mod · Control (0 Aug)", col: "#64748B", deg: 0, scale: 1 },
+      { name: "±5° Rotate (Winner)", val: "96.91% Acc", mod: "30/30 Mod · Winner (97.66% F1)", col: "#2563EB", deg: 5, scale: 1, tilt: true },
+      { name: "±10° Over-Rotation", val: "96.15% Acc", mod: "29/30 Mod · Seed 42 Drop", col: "#D97706", deg: 12, scale: 1 },
+      { name: "Affine (±5° + Scale)", val: "94.31% Acc", mod: "30/30 Mod · Scale Distorted", col: "#DC2626", deg: -6, scale: 0.82 },
+      { name: "Intensity Jitter (±6%)", val: "97.05% Acc", mod: "Mod F1 -4.76pp · Rejected", col: "#B91C1C", deg: 0, scale: 1 }
     ];
 
-    var cards = augs.map(function (a) {
+    var cards = augs.map(function (a, i) {
       var tr = "rotate(" + a.deg + " 35 35) scale(" + a.scale + ")";
       var clsTilt = a.tilt ? ' class="wb-tilt-group"' : "";
-      var jitBg = a.name.indexOf("BCG") >= 0 ? "#CBD5E1" : "#64748B";
+      var jitBg = a.name.indexOf("Jitter") >= 0 ? "#CBD5E1" : "#64748B";
+      var delay = 100 + i * 420;
       return [
-        '<div class="wb-aug-card' + (a.tilt ? " is-winner" : "") + '">',
+        '<div class="wb-aug-card wb-seq' + (a.tilt ? " is-winner" : "") + '" style="--wb-delay:' + delay + 'ms">',
         '  <svg viewBox="0 0 70 70" class="wb-aug-icon" aria-hidden="true">',
         '    <rect x="4" y="4" width="62" height="62" rx="8" fill="#0F172A" stroke="#334155"/>',
         '    <g' + clsTilt + ' transform="' + tr + '">',
-        '      <ellipse cx="35" cy="35" rx="20" ry="24" fill="' + jitBg + '" stroke="' + a.col + '" stroke-width="2"/>',
+        '      <ellipse cx="35" cy="35" rx="20" ry="24" fill="' + jitBg + '" stroke="' + a.col + '" stroke-width="2.2"/>',
         '      <ellipse cx="29" cy="33" rx="3.5" ry="7" fill="#1E293B"/>',
         '      <ellipse cx="41" cy="33" rx="3.5" ry="7" fill="#1E293B"/>',
         "    </g>",
         "  </svg>",
         '  <div class="wb-aug-title">' + a.name + "</div>",
         '  <div class="wb-aug-val" style="color:' + a.col + '">' + a.val + "</div>",
-        '  <div class="wb-aug-mod">' + a.mod + " &middot; " + a.tag + "</div>",
+        '  <div class="wb-aug-mod">' + a.mod + "</div>",
         "</div>"
       ].join("");
     }).join("");
@@ -197,7 +215,7 @@
     return [
       '<div class="wb-board" data-wb="augmentation">',
       '  <div class="wb-aug-grid">' + cards + "</div>",
-      '  <div class="wb-weight-visual">',
+      '  <div class="wb-weight-visual wb-seq" style="--wb-delay:2250ms">',
       '    <div class="wb-weight-head"><span class="wb-chip is-blue">Inverse Class Weights = N_train / (4 &times; Class Count)</span><span>Class-Weighted Loss kept <strong>30/30 Moderate recall</strong> vs. Unweighted Loss (27/30 on CLAHE; 29/30 on Raw).</span></div>',
       '    <div class="wb-weight-pills">',
       '      <div><span>Non (2,240)</span><strong>0.50&times;</strong></div>',
@@ -213,104 +231,159 @@
   /* Scene 4: All 7 Phase 1 Stages -> 97.50% Historic + Separate Phase 2 T2000 Track */
   function buildScene4Phase1Visual() {
     var nodes = [
-      { x: 58, y: 176, label: "Phase 0", sub: "94.38%", note: "±10° Internal Test", col: "#64748B", r: 6.5 },
-      { x: 162, y: 170, label: "Stage 1", sub: "Audit", note: "543 dHash Pairs", col: "#475569", r: 6.5 },
-      { x: 266, y: 152, label: "Stage 2", sub: "95.49%", note: "Raw 0° Val", col: "#3B82F6", r: 7 },
-      { x: 372, y: 146, label: "Stage 3", sub: "95.66%", note: "CLAHE 1.5", col: "#0D9488", r: 7 },
-      { x: 478, y: 112, label: "Stage 4", sub: "96.91%", note: "Raw ±5°", col: "#2563EB", r: 7.5 },
-      { x: 584, y: 130, label: "Stage 5", sub: "30/30 Mod", note: "24.89× Weight", col: "#7C3AED", r: 7 },
-      { x: 700, y: 82, label: "Stage 6/7", sub: "97.50%", note: "Seed 17 Frozen", col: "#059669", r: 9.5 }
+      { x: 112, y: 186, label: "Phase 0", sub: "94.38%", note: "±10° Internal Test", col: "#64748B", r: 7.5 },
+      { x: 234, y: 178, label: "Stage 1", sub: "Audit", note: "543 dHash Pairs", col: "#475569", r: 7.5 },
+      { x: 356, y: 158, label: "Stage 2", sub: "95.49%", note: "Raw 0° Val", col: "#3B82F6", r: 8 },
+      { x: 478, y: 150, label: "Stage 3", sub: "95.66%", note: "CLAHE 1.5", col: "#0D9488", r: 8 },
+      { x: 600, y: 112, label: "Stage 4", sub: "96.91%", note: "Raw ±5°", col: "#2563EB", r: 8.5 },
+      { x: 722, y: 132, label: "Stage 5", sub: "30/30 Mod", note: "24.89× Weight", col: "#7C3AED", r: 8 },
+      { x: 856, y: 76, label: "Stage 6/7", sub: "97.50%", note: "Seed 17 Frozen", col: "#059669", r: 10.5 }
     ];
 
     var polyPoints = nodes.map(function (p) { return p.x + "," + p.y; }).join(" ");
-    var nodesSvg = nodes.map(function (p) {
+    var nodesSvg = nodes.map(function (p, i) {
+      var nDelay = 280 + i * 330;
       return [
-        '<line x1="' + p.x + '" y1="210" x2="' + p.x + '" y2="' + p.y + '" stroke="' + p.col + '" stroke-width="1.8" stroke-dasharray="3 3" opacity="0.55"/>',
-        '<circle class="wb-plot-dot" cx="' + p.x + '" cy="' + p.y + '" r="' + p.r + '" fill="' + p.col + '" stroke="#FFFFFF" stroke-width="2.2"/>',
-        '<text x="' + p.x + '" y="' + (p.y - 26) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--text-primary)">' + p.label + "</text>",
-        '<text x="' + p.x + '" y="' + (p.y - 13) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + p.col + '">' + p.sub + "</text>",
-        '<text x="' + p.x + '" y="228" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">' + p.note + "</text>"
+        '<g class="wb-seq" style="--wb-delay:' + nDelay + 'ms">',
+        '  <line x1="' + p.x + '" y1="224" x2="' + p.x + '" y2="' + p.y + '" stroke="' + p.col + '" stroke-width="2" stroke-dasharray="3 3" opacity="0.6"/>',
+        '  <circle class="wb-plot-dot" cx="' + p.x + '" cy="' + p.y + '" r="' + p.r + '" fill="' + p.col + '" stroke="#FFFFFF" stroke-width="2.4"/>',
+        '  <text x="' + p.x + '" y="' + (p.y - 31) + '" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text-primary)">' + p.label + "</text>",
+        '  <text x="' + p.x + '" y="' + (p.y - 16) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + p.col + '">' + p.sub + "</text>",
+        '  <text x="' + p.x + '" y="244" text-anchor="middle" font-size="10.8" fill="var(--text-secondary)">' + p.note + "</text>",
+        "</g>"
       ].join("");
     }).join("");
 
     return [
       '<div class="wb-board" data-wb="phase1-staircase">',
-      '  <svg class="wb-svg-wide" viewBox="0 0 800 288" role="img" aria-label="Phase 0 and all 7 Phase 1 stages reaching Seed 17 97.50%, plus separate Phase 2 Quadro T2000 audit">',
-      '    <line x1="34" y1="210" x2="762" y2="210" stroke="var(--border-dark)" stroke-width="1.5"/>',
-      '    <line x1="34" y1="82" x2="762" y2="82" stroke="var(--border-color)" stroke-dasharray="4 4"/>',
-      '    <line x1="34" y1="146" x2="762" y2="146" stroke="var(--border-color)" stroke-dasharray="4 4"/>',
-      '    <text x="6" y="86" font-size="9.5" fill="var(--text-muted)">97.5%</text>',
-      '    <text x="6" y="150" font-size="9.5" fill="var(--text-muted)">95.5%</text>',
-      '    <text x="6" y="213" font-size="9.5" fill="var(--text-muted)">94.0%</text>',
-      '    <polyline class="wb-draw-line" points="' + polyPoints + '" fill="none" stroke="#2563EB" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>',
+      '  <svg class="wb-svg-wide" viewBox="0 0 960 318" role="img" aria-label="Phase 0 and all 7 Phase 1 stages reaching Seed 17 97.50%, plus separate Phase 2 Quadro T2000 audit">',
+      '    <line x1="64" y1="224" x2="932" y2="224" stroke="var(--border-dark)" stroke-width="1.6"/>',
+      '    <line x1="64" y1="76" x2="932" y2="76" stroke="var(--border-color)" stroke-dasharray="4 4"/>',
+      '    <line x1="64" y1="150" x2="932" y2="150" stroke="var(--border-color)" stroke-dasharray="4 4"/>',
+      '    <text x="10" y="80" font-size="11" font-weight="700" fill="var(--text-muted)">97.5%</text>',
+      '    <text x="10" y="154" font-size="11" font-weight="700" fill="var(--text-muted)">95.5%</text>',
+      '    <text x="10" y="227" font-size="11" font-weight="700" fill="var(--text-muted)">94.0%</text>',
+      '    <polyline class="wb-draw-line" style="animation-duration:2.3s;animation-delay:180ms;animation-fill-mode:both" points="' + polyPoints + '" fill="none" stroke="#2563EB" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>',
       nodesSvg,
-      '    <rect x="20" y="246" width="356" height="32" rx="7" fill="var(--bg-surface)" stroke="var(--border-color)"/>',
-      '    <text x="198" y="266" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">Stage 7 (Raw &plusmn;5°): Seed 17 = 97.50% | 3-Seed Test Mean = 96.56%</text>',
-      '    <rect x="388" y="246" width="394" height="32" rx="7" fill="var(--surface-purple)" stroke="var(--border-purple)"/>',
-      '    <text x="585" y="266" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--accent-purple)">Phase 2 (T2000): 95.87% Control &middot; 12-Ep/Decay Rejected &middot; 0 ViT / 0 CBAM</text>',
+      '    <g class="wb-seq" style="--wb-delay:2650ms">',
+      '      <rect x="34" y="264" width="434" height="38" rx="8" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="1.5"/>',
+      '      <text x="251" y="287" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-secondary)">Stage 7 (Raw &plusmn;5°): Seed 17 = 97.50% | 3-Seed Test Mean = 96.56%</text>',
+      "    </g>",
+      '    <g class="wb-seq" style="--wb-delay:2950ms">',
+      '      <rect x="484" y="264" width="446" height="38" rx="8" fill="var(--surface-purple)" stroke="var(--border-purple)" stroke-width="1.5"/>',
+      '      <text x="707" y="287" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--accent-purple)">Phase 2 (T2000): 95.87% Control &middot; 12-Ep/Decay Rejected &middot; 0 ViT / 0 CBAM</text>',
+      "    </g>",
       "  </svg>",
       "</div>"
     ].join("");
   }
 
-  /* Scene 5: Detailed Deep ResNet-18 (2.5D Tensor Pyramid + Inside Residual Block — Theme-Aware Colors) */
+  /* Scene 5: Full-Width 3D ResNet-18 Step-by-Step Choreography (Raw 128 -> Resize 224 -> Conv -> Layer4 -> Grad-CAM -> FC 4) */
   function buildScene5ResNetVisual() {
-    var slabs = [
-      buildIsoSlab(26, 98, 12, 74, 22, "#CBD5E1", "#E2E8F0", "#94A3B8", "#475569") +
-        '<text x="42" y="190" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-primary)">128&sup2;&times;1</text><text x="42" y="203" text-anchor="middle" font-size="9" fill="var(--text-secondary)">Raw</text>',
-      buildIsoSlab(100, 84, 20, 90, 26, "#93C5FD", "#DBEAFE", "#60A5FA", "#1D4ED8") +
-        '<text x="122" y="190" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-primary)">224&sup2;&times;3</text><text x="122" y="203" text-anchor="middle" font-size="9" fill="var(--text-secondary)">RGB Copy</text>',
-      buildIsoSlab(194, 94, 28, 76, 20, "#60A5FA", "#BFDBFE", "#3B82F6", "#1D4ED8") +
-        '<text x="218" y="190" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-primary)">112&sup2;&times;64</text><text x="218" y="203" text-anchor="middle" font-size="9" fill="var(--text-secondary)">Conv1 7&times;7</text>',
-      buildIsoSlab(294, 102, 32, 64, 18, "#38BDF8", "#BAE6FD", "#0284C7", "#0369A1") +
-        '<text x="318" y="190" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-primary)">56&sup2;&times;64</text><text x="318" y="203" text-anchor="middle" font-size="9" fill="var(--text-secondary)">Layer 1</text>',
-      buildIsoSlab(394, 112, 40, 50, 15, "#2DD4BF", "#99F6E4", "#0D9488", "#0F766E") +
-        '<text x="420" y="190" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-primary)">28&sup2;&times;128</text><text x="420" y="203" text-anchor="middle" font-size="9" fill="var(--text-secondary)">Layer 2</text>',
-      buildIsoSlab(496, 120, 48, 38, 12, "#A78BFA", "#DDD6FE", "#7C3AED", "#5B21B6") +
-        '<text x="526" y="190" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-primary)">14&sup2;&times;256</text><text x="526" y="203" text-anchor="middle" font-size="9" fill="var(--text-secondary)">Layer 3</text>',
-      buildIsoSlab(602, 126, 58, 28, 10, "#10B981", "#A7F3D0", "#059669", "#047857") +
-        '<text x="636" y="190" text-anchor="middle" font-size="10" font-weight="800" fill="var(--success-emerald)">7&times;7&times;512</text><text x="636" y="203" text-anchor="middle" font-size="9" fill="var(--text-secondary)">Layer 4 [-1]</text>'
-    ].join("");
-
     return [
       '<div class="wb-board" data-wb="resnet-3d-detail">',
-      '  <svg class="wb-svg-wide" viewBox="0 0 900 288" role="img" aria-label="2.5D isometric ResNet-18 tensor stack plus internal Residual Block F(x)+x anatomy and Grad-CAM tap">',
-      '    <line class="wb-flow-line is-blue" x1="50" y1="142" x2="770" y2="142" stroke="#2563EB" stroke-width="2.5"/>',
-      '    <path class="wb-flow-line is-violet" d="M 318 94 Q 368 48 420 104" fill="none" stroke="#7C3AED" stroke-width="2"/>',
-      '    <path class="wb-flow-line is-violet" d="M 420 104 Q 472 48 526 112" fill="none" stroke="#7C3AED" stroke-width="2"/>',
-      '    <path class="wb-flow-line is-violet" d="M 526 112 Q 582 54 636 118" fill="none" stroke="#7C3AED" stroke-width="2"/>',
-      '    <text x="375" y="46" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--accent-purple)">2 BasicBlocks per Stage &middot; Identity Shortcuts F(x) + x</text>',
-      slabs,
-      '    <path class="wb-flow-line is-amber" d="M 636 116 L 636 42" fill="none" stroke="#D97706" stroke-width="2.4"/>',
-      '    <rect x="572" y="10" width="130" height="32" rx="8" fill="var(--surface-amber)" stroke="#F59E0B" stroke-width="1.5"/>',
-      '    <text x="637" y="30" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--warning-amber)">Grad-CAM (7&times;7&times;512)</text>',
-      '    <rect x="712" y="114" width="44" height="54" rx="8" fill="var(--bg-surface)" stroke="var(--action-blue)" stroke-width="1.8"/>',
-      '    <text x="734" y="138" text-anchor="middle" font-size="10" font-weight="800" fill="var(--text-primary)">GAP</text>',
-      '    <text x="734" y="152" text-anchor="middle" font-size="9" fill="var(--text-secondary)">512-d</text>',
-      '    <line class="wb-flow-line is-emerald" x1="756" y1="142" x2="796" y2="142" stroke="#059669" stroke-width="2.2"/>',
-      '    <rect x="798" y="84" width="88" height="118" rx="10" fill="var(--surface-emerald)" stroke="#059669" stroke-width="1.8"/>',
-      '    <text x="842" y="104" text-anchor="middle" font-size="10" font-weight="800" fill="var(--success-emerald)">FC (512&rarr;4)</text>',
-      '    <text x="842" y="124" text-anchor="middle" font-size="9.5" fill="var(--text-primary)">0 &middot; Mild</text>',
-      '    <text x="842" y="142" text-anchor="middle" font-size="9.5" fill="var(--text-primary)">1 &middot; Moderate</text>',
-      '    <text x="842" y="160" text-anchor="middle" font-size="9.5" fill="var(--text-primary)">2 &middot; Non</text>',
-      '    <text x="842" y="178" text-anchor="middle" font-size="9.5" fill="var(--text-primary)">3 &middot; Very Mild</text>',
-      '    <rect x="26" y="218" width="860" height="62" rx="10" fill="var(--bg-surface)" stroke="var(--border-dark)" stroke-width="1.4"/>',
-      '    <text x="42" y="242" font-size="10.5" font-weight="800" fill="var(--action-blue)">Inside Each Residual Block:</text>',
-      '    <rect x="205" y="236" width="80" height="28" rx="6" fill="var(--surface-blue)" stroke="var(--border-blue)"/>',
-      '    <text x="245" y="254" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-primary)">Input x</text>',
-      '    <line x1="285" y1="250" x2="316" y2="250" stroke="var(--action-blue)" stroke-width="2"/>',
-      '    <rect x="316" y="236" width="128" height="28" rx="6" fill="var(--bg-surface-subtle)" stroke="var(--border-dark)"/>',
-      '    <text x="380" y="254" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-primary)">Conv 3&times;3 &rarr; BN &rarr; ReLU</text>',
-      '    <line x1="444" y1="250" x2="470" y2="250" stroke="var(--action-blue)" stroke-width="2"/>',
-      '    <rect x="470" y="236" width="114" height="28" rx="6" fill="var(--bg-surface-subtle)" stroke="var(--border-dark)"/>',
-      '    <text x="527" y="254" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-primary)">Conv 3&times;3 &rarr; BN</text>',
-      '    <line x1="584" y1="250" x2="622" y2="250" stroke="var(--action-blue)" stroke-width="2"/>',
-      '    <circle cx="634" cy="250" r="12" fill="var(--surface-purple)" stroke="var(--accent-purple)" stroke-width="2"/>',
-      '    <text x="634" y="254" text-anchor="middle" font-size="13" font-weight="800" fill="var(--accent-purple)">+</text>',
-      '    <path class="wb-flow-line is-violet" d="M 245 236 L 245 225 L 634 225 L 634 238" fill="none" stroke="#7C3AED" stroke-width="2"/>',
-      '    <line x1="646" y1="250" x2="676" y2="250" stroke="#059669" stroke-width="2"/>',
-      '    <rect x="676" y="236" width="190" height="28" rx="6" fill="var(--surface-emerald)" stroke="#059669"/>',
-      '    <text x="771" y="254" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--success-emerald)">ReLU(F(x)+x) &middot; 11.18M Params</text>',
+      '  <svg class="wb-svg-wide" viewBox="0 0 1020 338" role="img" aria-label="Step-by-step animated 3D ResNet-18 pipeline from 128x128 grayscale slice to 224x224 PIL resize, four residual stages, Layer-4 Grad-CAM, GAP, and 4 output classes">',
+      /* Step 1: Raw 128^2 x 1 input slab */
+      '    <g class="wb-seq" style="--wb-delay:120ms">',
+      buildIsoSlab(18, 102, 18, 92, 24, "#CBD5E1", "#E2E8F0", "#94A3B8", "#475569"),
+      '      <text x="38" y="214" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--text-primary)">128&sup2;&times;1</text>',
+      '      <text x="38" y="230" text-anchor="middle" font-size="11" fill="var(--text-secondary)">Raw MRI Slice</text>',
+      "    </g>",
+      /* Connector 1 -> 2 */
+      '    <g class="wb-seq" style="--wb-delay:620ms">',
+      '      <line class="wb-seq-path" style="--wb-delay:620ms;--wb-dur:480ms" x1="60" y1="148" x2="108" y2="148" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>',
+      '      <text x="84" y="136" text-anchor="middle" font-size="9.8" font-weight="800" fill="var(--action-blue)">Resize</text>',
+      "    </g>",
+      /* Step 2: 224^2 x 3 RGB copy + PIL Bilinear + Norm */
+      '    <g class="wb-seq" style="--wb-delay:920ms">',
+      buildIsoSlab(112, 82, 26, 112, 28, "#93C5FD", "#DBEAFE", "#60A5FA", "#1D4ED8"),
+      '      <text x="139" y="214" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--text-primary)">224&sup2;&times;3</text>',
+      '      <text x="139" y="230" text-anchor="middle" font-size="11" fill="var(--action-blue)">PIL RGB + Norm</text>',
+      "    </g>",
+      /* Connector 2 -> 3 */
+      '    <line class="wb-seq-path" style="--wb-delay:1380ms;--wb-dur:420ms" x1="168" y1="148" x2="214" y2="148" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>',
+      /* Step 3: Conv1 Stem 112^2 x 64 */
+      '    <g class="wb-seq" style="--wb-delay:1620ms">',
+      buildIsoSlab(218, 94, 34, 92, 22, "#60A5FA", "#BFDBFE", "#3B82F6", "#1D4ED8"),
+      '      <text x="246" y="214" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text-primary)">112&sup2;&times;64</text>',
+      '      <text x="246" y="230" text-anchor="middle" font-size="11" fill="var(--text-secondary)">Conv1 7&times;7</text>',
+      "    </g>",
+      '    <line class="wb-seq-path" style="--wb-delay:1950ms;--wb-dur:360ms" x1="274" y1="148" x2="320" y2="148" stroke="#2563EB" stroke-width="2.8" stroke-linecap="round"/>',
+      /* Step 4a: Layer 1 (56^2 x 64) */
+      '    <g class="wb-seq" style="--wb-delay:2120ms">',
+      buildIsoSlab(324, 106, 40, 76, 18, "#38BDF8", "#BAE6FD", "#0284C7", "#0369A1"),
+      '      <text x="353" y="214" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text-primary)">56&sup2;&times;64</text>',
+      '      <text x="353" y="230" text-anchor="middle" font-size="11" fill="var(--text-secondary)">Layer 1</text>',
+      "    </g>",
+      /* Skip Arc 1->2 */
+      '    <path class="wb-seq-path" style="--wb-delay:2380ms;--wb-dur:480ms" d="M 353 96 Q 408 42 464 106" fill="none" stroke="#7C3AED" stroke-width="2.4" stroke-dasharray="5 4"/>',
+      '    <line class="wb-seq-path" style="--wb-delay:2380ms;--wb-dur:340ms" x1="382" y1="148" x2="430" y2="148" stroke="#2563EB" stroke-width="2.8"/>',
+      /* Step 4b: Layer 2 (28^2 x 128) */
+      '    <g class="wb-seq" style="--wb-delay:2540ms">',
+      buildIsoSlab(434, 116, 46, 62, 16, "#2DD4BF", "#99F6E4", "#0D9488", "#0F766E"),
+      '      <text x="465" y="214" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text-primary)">28&sup2;&times;128</text>',
+      '      <text x="465" y="230" text-anchor="middle" font-size="11" fill="var(--text-secondary)">Layer 2</text>',
+      "    </g>",
+      /* Skip Arc 2->3 */
+      '    <path class="wb-seq-path" style="--wb-delay:2800ms;--wb-dur:480ms" d="M 465 106 Q 522 44 580 116" fill="none" stroke="#7C3AED" stroke-width="2.4" stroke-dasharray="5 4"/>',
+      '    <line class="wb-seq-path" style="--wb-delay:2800ms;--wb-dur:340ms" x1="496" y1="148" x2="544" y2="148" stroke="#2563EB" stroke-width="2.8"/>',
+      /* Step 4c: Layer 3 (14^2 x 256) */
+      '    <g class="wb-seq" style="--wb-delay:2960ms">',
+      buildIsoSlab(548, 126, 54, 48, 14, "#A78BFA", "#DDD6FE", "#7C3AED", "#5B21B6"),
+      '      <text x="582" y="214" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text-primary)">14&sup2;&times;256</text>',
+      '      <text x="582" y="230" text-anchor="middle" font-size="11" fill="var(--text-secondary)">Layer 3</text>',
+      "    </g>",
+      /* Skip Arc 3->4 + Heading label */
+      '    <path class="wb-seq-path" style="--wb-delay:3220ms;--wb-dur:480ms" d="M 582 118 Q 642 48 702 124" fill="none" stroke="#7C3AED" stroke-width="2.4" stroke-dasharray="5 4"/>',
+      '    <text class="wb-seq" style="--wb-delay:2380ms" x="458" y="42" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--accent-purple)">2 BasicBlocks per Stage &middot; Identity Shortcuts F(x) + x</text>',
+      '    <line class="wb-seq-path" style="--wb-delay:3220ms;--wb-dur:340ms" x1="616" y1="148" x2="660" y2="148" stroke="#059669" stroke-width="2.8"/>',
+      /* Step 5: Layer 4 [-1] (7x7x512) + Grad-CAM Tap */
+      '    <g class="wb-seq" style="--wb-delay:3380ms">',
+      buildIsoSlab(664, 134, 66, 36, 12, "#10B981", "#A7F3D0", "#059669", "#047857"),
+      '      <text x="703" y="214" text-anchor="middle" font-size="12" font-weight="800" fill="var(--success-emerald)">7&times;7&times;512</text>',
+      '      <text x="703" y="230" text-anchor="middle" font-size="11" fill="var(--text-secondary)">Layer 4 [-1]</text>',
+      "    </g>",
+      '    <path class="wb-flow-line wb-seq-path is-amber" style="--wb-delay:3720ms;--wb-dur:420ms" d="M 703 124 L 703 52" fill="none" stroke="#D97706" stroke-width="2.8"/>',
+      '    <g class="wb-seq" style="--wb-delay:3860ms">',
+      '      <rect x="626" y="10" width="154" height="40" rx="9" fill="var(--surface-amber)" stroke="#F59E0B" stroke-width="1.8"/>',
+      '      <text x="703" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="var(--warning-amber)">Grad-CAM (7&times;7&times;512)</text>',
+      "    </g>",
+      /* Step 6: GAP -> FC (512 -> 4) */
+      '    <line class="wb-seq-path" style="--wb-delay:4160ms;--wb-dur:320ms" x1="742" y1="152" x2="778" y2="152" stroke="#059669" stroke-width="2.8"/>',
+      '    <g class="wb-seq" style="--wb-delay:4280ms">',
+      '      <rect x="780" y="120" width="58" height="62" rx="9" fill="var(--bg-surface)" stroke="var(--action-blue)" stroke-width="2"/>',
+      '      <text x="809" y="148" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--text-primary)">GAP</text>',
+      '      <text x="809" y="166" text-anchor="middle" font-size="10.8" fill="var(--text-secondary)">512-d</text>',
+      "    </g>",
+      '    <line class="wb-seq-path" style="--wb-delay:4550ms;--wb-dur:320ms" x1="838" y1="152" x2="874" y2="152" stroke="#059669" stroke-width="2.8"/>',
+      '    <g class="wb-seq" style="--wb-delay:4680ms">',
+      '      <rect x="876" y="76" width="126" height="148" rx="11" fill="var(--surface-emerald)" stroke="#059669" stroke-width="2"/>',
+      '      <text x="939" y="102" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--success-emerald)">FC (512&rarr;4)</text>',
+      '      <text x="939" y="128" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-primary)">0 &middot; Mild</text>',
+      '      <text x="939" y="152" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-primary)">1 &middot; Moderate</text>',
+      '      <text x="939" y="176" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-primary)">2 &middot; Non</text>',
+      '      <text x="939" y="200" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-primary)">3 &middot; Very Mild</text>',
+      "    </g>",
+      /* Step 7: Inside Residual Block micro-architecture strip along full width */
+      '    <g class="wb-seq" style="--wb-delay:5050ms">',
+      '      <rect x="18" y="252" width="984" height="72" rx="11" fill="var(--bg-surface)" stroke="var(--border-dark)" stroke-width="1.5"/>',
+      '      <text x="36" y="293" font-size="12" font-weight="800" fill="var(--action-blue)">Inside Residual Block:</text>',
+      '      <rect x="184" y="274" width="90" height="32" rx="7" fill="var(--surface-blue)" stroke="var(--border-blue)"/>',
+      '      <text x="229" y="295" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-primary)">Input x</text>',
+      '      <line x1="274" y1="290" x2="310" y2="290" stroke="var(--action-blue)" stroke-width="2.2"/>',
+      '      <rect x="310" y="274" width="166" height="32" rx="7" fill="var(--bg-surface-subtle)" stroke="var(--border-dark)"/>',
+      '      <text x="393" y="295" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--text-primary)">Conv 3&times;3 &rarr; BN &rarr; ReLU</text>',
+      '      <line x1="476" y1="290" x2="508" y2="290" stroke="var(--action-blue)" stroke-width="2.2"/>',
+      '      <rect x="508" y="274" width="144" height="32" rx="7" fill="var(--bg-surface-subtle)" stroke="var(--border-dark)"/>',
+      '      <text x="580" y="295" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--text-primary)">Conv 3&times;3 &rarr; BN</text>',
+      '      <line x1="652" y1="290" x2="692" y2="290" stroke="var(--action-blue)" stroke-width="2.2"/>',
+      '      <circle cx="706" cy="290" r="14" fill="var(--surface-purple)" stroke="var(--accent-purple)" stroke-width="2"/>',
+      '      <text x="706" y="295" text-anchor="middle" font-size="15" font-weight="800" fill="var(--accent-purple)">+</text>',
+      '      <path class="wb-flow-line is-violet" d="M 229 274 L 229 261 L 706 261 L 706 276" fill="none" stroke="#7C3AED" stroke-width="2.2"/>',
+      '      <line x1="720" y1="290" x2="754" y2="290" stroke="#059669" stroke-width="2.2"/>',
+      '      <rect x="754" y="274" width="228" height="32" rx="7" fill="var(--surface-emerald)" stroke="#059669"/>',
+      '      <text x="868" y="295" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--success-emerald)">ReLU(F(x)+x) &middot; 11.18M Params</text>',
+      "    </g>",
       "  </svg>",
       "</div>"
     ].join("");

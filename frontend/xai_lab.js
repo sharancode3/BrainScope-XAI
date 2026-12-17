@@ -187,52 +187,63 @@
   function buildHistogramSvg(prepEntries) {
     if (!Array.isArray(prepEntries) || prepEntries.length === 0) return "";
     var colors = { raw: "#1D4ED8", he: "#D97706", clahe: "#0D9488" };
-    var labels = { raw: "Raw Grayscale (Ensemble)", he: "Histogram Equalization (HE)", clahe: "Local CLAHE (8×8)" };
+    var labels = { raw: "Raw Gray (Ensemble)", he: "Global HE", clahe: "CLAHE (8×8)" };
     var w = 520;
-    var h = 152;
-    var padL = 36;
+    var h = 166;
+    var padL = 40;
     var padR = 14;
-    var padT = 18;
+    var padT = 26;
     var padB = 26;
     var innerW = w - padL - padR;
     var innerH = h - padT - padB;
 
-    var maxPct = 10;
+    // Scale Y-axis to brain tissue bins [1..15] so the 50%+ black background spike at bin 0 does not flatten tissue curves.
+    var maxTissuePct = 10;
+    var bgPeakPct = 0;
     prepEntries.forEach(function (entry) {
       var arr = (entry.hist && entry.hist.bins_pct) || [];
-      arr.forEach(function (v) { if (v > maxPct) maxPct = v; });
+      if (arr.length && arr[0] > bgPeakPct) bgPeakPct = arr[0];
+      for (var bi = 1; bi < arr.length; bi += 1) {
+        if (arr[bi] > maxTissuePct) maxTissuePct = arr[bi];
+      }
     });
-    maxPct = Math.min(100, Math.ceil(maxPct / 5) * 5 || 20);
+    var scaleCeil = Math.min(100, Math.max(12, Math.ceil(maxTissuePct / 4) * 4));
 
     var linesHtml = prepEntries.map(function (entry) {
       var arr = (entry.hist && entry.hist.bins_pct) || [];
-      if (!arr.length) return "";
-      var pts = arr.map(function (v, idx) {
-        var x = padL + (idx / Math.max(1, arr.length - 1)) * innerW;
-        var y = padT + innerH - Math.min(1, v / maxPct) * innerH;
+      if (arr.length < 2) return "";
+      var pts = arr.slice(1).map(function (v, idx) {
+        var x = padL + (idx / Math.max(1, arr.length - 2)) * innerW;
+        var y = padT + innerH - Math.min(1, v / scaleCeil) * innerH;
         return x.toFixed(1) + "," + y.toFixed(1);
       }).join(" ");
       var col = colors[entry.key] || "#64748B";
       var dash = entry.key === "he" ? ' stroke-dasharray="5 3"' : (entry.key === "clahe" ? ' stroke-dasharray="2 2"' : "");
-      return '<polyline points="' + pts + '" fill="none" stroke="' + col + '" stroke-width="2.4"' + dash + "/>";
+      return '<polyline points="' + pts + '" fill="none" stroke="' + col + '" stroke-width="2.6"' + dash + "/>";
     }).join("");
 
     var legendHtml = prepEntries.map(function (entry, i) {
       var col = colors[entry.key] || "#64748B";
-      var x = padL + i * 165;
-      return '<rect x="' + x + '" y="4" width="12" height="4" rx="2" fill="' + col + '"/><text x="' + (x + 17) + '" y="9" font-size="9.5" font-weight="700" fill="var(--text-primary)">' + escapeHtml(labels[entry.key] || entry.key) + "</text>";
+      var x = padL + i * 150;
+      return '<rect x="' + x + '" y="6" width="12" height="4" rx="2" fill="' + col + '"/><text x="' + (x + 16) + '" y="11" font-size="10" font-weight="700" fill="var(--text-primary)">' + escapeHtml(labels[entry.key] || entry.key) + "</text>";
     }).join("");
 
+    var midVal = Math.round(scaleCeil / 2);
+    var midY = (padT + innerH / 2).toFixed(1);
+
     return [
-      '<svg viewBox="0 0 ' + w + " " + h + '" class="xai-hist-svg" role="img" aria-label="Brightness distribution comparing Raw, HE, and CLAHE">',
+      '<svg viewBox="0 0 ' + w + " " + h + '" class="xai-hist-svg" role="img" aria-label="Brain tissue brightness curves comparing Raw, HE, and CLAHE across intensity bins 16 to 255">',
       legendHtml,
+      '  <text x="' + (w - padR) + '" y="21" text-anchor="end" font-size="9" font-weight="600" fill="var(--text-muted)">Tissue zoom (bin 0 bg ' + bgPeakPct.toFixed(0) + '% excluded)</text>',
+      '  <line x1="' + padL + '" y1="' + midY + '" x2="' + (w - padR) + '" y2="' + midY + '" stroke="var(--border-color)" stroke-dasharray="4 4"/>',
       '  <line x1="' + padL + '" y1="' + (padT + innerH) + '" x2="' + (w - padR) + '" y2="' + (padT + innerH) + '" stroke="var(--border-dark)" stroke-width="1.4"/>',
       '  <line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT + innerH) + '" stroke="var(--border-dark)" stroke-width="1.2"/>',
-      '  <text x="6" y="' + (padT + 8) + '" font-size="8.5" fill="var(--text-muted)">' + maxPct + "%</text>",
-      '  <text x="6" y="' + (padT + innerH) + '" font-size="8.5" fill="var(--text-muted)">0%</text>',
-      '  <text x="' + padL + '" y="' + (h - 6) + '" font-size="9" fill="var(--text-muted)">Dark Background (0)</text>',
-      '  <text x="' + (padL + innerW / 2) + '" y="' + (h - 6) + '" text-anchor="middle" font-size="9" fill="var(--text-muted)">Brain Tissue Tones</text>',
-      '  <text x="' + (w - padR) + '" y="' + (h - 6) + '" text-anchor="end" font-size="9" fill="var(--text-muted)">Bright Pixels (255)</text>',
+      '  <text x="4" y="' + (padT + 8) + '" font-size="9.5" fill="var(--text-muted)">' + scaleCeil + "%</text>",
+      '  <text x="4" y="' + midY + '" font-size="9.5" fill="var(--text-muted)">' + midVal + "%</text>",
+      '  <text x="4" y="' + (padT + innerH) + '" font-size="9.5" fill="var(--text-muted)">0%</text>',
+      '  <text x="' + padL + '" y="' + (h - 6) + '" font-size="9.5" fill="var(--text-muted)">Low Tissue (16)</text>',
+      '  <text x="' + (padL + innerW / 2) + '" y="' + (h - 6) + '" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">Mid-Gray Matter</text>',
+      '  <text x="' + (w - padR) + '" y="' + (h - 6) + '" text-anchor="end" font-size="9.5" fill="var(--text-muted)">Bright Pixels (255)</text>',
       linesHtml,
       "</svg>"
     ].join("");
@@ -400,8 +411,8 @@
         var clsBar = drop >= 0.05 ? "is-support" : (drop <= -0.05 ? "is-oppose" : "is-neutral");
         var sign = drop > 0 ? "+" : "";
         var flipBadge = z.flipped_prediction
-          ? '<span class="badge badge-amber">Flipped &rarr; ' + escapeHtml(z.occluded_predicted_class) + "</span>"
-          : '<span class="badge badge-outline">Held (' + escapeHtml(z.occluded_predicted_class) + ")</span>";
+          ? '<span class="xai-impact-pill is-flip">Flipped &rarr; ' + escapeHtml(z.occluded_predicted_class) + "</span>"
+          : '<span class="xai-impact-pill is-held">Held (' + escapeHtml(z.occluded_predicted_class) + ")</span>";
         var roleLabel = drop >= 1.0 ? "Key Supporting Region"
           : (drop >= 0.05 ? "Mild Supporting Cue"
           : (drop <= -0.05 ? "Competing / Distracting Cue" : "Minimal Effect"));
@@ -622,7 +633,14 @@
       var caseBtns = recs.map(function (r) {
         var isSel = activeRec && r.sample_id === activeRec.sample_id;
         var fb = STAGE08_FALLBACK_LABELS[r.sample_id] || { title: r.sample_id, badge: r.category };
-        var label = r.display_title ? r.display_title.replace(" Slice", "").replace(" Dementia", "").replace(" Case", "") : fb.title;
+        var label = r.display_title
+          ? r.display_title
+              .replace(" Dementia Slice", "")
+              .replace(" Dementia Fixed by ±5° Tilt", " (±5° Fix)")
+              .replace(" Fixed by ±5° Tilt", " (±5° Fix)")
+              .replace(" Error Case", " (Error)")
+              .replace(" Slice", "")
+          : fb.title;
         var badge = r.category_label || fb.badge;
         return '<button type="button" class="xai-case-pill' + (isSel ? " is-active" : "") + '" data-s08-case="' + escapeHtml(r.sample_id) + '"><strong>' + escapeHtml(label) + "</strong><span>" + escapeHtml(badge) + "</span></button>";
       }).join("");

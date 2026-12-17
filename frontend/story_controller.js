@@ -157,6 +157,7 @@
       playBtn: document.getElementById("story-play-toggle"),
       playLabel: document.getElementById("story-play-label"),
       restartBtn: document.getElementById("story-restart"),
+      replayBtn: document.getElementById("story-replay-anim"),
       skipBtn: document.getElementById("story-skip-results"),
       counter: document.getElementById("story-counter"),
       progressTrack: document.getElementById("story-progress-track"),
@@ -233,6 +234,7 @@
 
       if (dom.prevBtn) dom.prevBtn.disabled = atFirst;
       if (dom.nextBtn) dom.nextBtn.disabled = atLast;
+      if (dom.replayBtn) dom.replayBtn.disabled = isReducedMotion();
 
       if (dom.playBtn) {
         dom.playBtn.setAttribute(
@@ -474,6 +476,16 @@
       renderScene(true);
     }
 
+    function replayCurrentScene() {
+      if (state.destroyed || isReducedMotion()) return;
+      pausePlayback("Replaying current scene sequence.");
+      if (dom.visualHost) {
+        dom.visualHost.classList.remove("wb-animate");
+        void dom.visualHost.offsetWidth;
+        dom.visualHost.classList.add("wb-animate");
+      }
+    }
+
     function handleVisibilityChange() {
       if (document.hidden && (state.isPlaying || state.timerId !== null)) {
         pausePlayback("Playback paused when tab lost focus.");
@@ -507,6 +519,7 @@
     if (dom.nextBtn) dom.nextBtn.addEventListener("click", nextScene);
     if (dom.playBtn) dom.playBtn.addEventListener("click", togglePlay);
     if (dom.restartBtn) dom.restartBtn.addEventListener("click", restart);
+    if (dom.replayBtn) dom.replayBtn.addEventListener("click", replayCurrentScene);
     if (dom.skipBtn) {
       dom.skipBtn.addEventListener("click", function () {
         pausePlayback();
@@ -550,6 +563,7 @@
       },
       togglePlay: togglePlay,
       restart: restart,
+      replayCurrentScene: replayCurrentScene,
       setIntervalMs: function (nextMs) {
         if (typeof nextMs === "number" && nextMs >= 1000) {
           intervalMs = nextMs;

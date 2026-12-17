@@ -751,7 +751,7 @@
         '    <div class="alz-dropzone' + (isBusy ? " is-disabled" : "") + '" id="alz-dropzone" tabindex="0" role="button" aria-label="Choose a 2D PNG, JPG, or JPEG brain MRI image">' ,
         '      <input type="file" id="alz-file-input" class="alz-hidden-input" accept=".png,.jpg,.jpeg,image/png,image/jpeg"' + (isBusy ? " disabled" : "") + ">",
         '      <p class="alz-drop-title">' + (hasFile ? "Select another 2D slice" : "Drop a 2D slice or click to browse") + "</p>",
-        '      <p class="alz-drop-sub">224&times;224 RGB copy &middot; ImageNet norm (No DICOM / 3D)</p>',
+        '      <p class="alz-drop-sub">224&times;224 RGB copy &middot; ImageNet norm &middot; No DICOM/3D</p>',
         "    </div>",
         previewBlock,
         feedbackBanner,
@@ -946,7 +946,7 @@
     function buildPersistenceDisclosureHtml() {
       return [
         '<div class="alz-privacy-strip">',
-        "  <span><strong>Local-only:</strong> Completed runs save under <code>results/app_runs/</code> (no delete API; Reset clears UI only). Zero third-party network calls.</span>",
+        "  <span><strong>Local-only:</strong> Completed runs save under <code>results/app_runs/</code> (no delete API; Clear removes UI results only). Zero third-party network calls.</span>",
         "</div>"
       ].join("");
     }

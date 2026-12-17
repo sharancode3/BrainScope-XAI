@@ -84,45 +84,67 @@
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  /* Scene 8: Clean Animated 3-Seed Neural Convergence (Zero nested buttons) */
+  /* Scene 8: Full-Width Animated 3-Seed Neural Convergence (Explicit ÷ 3 Soft Voting) */
   function buildScene7Visual() {
     return [
       '<div class="wb-board" data-wb="ensemble">',
-      '  <svg class="wb-svg-wide" viewBox="0 0 880 262" role="img" aria-label="Animated 3-seed ResNet-18 ensemble averaging p1, p2, p3 into Stage 15 Validation 99.58% and Stage 18 Internal Test 99.06%">',
-      '    <path class="wb-flow-line is-blue" d="M 136 122 C 184 122, 194 50, 244 50" fill="none" stroke="#2563EB" stroke-width="2.6"/>',
-      '    <path class="wb-flow-line is-blue" d="M 136 122 L 244 122" fill="none" stroke="#2563EB" stroke-width="2.6"/>',
-      '    <path class="wb-flow-line is-blue" d="M 136 122 C 184 122, 194 194, 244 194" fill="none" stroke="#2563EB" stroke-width="2.6"/>',
-      '    <path class="wb-flow-line is-violet" d="M 436 50 C 474 50, 480 122, 514 122" fill="none" stroke="#7C3AED" stroke-width="2.6"/>',
-      '    <path class="wb-flow-line is-violet" d="M 436 122 L 514 122" fill="none" stroke="#7C3AED" stroke-width="2.6"/>',
-      '    <path class="wb-flow-line is-violet" d="M 436 194 C 474 194, 480 122, 514 122" fill="none" stroke="#7C3AED" stroke-width="2.6"/>',
-      '    <path class="wb-flow-line is-emerald" d="M 624 122 C 655 122, 660 72, 694 72" fill="none" stroke="#2563EB" stroke-width="2.6"/>',
-      '    <path class="wb-flow-line is-amber" d="M 624 122 C 655 122, 660 176, 694 176" fill="none" stroke="#D97706" stroke-width="2.6"/>',
-      '    <rect x="14" y="76" width="122" height="92" rx="12" fill="var(--bg-surface)" stroke="var(--action-blue)" stroke-width="2"/>',
-      '    <text x="75" y="114" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text-primary)">224² × 3</text>',
-      '    <text x="75" y="133" text-anchor="middle" font-size="10" fill="var(--text-secondary)">Prepared Raw Slice</text>',
-      '    <text x="75" y="150" text-anchor="middle" font-size="9" fill="var(--action-blue)">AdamW Cos Recipe</text>',
-      '    <rect x="244" y="20" width="192" height="58" rx="10" fill="var(--bg-surface)" stroke="var(--border-blue)" stroke-width="1.8"/>',
-      '    <text x="340" y="43" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--text-primary)">Seed 17 &middot; ep 8 &rarr; 99.27%</text>',
-      '    <text x="340" y="61" text-anchor="middle" font-size="10" fill="var(--action-blue)">953/960 (7 err) &middot; p1 softmax</text>',
-      '    <rect x="244" y="93" width="192" height="58" rx="10" fill="var(--bg-surface)" stroke="var(--border-blue)" stroke-width="1.8"/>',
-      '    <text x="340" y="116" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--text-primary)">Seed 42 &middot; ep 7 &rarr; 98.75%</text>',
-      '    <text x="340" y="134" text-anchor="middle" font-size="10" fill="var(--action-blue)">948/960 (12 err) &middot; p2 softmax</text>',
-      '    <rect x="244" y="166" width="192" height="58" rx="10" fill="var(--bg-surface)" stroke="var(--border-blue)" stroke-width="1.8"/>',
-      '    <text x="340" y="189" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--text-primary)">Seed 2026 &middot; ep 8 &rarr; 98.54%</text>',
-      '    <text x="340" y="207" text-anchor="middle" font-size="10" fill="var(--action-blue)">946/960 (14 err) &middot; p3 softmax</text>',
-      '    <text x="340" y="246" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text-muted)">Single-seed Val mean: 98.85% ± 0.38pp (2,847 / 2,880)</text>',
-      '    <circle cx="569" cy="122" r="54" fill="var(--surface-purple)" stroke="#7C3AED" stroke-width="2.5"/>',
-      '    <text x="569" y="116" text-anchor="middle" font-size="12" font-weight="800" fill="var(--accent-purple)">(p1+p2+p3)/3</text>',
-      '    <text x="569" y="134" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">mean softmax &gt; vote</text>',
-      '    <text x="569" y="148" text-anchor="middle" font-size="8.8" fill="var(--text-muted)">argmax · uncalibrated</text>',
-      '    <rect x="696" y="28" width="172" height="84" rx="12" fill="var(--surface-blue)" stroke="#2563EB" stroke-width="2"/>',
-      '    <text x="782" y="54" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--action-blue)">VALIDATION (REUSED)</text>',
-      '    <text x="782" y="80" text-anchor="middle" font-size="22" font-weight="800" fill="var(--text-primary)">99.58%</text>',
-      '    <text x="782" y="99" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">956 / 960 (4 errors)</text>',
-      '    <rect x="696" y="134" width="172" height="86" rx="12" fill="var(--surface-amber)" stroke="#D97706" stroke-width="2"/>',
-      '    <text x="782" y="158" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--warning-amber)">INTERNAL TEST (STG 18)</text>',
-      '    <text x="782" y="185" text-anchor="middle" font-size="22" font-weight="800" fill="var(--text-primary)">99.06%</text>',
-      '    <text x="782" y="205" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">951 / 960 · CI 98.2–99.5%</text>',
+      '  <svg class="wb-svg-wide" viewBox="0 0 980 318" role="img" aria-label="Sequential 3-seed ResNet-18 ensemble combining p1, p2, p3 divided by 3 into Stage 15 Validation 99.58% and Stage 18 Internal Test 99.06%">',
+      /* Step 1: Prepared 224^2 x 3 slice block (with 3D depth accent) */
+      '    <g class="wb-seq" style="--wb-delay:120ms">',
+      '      <polygon points="16,96 26,88 180,88 170,96" fill="#DBEAFE" stroke="var(--action-blue)" stroke-width="1.3"/>',
+      '      <polygon points="170,96 180,88 180,196 170,204" fill="#93C5FD" stroke="var(--action-blue)" stroke-width="1.3"/>',
+      '      <rect x="16" y="96" width="154" height="108" rx="11" fill="var(--bg-surface)" stroke="var(--action-blue)" stroke-width="2.2"/>',
+      '      <text x="93" y="134" text-anchor="middle" font-size="16" font-weight="800" fill="var(--text-primary)">224&sup2; &times; 3</text>',
+      '      <text x="93" y="156" text-anchor="middle" font-size="11.5" fill="var(--text-secondary)">Prepared Raw Slice</text>',
+      '      <text x="93" y="177" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--action-blue)">AdamW Cos Recipe</text>',
+      "    </g>",
+      /* Branch connectors Step 1 -> Step 2 */
+      '    <path class="wb-flow-line wb-seq-path is-blue" style="--wb-delay:620ms;--wb-dur:520ms" d="M 180 144 C 228 144, 240 56, 286 56" fill="none" stroke="#2563EB" stroke-width="2.8"/>',
+      '    <path class="wb-flow-line wb-seq-path is-blue" style="--wb-delay:780ms;--wb-dur:480ms" d="M 180 144 L 286 144" fill="none" stroke="#2563EB" stroke-width="2.8"/>',
+      '    <path class="wb-flow-line wb-seq-path is-blue" style="--wb-delay:940ms;--wb-dur:520ms" d="M 180 144 C 228 144, 240 232, 286 232" fill="none" stroke="#2563EB" stroke-width="2.8"/>',
+      /* Step 2: Three independent seed ResNet-18 members */
+      '    <g class="wb-seq" style="--wb-delay:880ms">',
+      '      <rect x="288" y="20" width="218" height="68" rx="10" fill="var(--bg-surface)" stroke="var(--border-blue)" stroke-width="1.9"/>',
+      '      <text x="397" y="48" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text-primary)">Seed 17 &middot; ep 8 &rarr; 99.27%</text>',
+      '      <text x="397" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--action-blue)">953/960 (7 err) &middot; p&#x2081; softmax</text>',
+      "    </g>",
+      '    <g class="wb-seq" style="--wb-delay:1220ms">',
+      '      <rect x="288" y="108" width="218" height="68" rx="10" fill="var(--bg-surface)" stroke="var(--border-blue)" stroke-width="1.9"/>',
+      '      <text x="397" y="136" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text-primary)">Seed 42 &middot; ep 7 &rarr; 98.75%</text>',
+      '      <text x="397" y="158" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--action-blue)">948/960 (12 err) &middot; p&#x2082; softmax</text>',
+      "    </g>",
+      '    <g class="wb-seq" style="--wb-delay:1560ms">',
+      '      <rect x="288" y="196" width="218" height="68" rx="10" fill="var(--bg-surface)" stroke="var(--border-blue)" stroke-width="1.9"/>',
+      '      <text x="397" y="224" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text-primary)">Seed 2026 &middot; ep 8 &rarr; 98.54%</text>',
+      '      <text x="397" y="246" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--action-blue)">946/960 (14 err) &middot; p&#x2083; softmax</text>',
+      "    </g>",
+      '    <text class="wb-seq" style="--wb-delay:1750ms" x="397" y="294" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-muted)">Single-seed Val mean: 98.85% &plusmn; 0.38pp (2,847 / 2,880)</text>',
+      /* Converge paths Step 2 -> Step 3 */
+      '    <path class="wb-flow-line wb-seq-path is-violet" style="--wb-delay:1880ms;--wb-dur:480ms" d="M 506 54 C 542 54, 548 144, 578 144" fill="none" stroke="#7C3AED" stroke-width="2.8"/>',
+      '    <path class="wb-flow-line wb-seq-path is-violet" style="--wb-delay:1980ms;--wb-dur:440ms" d="M 506 144 L 578 144" fill="none" stroke="#7C3AED" stroke-width="2.8"/>',
+      '    <path class="wb-flow-line wb-seq-path is-violet" style="--wb-delay:2080ms;--wb-dur:480ms" d="M 506 230 C 542 230, 548 144, 578 144" fill="none" stroke="#7C3AED" stroke-width="2.8"/>',
+      /* Step 3: Softmax Mean Convergence Node (Large readable ÷ 3 formula!) */
+      '    <g class="wb-seq" style="--wb-delay:2220ms">',
+      '      <circle cx="652" cy="144" r="70" fill="var(--surface-purple)" stroke="#7C3AED" stroke-width="2.8"/>',
+      '      <text x="652" y="132" text-anchor="middle" font-size="14.5" font-weight="800" fill="var(--accent-purple)">(p&#x2081; + p&#x2082; + p&#x2083;) / 3</text>',
+      '      <text x="652" y="154" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">&divide; 3 Seeds (Soft Vote)</text>',
+      '      <text x="652" y="172" text-anchor="middle" font-size="10.2" fill="var(--text-secondary)">argmax &middot; uncalibrated</text>',
+      "    </g>",
+      /* Step 4: Dual outcomes Validation & Internal Test */
+      '    <path class="wb-flow-line wb-seq-path is-emerald" style="--wb-delay:2650ms;--wb-dur:420ms" d="M 722 144 C 750 144, 754 82, 780 82" fill="none" stroke="#2563EB" stroke-width="2.8"/>',
+      '    <path class="wb-flow-line wb-seq-path is-amber" style="--wb-delay:2800ms;--wb-dur:420ms" d="M 722 144 C 750 144, 754 214, 780 214" fill="none" stroke="#D97706" stroke-width="2.8"/>',
+      '    <g class="wb-seq" style="--wb-delay:2850ms">',
+      '      <rect x="782" y="24" width="184" height="106" rx="12" fill="var(--surface-blue)" stroke="#2563EB" stroke-width="2.2"/>',
+      '      <text x="874" y="52" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--action-blue)">VALIDATION (REUSED)</text>',
+      '      <text x="874" y="88" text-anchor="middle" font-size="27" font-weight="800" fill="var(--text-primary)">99.58%</text>',
+      '      <text x="874" y="111" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-secondary)">956 / 960 (4 errors)</text>',
+      "    </g>",
+      '    <g class="wb-seq" style="--wb-delay:3150ms">',
+      '      <rect x="782" y="156" width="184" height="110" rx="12" fill="var(--surface-amber)" stroke="#D97706" stroke-width="2.2"/>',
+      '      <text x="874" y="184" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--warning-amber)">INTERNAL TEST (STG 18)</text>',
+      '      <text x="874" y="220" text-anchor="middle" font-size="27" font-weight="800" fill="var(--text-primary)">99.06%</text>',
+      '      <text x="874" y="244" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text-secondary)">951 / 960 &middot; CI 98.2&ndash;99.5%</text>',
+      "    </g>",
       "  </svg>",
       "</div>"
     ].join("");
@@ -131,12 +153,12 @@
   var ENSEMBLE_SCENE = Object.freeze({
     id: "stage15-ensemble-aggregation",
     title: "8. Final Stage 15 3-Seed Ensemble: (p₁ + p₂ + p₃) / 3",
-    shortText: "Averaging softmax vectors across three Stage 15 ResNet-18 runs achieved 956/960 (99.58%) validation and 951/960 (99.06%) internal test.",
-    evidenceRef: "CLM-03, CLM-16 | stage15 report, stage17 freeze, stage18/run_manifest.json",
-    descriptiveText: "Animated 3-seed neural ensemble combining ResNet-18 seeds 17, 42, 2026 via mean softmax probabilities.",
-    caveat: "Internal test was consulted in Phase 0/1; Moderate test support is 9 slices; scores remain uncalibrated.",
+    shortText: "We average the 4-class softmax probability vectors across 3 ResNet-18 seeds (dividing by 3 models) so confident margins beat hard majority voting — reaching 99.58% Val and 99.06% Test.",
+    evidenceRef: "CLM-03, CLM-16 | src/inference/pipeline.py:424, stage15 report, stage17 freeze, stage18/run_manifest.json",
+    descriptiveText: "Step-by-step animated 3-seed neural ensemble dividing summed softmax vectors (p1+p2+p3) by 3 seeds via mean softmax probabilities.",
+    caveat: "Why divide by 3: Equal-weight soft voting across 3 random ResNet-18 initializations (17, 42, 2026) preserves class probability strength without extra tuned ensemble parameters. Internal test was consulted in Phase 0/1; Moderate support n=9.",
     renderVisual: buildScene7Visual,
-    detailsHtml: '<table class="hist-detail-table"><thead><tr><th>Split</th><th>Correct / Total</th><th>Accuracy</th><th>Balanced Acc</th><th>Macro-F1</th></tr></thead><tbody><tr><td>Stage 15 Validation (Reused)</td><td>956 / 960</td><td>99.58%</td><td>99.61%</td><td>99.69%</td></tr><tr><td>Stage 18 Internal Test (Previously Consulted)</td><td>951 / 960</td><td>99.06%</td><td>99.06%</td><td>97.80%</td></tr></tbody></table>'
+    detailsHtml: '<p class="mb-2"><strong>Why <code>(p₁ + p₂ + p₃) / 3</code>?</strong> Each checkpoint is trained identically with a different random seed (17, 42, 2026), so equal weight (1/3 each) requires zero extra validation weight fitting and retains softmax margins when one seed is borderline (beating hard majority vote and matching logit averaging in Stage 15).</p><table class="hist-detail-table"><thead><tr><th>Split</th><th>Correct / Total</th><th>Accuracy</th><th>Balanced Acc</th><th>Macro-F1</th></tr></thead><tbody><tr><td>Stage 15 Validation (Reused)</td><td>956 / 960</td><td>99.58%</td><td>99.61%</td><td>99.69%</td></tr><tr><td>Stage 18 Internal Test (Previously Consulted)</td><td>951 / 960</td><td>99.06%</td><td>99.06%</td><td>97.80%</td></tr></tbody></table>'
   });
 
   function buildRingSvg(pctVal, ringColor) {
@@ -193,9 +215,11 @@
       return '<div class="res-cls-chip"><span>' + escapeHtml(CLASS_SHORT[i]) + " (n=" + c.actualSupport + ")</span><strong>Rec " + c.tp + "/" + c.actualSupport + " · Prec " + c.tp + "/" + c.predSupport + "</strong></div>";
     }).join("");
 
+    var cardHeading = splitData.id === "internalTest" ? "Internal Test Confusion Matrix" : "Validation Confusion Matrix";
+
     return [
       '<article class="card res-cm-card">',
-      '  <div class="card-header"><h3>' + escapeHtml(splitData.heading) + ' · Matrix</h3><span class="wb-spec-mono">Rows=Actual · Cols=Pred</span></div>',
+      '  <div class="card-header"><h3>' + escapeHtml(cardHeading) + '</h3><span class="wb-spec-mono">Rows=Actual &middot; Cols=Pred</span></div>',
       '  <div class="card-body">',
       '    <table class="res-cm-table" aria-label="' + escapeHtml(splitData.heading) + ' confusion matrix"><thead><tr><th>Actual \\ Pred</th><th>Mild</th><th>Mod</th><th>Non</th><th>V.Mild</th></tr></thead><tbody>' + cmRows + "</tbody></table>",
       '    <div class="res-cls-strip">' + chips + "</div>",
@@ -245,7 +269,8 @@
       '    <details class="compact-disclosure">',
       "      <summary>Checkpoints, uncalibrated NLL/Brier &amp; Phase 1 history (97.50%)</summary>",
       '      <div class="disclosure-body">',
-      '        <p><strong>Formula:</strong> <code>' + escapeHtml(ENSEMBLE_EVIDENCE.aggregationFormula) + "</code> · Class order: <code>[" + escapeHtml(CLASS_ORDER.join(", ")) + "]</code></p>",
+      '        <p><strong>Formula:</strong> <code>' + escapeHtml(ENSEMBLE_EVIDENCE.aggregationFormula) + '</code></p>',
+      '        <div class="res-cls-order"><strong>Class order:</strong> ' + CLASS_ORDER.map(function (c, idx) { return "<code>" + idx + ": " + escapeHtml(c) + "</code>"; }).join(" ") + "</div>",
       '        <p class="mt-2"><strong>Uncalibrated NLL / Brier:</strong> Val <code>0.0358 / 0.0137</code> · Internal Test <code>0.0406 / 0.0162</code> · Note: Validation results reflect exploratory development reuse.</p>',
       '        <div class="ens-table-scroll mt-2"><table class="hist-detail-table" aria-label="Checkpoint hashes"><thead><tr><th>Seed</th><th>Epoch</th><th>SHA-256 Prefix</th></tr></thead><tbody>' + seedRows + "</tbody></table></div>",
       '        <div class="res-cross-links mt-2">',

@@ -225,7 +225,7 @@
         .map(function (item) {
           var e = item.entry;
           var isHe = item.key === "he";
-          var title = isHe ? "Global Histogram Equalization (HE)" : "CLAHE Contrast Enhancement (8×8)";
+          var title = isHe ? "Histogram Equalization (HE)" : "CLAHE (8×8 Tiles, Clip 2.0)";
           var recipeNote = isHe
             ? "Global CDF equalization boosts background grain alongside anatomy (Phase 1 Val 95.21% vs Raw+±5° 96.91%)."
             : "Local 8×8 tile clip (2.0) sharpens tissue edges without full-slice blowout (Phase 1 Val 95.56%).";
@@ -292,11 +292,11 @@
     function buildIdleRefComparisonHtml() {
       var idleItems = [
         {
-          title: "Global Histogram Equalization (HE)",
+          title: "Histogram Equalization (HE)",
           sub: "Global CDF stretch across entire slice (Val 95.21%)"
         },
         {
-          title: "CLAHE Contrast Enhancement (8×8)",
+          title: "CLAHE (8×8 Tiles, Clip 2.0)",
           sub: "Clipped 8×8 local histogram grid (Val 95.56%)"
         }
       ];
