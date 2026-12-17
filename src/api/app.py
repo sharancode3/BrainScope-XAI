@@ -1,4 +1,5 @@
 import base64
+import csv
 import hashlib
 import io
 import json
@@ -61,8 +62,136 @@ engine: Optional[MRIAnalysisEngine] = None
 startup_error: Optional[str] = None
 history_store = deque(maxlen=25)
 report_lock = threading.Lock()
+_gt_lock = threading.Lock()
+_gt_static_cache: Optional[dict[str, dict]] = None
+_gt_test2_cache: Optional[dict[str, dict]] = None
+_gt_test2_mtime: float = -1.0
 MAX_BYTES = 10 * 1024 * 1024
 MAX_PIXELS = 16_000_000
+
+_FOLDER_TO_CLASS = {
+    "Mild_Demented": "Mild Demented",
+    "Moderate_Demented": "Moderate Demented",
+    "Non_Demented": "Non Demented",
+    "Very_Mild_Demented": "Very Mild Demented",
+}
+
+
+def _load_test2_index() -> dict[str, dict]:
+    key_csv = ROOT / "test_2" / "ANSWER_KEY.csv"
+    if not key_csv.is_file():
+        return {}
+    global _gt_test2_cache, _gt_test2_mtime
+    mtime = key_csv.stat().st_mtime
+    with _gt_lock:
+        if _gt_test2_cache is not None and _gt_test2_mtime == mtime:
+            return _gt_test2_cache
+        idx: dict[str, dict] = {}
+        with key_csv.open("r", encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                sha = str(row.get("sha256", "")).strip().lower()
+                raw_cls = str(row.get("true_class", "")).strip()
+                expected_cls = _FOLDER_TO_CLASS.get(raw_cls, raw_cls.replace("_", " "))
+                rel_orig = str(row.get("original_labeled_path", "")).strip()
+                orig_name = Path(rel_orig).name if rel_orig else str(row.get("oasis_id", ""))
+                oasis_id = str(row.get("oasis_id", "")).strip()
+                cdr = str(row.get("cdr", "")).strip()
+                mmse = str(row.get("mmse", "")).strip()
+                meta_bits = [b for b in [oasis_id, f"CDR {cdr}" if cdr else "", f"MMSE {mmse}" if mmse and mmse != "NA" else ""] if b]
+                if sha and expected_cls:
+                    idx[sha] = {
+                        "expected_class": expected_cls,
+                        "original_filename": orig_name,
+                        "original_path": f"test_2/{rel_orig}" if rel_orig else "test_2/",
+                        "source_dataset": f"test_2 (External OASIS-1 · {' · '.join(meta_bits)})" if meta_bits else "test_2 (External OASIS-1)",
+                    }
+        _gt_test2_cache = idx
+        _gt_test2_mtime = mtime
+        return _gt_test2_cache
+
+
+def _load_static_gt_index() -> dict[str, dict]:
+    global _gt_static_cache
+    with _gt_lock:
+        if _gt_static_cache is not None:
+            return _gt_static_cache
+        idx: dict[str, dict] = {}
+        # 1. Index test_images/<Class> subfolders first so canonical sample names win over QuickTest aliases
+        test_img_dir = ROOT / "test_images"
+        if test_img_dir.is_dir():
+            for folder_name, cls_name in _FOLDER_TO_CLASS.items():
+                sub = test_img_dir / folder_name
+                if not sub.is_dir():
+                    continue
+                for p in sorted(sub.iterdir()):
+                    if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg"):
+                        sha = hashlib.sha256(p.read_bytes()).hexdigest()
+                        idx.setdefault(sha, {
+                            "expected_class": cls_name,
+                            "original_filename": p.name,
+                            "original_path": f"test_images/{folder_name}/{p.name}",
+                            "source_dataset": "test_images (Local Demo Folder)",
+                        })
+        # 2. Index Dataset/splits/splits.csv lazily by SHA-256
+        splits_csv = ROOT / "Dataset" / "splits" / "splits.csv"
+        if splits_csv.is_file():
+            split_labels = {
+                "validation": "Dataset (Validation Split)",
+                "train": "Dataset (Training Split)",
+                "test": "Dataset (Internal Test Split)",
+            }
+            with splits_csv.open("r", encoding="utf-8", newline="") as f:
+                for row in csv.DictReader(f):
+                    rel_path = str(row.get("image_path", "")).strip()
+                    raw_cls = str(row.get("class_name", "")).strip()
+                    sp_name = str(row.get("split", "")).strip()
+                    full_p = ROOT / rel_path
+                    if not rel_path or not full_p.is_file():
+                        continue
+                    sha = hashlib.sha256(full_p.read_bytes()).hexdigest()
+                    expected_cls = _FOLDER_TO_CLASS.get(raw_cls, raw_cls.replace("_", " "))
+                    idx.setdefault(sha, {
+                        "expected_class": expected_cls,
+                        "original_filename": full_p.name,
+                        "original_path": rel_path.replace("\\", "/"),
+                        "source_dataset": split_labels.get(sp_name, f"Dataset ({sp_name})"),
+                    })
+        _gt_static_cache = idx
+        return _gt_static_cache
+
+
+def _resolve_ground_truth(image_bytes: bytes, uploaded_filename: str, predicted_class: str) -> dict:
+    sha = hashlib.sha256(image_bytes).hexdigest()
+    match = _load_test2_index().get(sha) or _load_static_gt_index().get(sha)
+    if not match:
+        return {
+            "known": False,
+            "is_correct": None,
+            "status": "unlabeled",
+            "status_label": "No Answer Key (Unlabeled)",
+            "predicted_class": predicted_class,
+            "expected_class": None,
+            "uploaded_filename": uploaded_filename,
+            "original_filename": "Not in local dataset",
+            "original_path": "External / unlabeled upload",
+            "source_dataset": "Unlabeled upload (no ground truth on file)",
+            "match_method": "none",
+        }
+    expected_class = match["expected_class"]
+    is_correct = expected_class == predicted_class
+    return {
+        "known": True,
+        "is_correct": is_correct,
+        "status": "correct" if is_correct else "incorrect",
+        "status_label": "Correct" if is_correct else "Prediction Failure",
+        "predicted_class": predicted_class,
+        "expected_class": expected_class,
+        "uploaded_filename": uploaded_filename,
+        "original_filename": match["original_filename"],
+        "original_path": match["original_path"],
+        "source_dataset": match["source_dataset"],
+        "match_method": "sha256_exact",
+    }
 
 
 @app.on_event("startup")
@@ -301,6 +430,8 @@ def analyze_sample(req: SampleAnalysisRequest):
         result = active_engine.analyze(image_bytes, filename=os.path.basename(requested))
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+    pred_cls = (result.get("models") or {}).get("baseline", {}).get("predicted_class", "")
+    result["ground_truth_verification"] = _resolve_ground_truth(image_bytes, os.path.basename(requested), pred_cls)
     _record_history(result)
     return result
 
@@ -347,6 +478,10 @@ async def analyze_uploaded_mri(file: UploadFile = File(...)):
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
+    pred_cls = (result.get("models") or {}).get("baseline", {}).get("predicted_class", "")
+    result["ground_truth_verification"] = _resolve_ground_truth(
+        contents, file.filename or "uploaded_mri.jpg", pred_cls
+    )
     _record_history(result)
     return result
 

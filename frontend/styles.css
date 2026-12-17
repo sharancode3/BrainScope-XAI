@@ -6532,3 +6532,68 @@ h2:focus {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Upload ground-truth verification box inside Analyze MRI & Grad-CAM */
+.alz-gt-box {
+  padding: 0.72rem 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--border-dark);
+  background: var(--bg-canvas);
+  margin-bottom: 0.8rem;
+}
+.alz-gt-box.is-correct {
+  background: var(--surface-emerald);
+  border-color: var(--border-emerald);
+  border-left-color: var(--success-emerald);
+}
+.alz-gt-box.is-failure {
+  background: var(--surface-crimson);
+  border-color: var(--border-crimson);
+  border-left-color: var(--danger-crimson);
+}
+.alz-gt-box.is-unlabeled {
+  background: var(--bg-surface-subtle);
+  border-color: var(--border-dark);
+  border-left-color: var(--text-muted);
+}
+.alz-gt-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.alz-gt-verdict {
+  margin-top: 0.15rem;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+.alz-gt-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem 0.85rem;
+  margin-top: 0.55rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--border-color);
+  font-size: 0.78rem;
+}
+.alz-gt-meta span {
+  display: block;
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.alz-gt-meta code,
+.alz-gt-meta strong {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 780px) {
+  .alz-gt-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

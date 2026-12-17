@@ -794,6 +794,63 @@
       ].join("");
     }
 
+    function buildGroundTruthVerificationHtml(data, predictedClass) {
+      var gt = data && data.ground_truth_verification;
+      if (!gt || typeof gt !== "object") return "";
+
+      var statusClass = "is-unlabeled";
+      var badgeClass = "badge-subtle";
+      var badgeText = gt.status_label || "No Answer Key";
+      var verdictHtml =
+        "Predicted <strong>" + escapeHtml(predictedClass) + "</strong> &middot; No verified ground truth on file for this image.";
+
+      if (gt.known === true) {
+        if (gt.is_correct) {
+          statusClass = "is-correct";
+          badgeClass = "badge-success";
+          badgeText = gt.status_label || "Correct";
+          verdictHtml =
+            "Predicted <strong>" +
+            escapeHtml(predictedClass) +
+            "</strong> matches Original Ground Truth <strong>" +
+            escapeHtml(gt.expected_class || "") +
+            "</strong>.";
+        } else {
+          statusClass = "is-failure";
+          badgeClass = "badge-danger";
+          badgeText = gt.status_label || "Prediction Failure";
+          verdictHtml =
+            "Predicted <strong>" +
+            escapeHtml(predictedClass) +
+            "</strong>, but Original Ground Truth is <strong>" +
+            escapeHtml(gt.expected_class || "") +
+            "</strong>.";
+        }
+      }
+
+      var uploadedName = gt.uploaded_filename || data.filename || state.lastSubmittedFilename || "uploaded_mri";
+      var originalName = gt.original_filename || "Not in local dataset";
+      var sourceName = gt.source_dataset || "External / unlabeled upload";
+      var origPath = gt.original_path || "";
+
+      return [
+        '<div class="alz-gt-box ' + statusClass + '" role="region" aria-label="Ground truth verification">',
+        '  <div class="alz-gt-top">',
+        '    <div>',
+        '      <div class="alz-field-label">Ground-Truth Verification</div>',
+        '      <div class="alz-gt-verdict">' + verdictHtml + "</div>",
+        "    </div>",
+        '    <span class="badge ' + badgeClass + '">' + escapeHtml(badgeText) + "</span>",
+        "  </div>",
+        '  <div class="alz-gt-meta">',
+        '    <div><span>Uploaded File</span><code>' + escapeHtml(uploadedName) + "</code></div>",
+        '    <div><span>Original Image Name</span><code title="' + escapeHtml(origPath) + '">' + escapeHtml(originalName) + "</code></div>",
+        '    <div><span>Taken From</span><strong>' + escapeHtml(sourceName) + "</strong></div>",
+        "  </div>",
+        "</div>"
+      ].join("");
+    }
+
     function buildResultPanelHtml() {
       if (state.uiState !== "success" || !state.lastResult) {
         return '<section class="card alz-result-card alz-idle-gcam" aria-label="Grad-CAM workbench settings"><div class="card-body"><div id="alz-gradcam-slot"></div></div></section>';
@@ -805,6 +862,7 @@
       var rawConf = typeof primary.confidence_pct === "number"
         ? primary.confidence_pct.toFixed(2) + "%"
         : formatUncalibratedScore(primary.confidence);
+      var gtVerificationHtml = buildGroundTruthVerificationHtml(data, primary.predicted_class);
 
       var visualBars = classOrder
         .map(function (clsName) {
@@ -854,6 +912,7 @@
         "      <span>Size: <code>" + escapeHtml(data.image_dimensions || "N/A") + "</code></span>",
         "      <span>Run: <code>" + escapeHtml(data.run_id || "N/A") + "</code></span>",
         "    </div>",
+        gtVerificationHtml,
         '    <div class="alz-primary-box alz-primary-split">',
         '      <div class="alz-primary-col">',
         '        <div class="alz-field-label">Top Class</div>',
